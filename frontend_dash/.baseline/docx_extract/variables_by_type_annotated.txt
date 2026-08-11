@@ -1,0 +1,729 @@
+384	normal	<variables_by_type xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning"
+385	normal	 xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" xmlns="https://ncei.noaa.gov/ocads/v4.9"
+386	normal	 xmlns:oa="https://ncei.noaa.gov/ocads/v4.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+387	normal	 xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.9 file:../test/schema/elements.xsd">
+389	normal	 <!-- NOTES
+390	normal	      This version has instrument definitions in-line in the variables.
+391	normal	      But if more than one variable can be associated with a given instrument,
+392	normal	      then the instruments should be in the instruments collection
+393	normal	      (as is done with people and organizations.)
+394	normal	      -->
+397	normal	 <!-- #1. Observed properties (generic) -->
+399	normal	 <variable xsi:type="std_observed_variable" object_class="Variable" object_id="ID003">
+401	normal	   <standard_name>
+402	normal	     <term>Sea surface temperature</term>
+403	normal	   </standard_name>
+405	normal	   <dataset_variable_names>
+406	normal	      <term>SST</term>
+407	normal	      <term>SST_flag</term>
+408	normal	   </dataset_variable_names>
+410	normal	   <units>degrees Celsius</units>
+412	normal	   <observation_type>Profile</observation_type>
+414	normal	   <qc_steps_taken>QC steps taken</qc_steps_taken>
+416	normal	   <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+418	normal	   <overall_uncertainty>
+419	normal	     <value units="N/A">2%</value>
+420	normal	     <uncertainty_description>How was the uncertainty defined</uncertainty_description>
+421	normal	   </overall_uncertainty>
+423	normal	   <additional_information>Additional information about this variable
+424	normal	      </additional_information>
+426	normal	   <measurement_researcher object_class="Person" object_id="ID003">
+427	normal	     <role>otuwMJo</role>
+428	normal	     <comment>FrOZU</comment>
+429	normal	   </measurement_researcher>
+431	normal	   <qc_researcher object_class="Person" object_id="ID001">
+432	normal	     <role>GHq.hqd5h</role>
+433	normal	     <comment>bc</comment>
+434	normal	   </qc_researcher>
+436	normal	   <measured>
+438	normal	     <collection_method>Sampling method</collection_method>
+439	normal	     <collection_instrument_type>Sampling instrument type</collection_instrument_type>
+441	normal	     <sampling type="discrete">
+443	normal	         <sample_preservation>
+444	normal	           <preservative>Preservative used to kill the sample</preservative>
+445	normal	           <volume>50 uL</volume>
+446	normal	           <correction_description>Preservative correction description
+447	normal	              </correction_description>
+448	normal	         </sample_preservation>
+450	normal	         <sample_storage>
+451	normal	           <method_description>Method description</method_description>
+452	normal	           <container_volume>500 mL</container_volume>
+453	normal	           <headspace_volume>20 mL</headspace_volume>
+454	normal	         </sample_storage>
+456	normal	         <field_replicate_info>Field replicate information</field_replicate_info>
+458	normal	     </sampling>
+460	normal	   </measured>
+462	normal	   <analysis>
+464	normal	     <analyzing_instrument object_class="Instrument" object_id="ID009">
+466	normal	       <type>Instrument type, e.g., spectrophotometer</type>
+467	normal	       <manufacturer>Manufacturer of the instrument</manufacturer>
+468	normal	       <model>Model number</model>
+469	normal	       <serial>Serial number</serial>
+470	normal	       <accuracy units="w2">-1452282680.197</accuracy>
+471	normal	       <precision units="VZhC">203603991.761</precision>
+473	normal	       <calibration>
+474	normal	         <type>Factory calibration, lab calibration, field calibration</type>
+475	normal	         <description>Calibration technique description</description>
+476	normal	         <method_reference>
+477	normal	           <description>Calibration method reference</description>
+478	normal	         </method_reference>
+479	normal	         <frequency>Frequency of calibration</frequency>
+480	normal	         <calibration_history>
+481	normal	           <calibration>
+482	normal	             <date>2026-07-02T14:33:30Z</date>
+483	normal	             <location>FIELD</location>
+484	normal	             <description>YZ</description>
+485	normal	           </calibration>
+486	normal	           <calibration>
+487	normal	             <date>2028-02-10T14:33:30</date>
+488	normal	             <location>FACTORY</location>
+489	normal	             <description>kFxCB.k</description>
+490	normal	           </calibration>
+491	normal	         </calibration_history>
+493	normal	         <calibration_certificate_info>Information about the calibration certificates
+494	normal	            </calibration_certificate_info>
+496	normal	         <certified_reference_material>
+497	normal	           <manufacturer>CRM manufacturer</manufacturer>
+498	normal	           <batch_number>CRM batch number</batch_number>
+499	normal	         </certified_reference_material>
+500	normal	         <reported_values_adjusted_to_crm>Were the reported values adjusted against the CRM
+501	normal	            </reported_values_adjusted_to_crm>
+503	normal	       </calibration>
+504	normal	     </analyzing_instrument>
+506	normal	     <method>
+507	normal	       <description>Analyzing method description</description>
+508	normal	       <reference>Method reference (citation)</reference>
+509	normal	     </method>
+511	normal	     <deviations_from_method>Deviations from the method</deviations_from_method>
+513	normal	     <sensor_data_conversion>  
+514	normal	       <conversion_calculation_method>Method to calculate reported values from raw data</conversion_calculation_method>
+515	normal	       <conversion_software>
+516	normal	         <package_name>Software package name</package_name>
+517	normal	         <version>Software version</version>
+518	normal	       </conversion_software>
+519	normal	     </sensor_data_conversion>
+521	normal	   </analysis>
+523	normal	  <calculated>
+524	normal	    <sampling type="continuous"/>
+525	normal	    <calculation>
+526	normal	      <calculation_method>
+527	normal	        <description>Calculation method and parameters</description>
+528	normal	      </calculation_method>
+529	normal	     </calculation>
+530	normal	   </calculated>
+532	normal	 </variable>
+537	normal	 <!-- #2. Dissolved inorganic carbon (generic) -->
+539	normal	 <variable xsi:type="DIC" object_class="Variable" object_id="ID029">
+541	normal	   <standard_name>
+542	normal	     <term>Dissolved Inorganic Carbon</term>
+543	normal	   </standard_name>
+545	normal	   <dataset_variable_names>
+546	normal	      <term>DIC</term>
+547	normal	      <term>DIC_flag</term>
+548	normal	   </dataset_variable_names>
+550	normal	   <units>umol/kg</units>
+552	normal	   <observation_type>Profile</observation_type>
+554	normal	   <qc_steps_taken>QC steps taken</qc_steps_taken>
+556	normal	   <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+558	normal	   <overall_uncertainty>
+559	normal	     <value units="rjzJ">2%</value>
+560	normal	     <uncertainty_description>How was the uncertainty defined
+561	normal	        </uncertainty_description>
+562	normal	   </overall_uncertainty>
+564	normal	   <additional_information>Additional information about this variable
+565	normal	      </additional_information>
+567	normal	   <measurement_researcher object_class="Person" object_id="ID007">
+568	normal	     <role>x4L1ERQn01</role>
+569	normal	     <comment>z8A4D-</comment>
+570	normal	   </measurement_researcher>
+572	normal	   <qc_researcher object_class="Person" object_id="ID004">
+573	normal	     <role>hF</role>
+574	normal	     <comment>M4vMWPX</comment>
+575	normal	   </qc_researcher>
+577	normal	   <measured>
+579	normal	     <collection_method>Sampling method</collection_method>
+580	normal	     <collection_instrument_type>Sampling instrument type</collection_instrument_type>
+582	normal	     <sampling type="discrete">
+584	normal	         <sample_preservation>
+585	normal	          <preservative>Preservative used to kill the sample</preservative>
+586	normal	          <volume>50 uL</volume>
+587	normal	          <correction_description>Preservative correction description</correction_description>
+588	normal	         </sample_preservation>
+590	normal	         <sample_storage>
+591	normal	           <method_description>Storage Method description</method_description>
+592	normal	           <container_volume>500 mL</container_volume>
+593	normal	           <headspace_volume>20 mL</headspace_volume>
+594	normal	         </sample_storage>
+596	normal	         <field_replicate_info>Field replicate information</field_replicate_info>
+598	normal	     </sampling>
+599	normal	   </measured>
+601	normal	   <analysis>
+603	normal	     <analyzing_instrument object_class="Instrument" object_id="ID011">
+605	normal	       <type>Instrument type, e.g., spectrophotometer</type>
+606	normal	       <manufacturer>Manufacturer of the instrument</manufacturer>
+607	normal	       <model>Model number</model>
+608	normal	       <serial>Serial number</serial>
+609	normal	       <accuracy units="w3nETDSCkY">349952714.263</accuracy>
+610	normal	       <precision units="XD">-1599886199.637</precision>
+612	normal	       <calibration>
+613	normal	         <type>Factory calibration, lab calibration, or field calibration</type>
+614	normal	         <description>Calibration technique description</description>
+615	normal	         <method_reference>
+616	normal	           <description>Calibration method reference</description>
+617	normal	         </method_reference>
+618	normal	         <frequency>Every 3 hours</frequency>
+619	normal	         <calibration_history>
+620	normal	           <calibration>
+621	normal	             <date>2026-05-21T14:33:30Z</date>
+622	normal	             <location>LAB</location>
+623	normal	             <description>l9vaP0fEGR</description>
+624	normal	           </calibration>
+625	normal	           <calibration>
+626	normal	             <date>2026-11-04T14:33:30</date>
+627	normal	             <location>FACTORY</location>
+628	normal	             <description>sFuPo</description>
+629	normal	           </calibration>
+630	normal	         </calibration_history>
+632	normal	         <calibration_certificate_info>Information about the calibration certificates
+633	normal	            </calibration_certificate_info>
+635	normal	         <certified_reference_material>
+636	normal	           <manufacturer>CRM manufacturer</manufacturer>
+637	normal	           <batch_number>CRM batch number</batch_number>
+638	normal	         </certified_reference_material>
+640	normal	         <reported_values_adjusted_to_crm>Were the reported values adjusted against the CRM</reported_values_adjusted_to_crm>
+642	normal	       </calibration>
+644	normal	     </analyzing_instrument>
+646	normal	     <method>
+647	normal	       <description>Analyzing method description</description>
+648	normal	       <reference>Method reference (citation)</reference>
+649	normal	     </method>
+651	normal	     <deviations_from_method>Deviations from the method</deviations_from_method>
+653	normal	     <sensor_data_conversion>  
+654	normal	       <conversion_calculation_method>Method to calculate reported values from raw data</conversion_calculation_method>
+655	normal	       <conversion_software>
+656	normal	         <package_name>Software package name</package_name>
+657	normal	         <version>Software version</version>
+658	normal	       </conversion_software>
+659	normal	     </sensor_data_conversion>
+661	normal	   </analysis>
+663	normal	   <blank_correction>Were blank corrections applied</blank_correction>
+665	normal	  <calculated>
+666	normal	    <sampling type="continuous"/>
+667	normal	    <calculation>
+668	normal	      <calculation_method>
+669	normal	        <description>Calculation method and parameters</description>
+670	normal	      </calculation_method>
+671	normal	     </calculation>
+672	normal	   </calculated>
+674	normal	 </variable>
+680	normal	 <!-- #3. Total alkalinity -->
+682	normal	 <variable xsi:type="TALK" object_class="Variable" object_id="ID013">
+684	normal	   <standard_name>
+685	normal	     <term>Total alkalinity</term>
+686	normal	   </standard_name>
+688	normal	   <dataset_variable_names>
+689	normal	      <term>TALK</term>
+690	normal	      <term>TALK_flag</term>
+691	normal	   </dataset_variable_names>
+693	normal	   <units>umol/kg</units>
+695	normal	   <observation_type>Profile</observation_type>
+697	normal	   <qc_steps_taken>QC steps taken</qc_steps_taken>
+699	normal	   <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+701	normal	   <overall_uncertainty>
+702	normal	     <value units="Y0IZAQaI">0.5%</value>
+703	normal	     <uncertainty_description>How was the uncertainty defined
+704	normal	        </uncertainty_description>
+705	normal	   </overall_uncertainty>
+707	normal	   <additional_information>Additional information about this variable
+708	normal	       </additional_information>
+710	normal	   <measurement_researcher object_class="Person" object_id="ID006">
+711	normal	     <role>cfcL</role>
+712	normal	     <comment>CFl5IS</comment>
+713	normal	   </measurement_researcher>
+715	normal	   <qc_researcher object_class="Person" object_id="ID007">
+716	normal	     <role>P7fprWAVo</role>
+717	normal	     <comment>sa</comment>
+718	normal	   </qc_researcher>
+720	normal	   <measured>
+722	normal	     <collection_method>Sampling method</collection_method>
+723	normal	     <collection_instrument_type>Sampling instrument type</collection_instrument_type>
+725	normal	     <sampling type="discrete">
+727	normal	         <sample_preservation>
+728	normal	          <preservative>Preservative used to kill the sample</preservative>
+729	normal	          <volume>50 uL</volume>
+730	normal	          <correction_description>Preservative correction description
+731	normal	             </correction_description>
+732	normal	         </sample_preservation>
+734	normal	         <sample_storage>
+735	normal	           <method_description>Storage method description</method_description>
+736	normal	           <container_volume>500 mL</container_volume>
+737	normal	           <headspace_volume>20 mL</headspace_volume>
+738	normal	         </sample_storage>
+740	normal	         <field_replicate_info>Field replicate information</field_replicate_info>
+742	normal	     </sampling>
+744	normal	   </measured>
+746	normal	   <analysis>
+748	normal	     <analyzing_instrument object_class="Instrument" object_id="ID006">
+750	normal	       <type>Instrument type, e.g., spectrophotometer</type>
+751	normal	       <manufacturer>Manufacturer of the instrument</manufacturer>
+752	normal	       <model>Model number</model>
+753	normal	       <serial>Serial number</serial>
+754	normal	       <accuracy units="w2">-1452282680.197</accuracy>
+755	normal	       <precision units="VZhC">203603991.761</precision>
+757	normal	       <calibration>
+759	normal	         <type>Factory calibration, lab calibration, or field calibration</type>
+760	normal	         <description>Calibration technique description</description>
+761	normal	         <method_reference>
+762	normal	           <description>Calibration method reference</description>
+763	normal	         </method_reference>
+764	normal	         <frequency>Frequency of calibration</frequency>
+765	normal	         <calibration_history>
+766	normal	           <calibration>
+767	normal	             <date>2026-07-02T14:33:30Z</date>
+768	normal	             <location>FIELD</location>
+769	normal	             <description>YZ</description>
+770	normal	           </calibration>
+771	normal	           <calibration>
+772	normal	             <date>2028-02-10T14:33:30</date>
+773	normal	             <location>FACTORY</location>
+774	normal	             <description>kFxCB.k</description>
+775	normal	           </calibration>
+776	normal	         </calibration_history>
+778	normal	         <calibration_certificate_info>Information about the calibration certificates
+779	normal	            </calibration_certificate_info>
+781	normal	         <certified_reference_material>
+782	normal	           <manufacturer>CRM manufacturer</manufacturer>
+783	normal	           <batch_number>CRM batch number</batch_number>
+784	normal	         </certified_reference_material>
+786	normal	         <reported_values_adjusted_to_crm>Were the reported values adjusted against the CRM
+787	normal	            </reported_values_adjusted_to_crm>
+789	normal	       </calibration>
+791	normal	     </analyzing_instrument>
+793	normal	     <method>
+794	normal	       <description>Analyzing method description</description>
+795	normal	       <reference>Method reference (citation)</reference>
+796	normal	     </method>
+798	normal	     <deviations_from_method>Deviations from the method</deviations_from_method>
+800	normal	     <sensor_data_conversion>  <!-- this is optional, only for sensor data -->
+801	normal	       <conversion_calculation_method>Method to calculate reported values from raw data
+802	normal	          </conversion_calculation_method>
+803	normal	       <conversion_software>
+804	normal	         <package_name>Software package name</package_name>
+805	normal	         <version>Software version</version>
+806	normal	       </conversion_software>
+807	normal	     </sensor_data_conversion>
+809	normal	   </analysis>
+811	normal	   <blank_correction>Were blank corrections applied</blank_correction>
+812	normal	   <cell_type>Cell type</cell_type>
+813	normal	   <curve_fitting>Curve fitting method</curve_fitting>
+815	normal	  <calculated>
+816	normal	    <sampling type="continuous"/>
+817	normal	    <calculation>
+818	normal	      <calculation_method>
+819	normal	        <description>Calculation method and parameters</description>
+820	normal	      </calculation_method>
+821	normal	     </calculation>
+822	normal	   </calculated>
+824	normal	 </variable>
+830	normal	 <!-- #4. pH -->
+832	normal	 <variable xsi:type="pH" object_class="Variable" object_id="ID017">
+834	normal	   <standard_name>
+835	normal	     <term>pH</term>
+836	normal	   </standard_name>
+838	normal	   <dataset_variable_names>
+839	normal	      <term>pH_TS_measured</term>
+840	normal	      <term>Temp_pH</term>
+841	normal	      <term>pH_flag</term>
+842	normal	   </dataset_variable_names>
+844	normal	   <observation_type>Profile</observation_type>
+846	normal	   <qc_steps_taken>QC steps taken</qc_steps_taken>
+848	normal	   <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+850	normal	   <overall_uncertainty>
+851	normal	     <value units="Wa4S2MuZ">-1589957917.492</value>
+852	normal	     <uncertainty_description>How was the uncertainty defined
+853	normal	        </uncertainty_description>
+854	normal	   </overall_uncertainty>
+856	normal	   <additional_information>Additional information about this variable
+857	normal	       </additional_information>
+859	normal	   <measurement_researcher object_class="Person" object_id="ID002">
+860	normal	     <role>Dkgyfq</role>
+861	normal	     <comment>K</comment>
+862	normal	   </measurement_researcher>
+864	normal	   <qc_researcher object_class="Person" object_id="ID003">
+865	normal	     <role>jjzN</role>
+866	normal	     <comment>EIl</comment>
+867	normal	   </qc_researcher>
+869	normal	   <measured>
+871	normal	     <collection_method>Sampling method</collection_method>
+872	normal	     <collection_instrument_type>Sampling instrument type</collection_instrument_type>
+874	normal	     <sampling type="discrete">
+876	normal	         <sample_preservation>
+877	normal	          <preservative>Preservative used to kill the sample</preservative>
+878	normal	          <volume>50 uL</volume>
+879	normal	          <correction_description>Preservative correction description
+880	normal	             </correction_description>
+881	normal	         </sample_preservation>
+883	normal	         <sample_storage>
+884	normal	           <method_description>Storage method description</method_description>
+885	normal	           <container_volume>500 mL</container_volume>
+886	normal	           <headspace_volume>20 mL</headspace_volume>
+887	normal	         </sample_storage>
+889	normal	         <field_replicate_info>Field replicate information</field_replicate_info>
+891	normal	     </sampling>
+893	normal	   </measured>
+895	normal	   <analysis>
+897	normal	     <analyzing_instrument object_class="Instrument" object_id="ID008">
+899	normal	       <type>Instrument type, e.g., spectrophotometer</type>
+900	normal	       <manufacturer>Manufacturer of the instrument</manufacturer>
+901	normal	       <model>Model number</model>
+902	normal	       <serial>Serial number</serial>
+903	normal	       <accuracy units="w2">-1452282680.197</accuracy>
+904	normal	       <precision units="VZhC">203603991.761</precision>
+906	normal	       <calibration>
+907	normal	         <type>Factory calibration, lab calibration, or field calibration</type>
+908	normal	         <description>Calibration method description</description>
+909	normal	         <method_reference>
+910	normal	            <description>Calibration method reference</description>
+911	normal	         </method_reference>
+913	normal	         <pH_standards>
+914	normal		     <standard>
+915	normal			 <value>4.0</value>
+916	normal		     </standard>
+917	normal		     <standard>
+918	normal			 <value>7.1</value>
+919	normal		     </standard>
+920	normal		     <standard>
+921	normal			 <value>9.0</value>
+922	normal		     </standard>
+923	normal	         </pH_standards>
+925	normal		  <pH_indicator_dye>
+926	normal		    <type>Type</type>
+927	normal	    <manufacturer>Manufacturer of the pH dye</manufacturer>
+928	normal		    <purified>Whether the dye is purified or not</purified>
+929	normal		    <correction>Correction for unpurified dye or not</correction>
+930	normal		    <correction_method>Correction method for unpurified dye</correction_method>
+931	normal		  </pH_indicator_dye>
+933	normal	         <temperature_calibration units="degrees Celsius">25</temperature_calibration>
+935	normal	         <frequency>Every 3 hours</frequency>
+937	normal	         <calibration_history>
+938	normal	           <calibration>
+939	normal	             <date>2026-07-02T14:33:30Z</date>
+940	normal	             <location>FIELD</location>
+941	normal	             <description>YZ</description>
+942	normal	           </calibration>
+943	normal	           <calibration>
+944	normal	             <date>2028-02-10T14:33:30</date>
+945	normal	             <location>FACTORY</location>
+946	normal	             <description>kFxCB.k</description>
+947	normal	           </calibration>
+948	normal	         </calibration_history>
+950	normal	         <calibration_certificate_info>Calibration certificate information
+951	normal	            </calibration_certificate_info>
+953	normal	       </calibration>
+955	normal	     </analyzing_instrument>
+957	normal	     <method>
+958	normal	       <description>Analyzing method description</description>
+959	normal	       <reference>Method reference</reference>
+960	normal	     </method>
+962	normal	     <deviations_from_method>Deviation from the method</deviations_from_method>
+964	normal	     <sensor_data_conversion>  
+965	normal	       <conversion_calculation_method>Method to calculate reported values from raw data
+966	normal	         </conversion_calculation_method>
+967	normal	       <conversion_software>
+968	normal	         <package_name>Software package name</package_name>
+969	normal	         <version>Software version</version>
+970	normal	       </conversion_software>
+971	normal	     </sensor_data_conversion>
+973	normal	   </analysis>
+975	normal	   <ph_scale>Seawater pH scale</ph_scale>
+976	normal	   <ph_report_temperature>At what temperature is pH reported</ph_report_temperature>
+978	normal	   <measurement_temperature>Temperature of pH measurement</measurement_temperature>
+979	normal	   <temperature_correction_method>Temperature correction method
+980	normal	      </temperature_correction_method>
+982	normal	  <calculated>
+983	normal	    <sampling type="continuous"/>
+984	normal	    <calculation>
+985	normal	      <calculation_method>
+986	normal	        <description>Calculation method and parameters</description>
+987	normal	      </calculation_method>
+988	normal	     </calculation>
+989	normal	   </calculated>
+991	normal	 </variable>
+995	normal	 <!-- #5. CO2 (discrete) -->
+997	normal	 <variable xsi:type="co2_discrete_variable" object_class="Variable" object_id="ID021">
+999	normal	   <standard_name>
+1000	normal	     <term>Partial pressure or fugacity of carbon dioxide in seawater</term>
+1001	normal	   </standard_name>
+1003	normal	   <dataset_variable_names>
+1004	normal	      <term>fCO2_discrete</term>
+1005	normal	      <term>fCO2_discrete_flag</term>
+1006	normal	   </dataset_variable_names>
+1008	normal	   <units>uatm</units>
+1009	normal	   <observation_type>Profile</observation_type>
+1011	normal	   <qc_steps_taken>QC steps taken</qc_steps_taken>
+1013	normal	   <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+1015	normal	   <overall_uncertainty>
+1016	normal	     <value units="XRT.O_hEyY">1%</value>
+1017	normal	     <uncertainty_description>How was the uncertainty defined
+1018	normal	        </uncertainty_description>
+1019	normal	   </overall_uncertainty>
+1021	normal	   <additional_information>Additional information</additional_information>
+1023	normal	   <measurement_researcher object_class="Person" object_id="ID019">
+1024	normal	     <role>Rex</role>
+1025	normal	     <comment>LtKJtN</comment>
+1026	normal	   </measurement_researcher>
+1028	normal	   <qc_researcher object_class="Person" object_id="ID009">
+1029	normal	     <role>sUmn</role>
+1030	normal	     <comment>woX-zXvBWP</comment>
+1031	normal	   </qc_researcher>
+1033	normal	   <measured>
+1035	normal	     <collection_method>Sampling method</collection_method>
+1036	normal	     <collection_instrument_type>Sampling instrument type</collection_instrument_type>
+1038	normal	     <sampling type="discrete">
+1040	normal	         <sample_preservation>
+1041	normal	           <preservative>Preservative used</preservative>
+1042	normal	           <volume>20 uL</volume>
+1043	normal	           <correction_description>Preservative correction description</correction_description>
+1044	normal	         </sample_preservation>
+1046	normal	         <sample_storage>
+1047	normal	           <method_description>Storage method description</method_description>
+1048	normal	           <container_volume>Container volume (mL)</container_volume>
+1049	normal	           <headspace_volume>Headspace volume (mL)</headspace_volume>
+1050	normal	         </sample_storage>
+1052	normal	         <field_replicate_info>Field replicate information</field_replicate_info>
+1054	normal	     </sampling>
+1055	normal	   </measured>
+1057	normal	   <water_vapor_correction_method>Water vapor correction method
+1058	normal	      </water_vapor_correction_method>
+1060	normal	   <temperature_correction_method>Temperature correction method
+1061	normal	       </temperature_correction_method>
+1063	normal	   <co2_report_temperature>At what temperature was fCO2 reported
+1064	normal	      </co2_report_temperature>
+1066	normal	   <analysis>
+1068	normal	    <gas_detector object_class="Instrument" object_id="ID023">
+1070	normal	      <type>Detector type, e.g., infrared gas analyzer</type>
+1071	normal	      <manufacturer>E.g., LI-COR</manufacturer>
+1072	normal	      <model>E.g., 7200</model>
+1073	normal	      <serial>Serial number</serial>
+1074	normal	      <accuracy units="f">-1726144588.743</accuracy>
+1075	normal	      <precision units="Oqd">1506560987.476</precision>
+1077	normal	      <calibration>
+1078	normal	        <type>Factory calibration, lab calibration, or field calibration</type>
+1079	normal	        <description>Calibration technique description</description>
+1080	normal	        <method_reference>
+1081	normal	          <description>Calibration method reference</description>
+1082	normal	        </method_reference>
+1083	normal	        <frequency>Frequency of calibration</frequency>
+1085	normal	        <calibration_history>
+1086	normal	          <calibration>
+1087	normal	            <date>2027-01-27T14:33:30</date>
+1088	normal	            <location>FIELD</location>
+1089	normal	            <description>Fnw1_</description>
+1090	normal	          </calibration>
+1091	normal	          <calibration>
+1092	normal	            <date>2026-10-28T14:33:30</date>
+1093	normal	            <location>LAB</location>
+1094	normal	            <description>sh39J</description>
+1095	normal	          </calibration>
+1096	normal	        </calibration_history>
+1098	normal	        <calibration_certificate_info>Information about the calibration certificates</calibration_certificate_info>
+1100	normal	        <calibration_temperature units="degrees Celsius">Temperature of calibration</calibration_temperature>
+1102	normal	        <standard_gases>
+1103	normal	          <gas>
+1104	normal	            <manufacturer>Manufacturer of standard gas</manufacturer>
+1105	normal	            <concentration units="ppm">201</concentration>
+1106	normal	            <uncertainty units="ppm">0.2</uncertainty>
+1107	normal	          </gas>
+1108	normal	          <gas>
+1109	normal	            <manufacturer>Manufacturer of standard gas</manufacturer>
+1110	normal	            <concentration units="ppm">498</concentration>
+1111	normal	            <uncertainty units="ppm">0.2</uncertainty>
+1112	normal	          </gas>
+1114	normal	          <wmo_traceable>Traceability to WMO standards</wmo_traceable>
+1116	normal	        </standard_gases>
+1117	normal	      </calibration>
+1119	normal	    </gas_detector>
+1121	normal	     <method>
+1122	normal	       <description>Analyzing method</description>
+1123	normal	       <reference>Method reference (citation)</reference>
+1124	normal	     </method>
+1126	normal	     <deviations_from_method>Deviation from method</deviations_from_method>
+1128	normal	   </analysis>
+1130	normal	   <measurement_temperature units="degrees C">20</measurement_temperature>
+1132	normal	 </variable>
+1137	normal	 <!-- #6. CO2 (continuous) -->
+1139	normal	 <variable xsi:type="co2_continuous_variable" object_class="Variable" object_id="ID025">
+1141	normal	   <standard_name>
+1142	normal	     <term>Partial pressure or fugacity of carbon dioxide</term>
+1143	normal	   </standard_name>
+1145	normal	   <dataset_variable_names>
+1146	normal	      <term>fCO2</term>
+1147	normal	      <term>fCO2_flag</term>
+1148	normal	   </dataset_variable_names>
+1150	normal	   <units>uatm</units>
+1151	normal	   <observation_type>Surface underway</observation_type>
+1153	normal	   <qc_steps_taken>QC steps taken</qc_steps_taken>
+1155	normal	   <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+1157	normal	   <overall_uncertainty>
+1158	normal	     <value units="nNyOQid5Vn">2051825903.457</value>
+1159	normal	     <uncertainty_description>How was the uncertainty defined</uncertainty_description>
+1160	normal	   </overall_uncertainty>
+1162	normal	   <additional_information>Additional information</additional_information>
+1164	normal	   <measurement_researcher object_class="Person" object_id="ID017">
+1165	normal	     <role>D4</role>
+1166	normal	     <comment>c</comment>
+1167	normal	   </measurement_researcher>
+1169	normal	   <qc_researcher object_class="Person" object_id="ID014">
+1170	normal	     <role>x</role>
+1171	normal	     <comment>t</comment>
+1172	normal	   </qc_researcher>
+1174	normal	   <measured>
+1176	normal	     <collection_method>Sampling method</collection_method>
+1177	normal	     <collection_instrument_type>Sampling instrument type</collection_instrument_type>
+1179	normal	     <sampling type="continuous">
+1180	normal	       <intake>
+1181	normal	         <location>Location of the seawater intake</location>
+1182	normal	         <depth units="meters">Depth of the seawater intake</depth>
+1183	normal	       </intake>
+1184	normal	     </sampling>
+1185	normal	   </measured>
+1187	normal	   <water_vapor_correction_method>Water vapor correction method
+1188	normal	      </water_vapor_correction_method>
+1190	normal	   <temperature_correction_method>Temperature correction method
+1191	normal	      </temperature_correction_method>
+1193	normal	   <co2_report_temperature>At what temperature was pCO2 or fCO2 reported
+1194	normal	      </co2_report_temperature>
+1196	normal	   <analysis>
+1198	normal	     <gas_detector object_class="Instrument" object_id="ID027">
+1200	normal	       <type>Detector type</type>
+1201	normal	       <manufacturer>Manufacturer</manufacturer>
+1202	normal	       <model>Model</model>
+1203	normal	       <serial>Serial number</serial>
+1204	normal	       <accuracy units="f">-1726144588.743</accuracy>
+1205	normal	       <precision units="Oqd">1506560987.476</precision>
+1207	normal	       <calibration>
+1208	normal	         <type>Factory calibration, lab calibration, or field calibration</type>
+1209	normal	         <description>Calibration technique description</description>
+1210	normal	         <method_reference>
+1211	normal	           <description>Calibration method reference</description>
+1212	normal	         </method_reference>
+1213	normal	         <frequency>Frequency of calibration</frequency>
+1214	normal	         <calibration_history>
+1215	normal	           <calibration>
+1216	normal	             <date>2027-01-27T14:33:30</date>
+1217	normal	             <location>FIELD</location>
+1218	normal	             <description>Fnw1_</description>
+1219	normal	           </calibration>
+1220	normal	           <calibration>
+1221	normal	             <date>2026-10-28T14:33:30</date>
+1222	normal	             <location>LAB</location>
+1223	normal	             <description>sh39J</description>
+1224	normal	           </calibration>
+1225	normal	         </calibration_history>
+1227	normal	         <calibration_certificate_info>Information about the calibration certificates
+1228	normal	            </calibration_certificate_info>
+1230	normal	         <calibration_temperature units="degrees Celsius">Calibration temperature
+1231	normal	             </calibration_temperature>
+1233	normal	         <standard_gases>
+1234	normal	           <gas>
+1235	normal	             <manufacturer>Manufacturer of standard gas</manufacturer>
+1236	normal	             <concentration units="ppm">Concentrations of standard gas</concentration>
+1237	normal	             <uncertainty units="ppm">Uncertainties of standard gas</uncertainty>
+1238	normal	           </gas>
+1239	normal	           <gas>
+1240	normal	             <manufacturer>Manufacturer of standard gas</manufacturer>
+1241	normal	             <concentration units="ppm">Concentrations of standard gas</concentration>
+1242	normal	             <uncertainty units="ppm">Uncertainties of standard gas</uncertainty>
+1243	normal	           </gas>
+1245	normal	           <wmo_traceable>Traceability to WMO standards</wmo_traceable>
+1247	normal	         </standard_gases>
+1249	normal	       </calibration>
+1251	normal	       <measurement_frequency units="hH6y">Measurement frequency
+1252	normal	           </measurement_frequency>
+1254	normal	     </gas_detector>
+1256	normal	     <method>
+1257	normal	       <description>Analyzing method</description>
+1258	normal	       <reference>Method reference (citation)</reference>
+1259	normal	     </method>
+1261	normal	     <deviations_from_method>Deviations from method</deviations_from_method>
+1263	normal	     <sensor_data_conversion>  <!-- this is optional, only for sensor data -->
+1264	normal	       <conversion_calculation_method>Method to calculate reported values from raw data
+1265	normal	          </conversion_calculation_method>
+1266	normal	       <conversion_software>
+1267	normal	         <package_name>Software package name</package_name>
+1268	normal	         <version>Software version</version>
+1269	normal	       </conversion_software>
+1270	normal	     </sensor_data_conversion>
+1272	normal	   </analysis>
+1274	normal	   <equilibrator>
+1275	normal	     <type>Equilibrator type</type>
+1276	normal	     <volume units="liters">42</volume>
+1277	normal	     <vented>false</vented>
+1278	normal	     <gas_flow_rate units="liters/minute"/>
+1279	normal	     <water_flow_rate units="liters/minute"/>
+1280	normal	   </equilibrator>
+1282	normal	   <co2_drying_method>Drying method for CO2 gas</co2_drying_method>
+1284	normal	   <eq_pressure_measurement>
+1285	normal	     <sensor object_class="Instrument" object_id="ID039">
+1286	normal	       <manufacturer>Manufacturer</manufacturer>
+1287	normal	       <model>Model</model>
+1288	normal	       <serial>Serial number</serial>
+1289	normal	       <accuracy units="VBcCbBAF8">277069086.301</accuracy>
+1290	normal	       <precision units="V">-1730172932.085</precision>
+1291	normal	       <calibration>
+1292	normal	         <description>Calibration</description>
+1293	normal	       </calibration>
+1294	normal	     </sensor>
+1295	normal	     <sensor_location>Location</sensor_location>
+1296	normal	     <comments>Comments</comments>
+1297	normal	   </eq_pressure_measurement>
+1299	normal	   <eq_temperature_measurement>
+1300	normal	     <sensor object_class="Instrument" object_id="ID031">
+1301	normal	       <manufacturer>Manufacturer</manufacturer>
+1302	normal	       <model>Model</model>
+1303	normal	       <serial>Serial number</serial>
+1304	normal	       <accuracy units="C6bldI4qqs">607027199.941</accuracy>
+1305	normal	       <precision units="R9kMJ9BSR">1857619800.164</precision>
+1306	normal	       <calibration>
+1307	normal	         <description>Calibration</description>
+1308	normal	       </calibration>
+1309	normal	     </sensor>
+1310	normal	     <sensor_location>Location</sensor_location>
+1311	normal	     <comments>Comments</comments>
+1312	normal	   </eq_temperature_measurement>
+1314	normal	   <atm_pressure_measurement>
+1315	normal	     <sensor object_class="Instrument" object_id="ID033">
+1316	normal	       <manufacturer>Manufacturer</manufacturer>
+1317	normal	       <model>Model</model>
+1318	normal	       <serial>Serial</serial>
+1319	normal	       <description>Description</description>
+1320	normal	       <accuracy units="gTXo-3">-295435481.565</accuracy>
+1321	normal	       <precision units="ZrP8">-1507872621.091</precision>
+1322	normal	       <calibration>
+1323	normal	         <description>Calibration</description>
+1324	normal	       </calibration>
+1325	normal	     </sensor>
+1326	normal	     <sensor_location>Location</sensor_location>
+1327	normal	     <comments>Comments</comments>
+1328	normal	   </atm_pressure_measurement>
+1330	normal	   <atm_co2 measured="false">
+1331	normal	     <location>Location</location>
+1332	normal	     <height units="meters">Height</height>
+1333	normal	     <drying_method>Drying method</drying_method>
+1334	normal	     <measurement_interval>Measurement interval</measurement_interval>
+1335	normal	   </atm_co2>
+1337	normal	   <xco2_pco2_calculation_method>Method to calculate pCO2 from xCO2
+1338	normal	      </xco2_pco2_calculation_method>
+1340	normal	   <pco2_fco2_calculation_method>Method to calculate fCO2 from pCO2
+1341	normal	      </pco2_fco2_calculation_method>
+1343	normal	  <calculated>
+1344	normal	    <sampling type="continuous"/>
+1345	normal	    <calculation>
+1346	normal	      <calculation_method>
+1347	normal	        <description>Calculation method and parameters</description>
+1348	normal	      </calculation_method>
+1349	normal	     </calculation>
+1350	normal	   </calculated>
+1352	normal	 </variable>
+1354	normal	</variables_by_type>
+1358	normal	 <instruments/>

@@ -1,0 +1,5 @@
+# OAP Metadata Editor 2.0 — Dash frontend
+# Run:  pip install -r requirements.txt  &&  python app.py
+dash>=2.18,<3
+dash-mantine-components==0.14.7
+dash-iconify>=0.1.2

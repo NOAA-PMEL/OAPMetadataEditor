@@ -73,9 +73,8 @@ set CMD_LINE_ARGS=%$
 :execute
 @rem Setup the command line
 
-set GWTDIR=C:\gwt-2.8.2
 set LIBS=%APP_HOME%lib\*
-set CLASSPATH=%LIBS%;%GWTDIR%\*;%APP_HOME%gwt
+set CLASSPATH=%LIBS%;%APP_HOME%gwt
 set CMPNTDIR=%APP_HOME%src\main\webapp
 set JAVAOPS=-Xmx1024M -Xms1024M
 set COMPILE_REPORT=-compileReport

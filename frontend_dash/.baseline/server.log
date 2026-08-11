@@ -1,0 +1,5 @@
+Dash is running on http://127.0.0.1:8050/
+
+ * Serving Flask app 'app'
+ * Debug mode: on
+[variables.array_edit] falling back to ARRAY_ITEMS for path='analysis.analyzing_instrument.calibration.pH_standards' (active_id='v_does_not_exist'): no active variable resolved
