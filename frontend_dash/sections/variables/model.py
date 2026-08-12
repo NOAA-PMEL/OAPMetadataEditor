@@ -1,11 +1,10 @@
 """Pure operations on the `variables-store` payload shape:
 `{"variables": [{"instance_id": str, "xsi_type": str}], "next_seq": int}`.
 
-No `dash` imports, no side effects, no module-level mutable state — this module
-must be importable with zero dependencies beyond stdlib. Callbacks in
-`variables.py` dispatch to these functions; all list/dict arithmetic for the
-Variables tab lives here so it can be reasoned about (and, eventually, tested)
-independent of Dash wiring.
+No `dash` imports, no side effects, no module-level mutable state: this module
+must be importable with nothing beyond the stdlib, which is also what lets
+`shared/import_service.py` reuse it without a cycle. All list and dict arithmetic
+for the Variables tab lives here, independent of the Dash wiring.
 """
 
 
@@ -22,8 +21,9 @@ def ordinal_suffixes(variables: list[dict]) -> list[str]:
         counts[v["xsi_type"]] = counts.get(v["xsi_type"], 0) + 1
         ordinals.append(counts[v["xsi_type"]])
     totals = dict(counts)
-    return [f" #{o}" if totals.get(v["xsi_type"], 0) > 1 else ""
-            for v, o in zip(variables, ordinals)]
+    return [
+        f" #{o}" if totals.get(v["xsi_type"], 0) > 1 else "" for v, o in zip(variables, ordinals)
+    ]
 
 
 def find(variables: list[dict], instance_id) -> dict | None:
@@ -82,18 +82,19 @@ def apply_order(data: dict, order: list[str]) -> dict:
 # ---------------------------------------------------------------------------
 # Committed values + drafts, both keyed by the SAME stable instance_id:
 #   {"<instance_id>": {"<dotted_field_path>": value}}
-# Nothing below mutates its inputs — every helper returns a new dict (or the
+# Nothing below mutates its inputs: every helper returns a new dict, or the
 # original object unchanged when there is nothing to do, so the caller's
-# equality guard can turn that into `no_update`).
+# equality guard can turn that into `no_update`.
 # ---------------------------------------------------------------------------
-def values_from_snapshot(field_vals, field_ids, check_vals, check_ids,
-                         branch_vals, branch_ids, instance_id) -> dict | None:
+def values_from_snapshot(
+    field_vals, field_ids, check_vals, check_ids, branch_vals, branch_ids, instance_id
+) -> dict | None:
     """The `{dotted_path: value}` currently on screen for `instance_id`.
 
-    Takes the three pattern-matching State pairs the Variables editor mounts —
+    Takes the three pattern-matching State pairs the Variables editor mounts,
     ordinary leaves (`value`), checkboxes (`checked`) and branch selects
-    (`value`) — and keeps only the entries whose id carries this instance_id, so
-    a snapshot can never land on a different variable.
+    (`value`), and keeps only the entries whose id carries this instance_id, so a
+    snapshot can never land on a different variable.
 
     Returns None (not `{}`) when the editor isn't mounted at all, i.e. there was
     nothing to capture: that is what lets a caller leave an existing draft alone
@@ -103,8 +104,11 @@ def values_from_snapshot(field_vals, field_ids, check_vals, check_ids,
         return None
     out: dict = {}
     found = False
-    for vals, id_list in ((field_vals, field_ids), (check_vals, check_ids),
-                          (branch_vals, branch_ids)):
+    for vals, id_list in (
+        (field_vals, field_ids),
+        (check_vals, check_ids),
+        (branch_vals, branch_ids),
+    ):
         for value, cid in zip(vals or [], id_list or []):
             if not isinstance(cid, dict) or cid.get("instance_id") != instance_id:
                 continue
@@ -115,17 +119,17 @@ def values_from_snapshot(field_vals, field_ids, check_vals, check_ids,
 
 def resolve_values(defaults: dict, committed: dict | None, draft: dict | None) -> dict:
     """The flat values one variable renders from: descriptor defaults, then its
-    COMMITTED values, then its DRAFT — each layer overriding the one before it,
-    per field. A draft that exists but is empty therefore renders exactly like the
-    committed record, which is different from having no draft only in that the
-    caller keeps it around; a draft holding "" for a path genuinely blanks that
-    field (the user cleared it) instead of falling back."""
+    COMMITTED values, then its DRAFT, each layer overriding the one before it per
+    field. A draft that exists but is empty therefore renders exactly like the
+    committed record, differing from having no draft only in that the caller
+    keeps it around; a draft holding "" for a path genuinely blanks that field,
+    since the user cleared it, instead of falling back."""
     return {**(defaults or {}), **(committed or {}), **(draft or {})}
 
 
 def display_name(values: dict | None) -> str:
     """The variable's own name for the list card: its "Full variable name"
-    (`standard_name.term`, the same field the Identity card renders — see
+    (`standard_name.term`, the same field the Identity card renders; see
     descriptors/*.py's `standard_name` group).
 
     `values` is the LOGICAL document for one variable (see `resolve_values`), so
@@ -153,7 +157,7 @@ def drop_entry(store: dict | None, instance_id) -> dict:
 
 
 def seed_entries(store: dict | None, instance_ids: list[str]) -> dict:
-    """`store` with an empty entry for each id that has none yet — the draft state
+    """`store` with an empty entry for each id that has none yet: the draft state
     of a freshly added variable. Existing entries are left exactly as they are."""
     store = store or {}
     missing = [iid for iid in instance_ids if iid not in store]
@@ -169,15 +173,14 @@ def seed_entries(store: dict | None, instance_ids: list[str]) -> dict:
 # count or value can cross between two variables of the same type. Nothing here
 # mutates its inputs.
 # ---------------------------------------------------------------------------
-def resolve_arrays(draft_store: dict | None, committed_store: dict | None,
-                   instance_id) -> dict:
+def resolve_arrays(draft_store: dict | None, committed_store: dict | None, instance_id) -> dict:
     """The row structure in force for ONE variable: its draft entry when it has
-    one (even `{}` — the user's working structure), otherwise its committed
-    entry, otherwise `{}`.
+    one (even `{}`, the user's working structure), otherwise its committed entry,
+    otherwise `{}`.
 
-    `{}` (and a path with no entry inside it) means "no explicit structure",
+    `{}`, and a path with no entry inside it, means "no explicit structure",
     which is what makes the form engine fall back to deriving rows from the
-    values' own indices — exactly how a new or freshly imported variable renders.
+    values' own indices, exactly how a new or freshly imported variable renders.
     """
     if instance_id is None:
         return {}
@@ -241,9 +244,9 @@ def next_row_id(mounted_rows: list, entry: dict | None = None) -> int:
     The recorded `next_seq` wins whenever it is ahead of the rows on screen (so a
     removed id is never handed out again); with no recorded entry it falls back to
     one past the highest mounted row. Two separate callbacks react to the same
-    "add row" click — one patches the row into the page, the other records the
-    structure — and both call THIS function on the same pre-click state, so they
-    agree on the new id without communicating.
+    "add row" click, one patching the row into the page and the other recording
+    the structure, and both call THIS function on the same pre-click state, so
+    they agree on the new id without communicating.
     """
     highest = max(mounted_rows) + 1 if mounted_rows else 0
     if isinstance(entry, dict) and isinstance(entry.get("next_seq"), int):
@@ -279,7 +282,7 @@ def prune_values(values: dict | None, arrays: dict | None) -> dict:
             prefix = f"{path}."
             if not key.startswith(prefix):
                 continue
-            head = key[len(prefix):].split(".", 1)[0]
+            head = key[len(prefix) :].split(".", 1)[0]
             if head.isdigit() and int(head) not in set(entry.get("row_ids") or []):
                 drop = True
                 break

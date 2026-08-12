@@ -2,16 +2,16 @@
 
 Two payload shapes live here:
 
-- `people-store` — the COMMITTED registry (last explicitly saved investigators,
-  in their saved order): `{"people": [<person>, ...], "next_seq": int}`.
-- `person-drafts-store` — UNCOMMITTED editor state keyed by the same stable
+- `people-store`, the COMMITTED registry (the last explicitly saved
+  investigators, in their saved order):
+  `{"people": [<person>, ...], "next_seq": int}`.
+- `person-drafts-store`, UNCOMMITTED editor state keyed by the same stable
   `object_id`: `{"<object_id>": <person>, ...}`.
 
-No `dash` imports, no side effects, no module-level mutable state (same rule as
-sections/variables/model.py). Every function takes ordinary Python values and
-returns new values; inputs are never mutated. Callbacks in `investigators.py`
-dispatch to these functions, so the add/remove/reorder/draft/save/clear
-arithmetic can be reasoned about independently of the Dash wiring.
+No `dash` imports, no side effects, no module-level mutable state, the same rule
+as sections/variables/model.py. Every function takes ordinary Python values and
+returns new ones; inputs are never mutated. All add, remove, reorder, draft,
+save and clear arithmetic lives here, independent of the Dash wiring.
 
 Functions that "change" a store return the ORIGINAL value when nothing actually
 changed, so callers can compare and `no_update` instead of triggering a repaint.
@@ -103,8 +103,8 @@ def draft_for(drafts: dict | None, data: dict | None, object_id) -> dict | None:
     """The editable record for `object_id`.
 
     Its draft when one exists, otherwise a fresh copy of the committed record.
-    None when the id is missing, unknown, or already deleted — the editor then
-    shows its empty state and every editing callback no-ops.
+    None when the id is missing, unknown, or already deleted, in which case the
+    editor shows its empty state and every editing callback no-ops.
     """
     if object_id is None:
         return None
@@ -131,8 +131,8 @@ def blank_draft(drafts: dict | None, object_id) -> dict:
     """`drafts` with `object_id`'s draft replaced by pristine empty-person defaults.
 
     What the Clear button does: the person stays in the registry and stays
-    selected, but everything editable — names, contact, roles, ORCID-populated
-    values — goes back to `empty_person`, including its structurally required
+    selected, but everything editable (names, contact, roles, ORCID-populated
+    values) goes back to `empty_person`, including its structurally required
     single blank affiliation and researcher-ID rows. The draft is REPLACED rather
     than dropped, so leaving the tab and coming back keeps the cleared state
     instead of rebuilding it from the committed record. All other drafts and the
@@ -166,8 +166,8 @@ def mark_attempted(validated: list | None, object_id) -> list:
 
 
 def clear_attempted(validated: list | None, object_id) -> list:
-    """Forget the Save attempt for `object_id` — used by Clear and by delete, so
-    no entry is left pointing at an investigator that no longer exists."""
+    """Forget the Save attempt for `object_id`. Used by Clear and by delete, so
+    no entry is left pointing at an investigator who is no longer registered."""
     validated = list(validated or [])
     if object_id is None or object_id not in validated:
         return validated
@@ -178,10 +178,9 @@ def clear_attempted(validated: list | None, object_id) -> list:
 # The live editor -> a person record
 # ---------------------------------------------------------------------------
 def snapshot_is_empty(snapshot: tuple) -> bool:
-    """True when no person editor is on screen (every pattern-matching State
-    resolved to an empty list) — nothing to capture."""
-    (_pf_vals, pf_ids, _af_vals, af_ids, _rt_vals, rt_ids, _rv_vals, rv_ids,
-     roles_vals) = snapshot
+    """True when no person editor is on screen, meaning every pattern-matching
+    State resolved to an empty list, so there is nothing to capture."""
+    (_pf_vals, pf_ids, _af_vals, af_ids, _rt_vals, rt_ids, _rv_vals, rv_ids, roles_vals) = snapshot
     return not (pf_ids or af_ids or rt_ids or rv_ids or roles_vals)
 
 
@@ -196,11 +195,10 @@ def person_from_snapshot(base: dict | None, snapshot: tuple) -> dict:
     draft exists yet) and overwrites only what's actually on screen, so anything
     the editor isn't currently rendering is preserved rather than blanked.
     """
-    (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids,
-     roles_vals) = snapshot
+    (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals) = snapshot
     person = copy.deepcopy(base) if base else {}
     for fid, val in zip(pf_ids, pf_vals):
-        person[fid["field"]] = (val or "")
+        person[fid["field"]] = val or ""
     # Affiliations: rebuild from the rows on screen, seeding each from the stored
     # row by index so a subfield that isn't rendered survives.
     existing_affs = (base or {}).get("affiliations") or []
@@ -211,7 +209,7 @@ def person_from_snapshot(base: dict | None, snapshot: tuple) -> dict:
             idx,
             dict(existing_affs[idx]) if idx < len(existing_affs) else dict(EMPTY_AFFILIATION),
         )
-        row[fid["field"]] = (val or "")
+        row[fid["field"]] = val or ""
     if affs:
         person["affiliations"] = [affs[k] for k in sorted(affs)]
     person["affiliations"] = person.get("affiliations") or [dict(EMPTY_AFFILIATION)]
@@ -220,18 +218,17 @@ def person_from_snapshot(base: dict | None, snapshot: tuple) -> dict:
     if rt_ids or rv_ids:
         rids: dict[int, dict] = {}
         for fid, val in zip(rt_ids, rt_vals):
-            rids.setdefault(fid["idx"], dict(EMPTY_RESEARCHER_ID))["type"] = (val or "")
+            rids.setdefault(fid["idx"], dict(EMPTY_RESEARCHER_ID))["type"] = val or ""
         for fid, val in zip(rv_ids, rv_vals):
-            rids.setdefault(fid["idx"], dict(EMPTY_RESEARCHER_ID))["value"] = (val or "")
-        person["researcher_ids"] = ([rids[k] for k in sorted(rids)]
-                                    or [dict(EMPTY_RESEARCHER_ID)])
+            rids.setdefault(fid["idx"], dict(EMPTY_RESEARCHER_ID))["value"] = val or ""
+        person["researcher_ids"] = [rids[k] for k in sorted(rids)] or [dict(EMPTY_RESEARCHER_ID)]
     person["researcher_ids"] = person.get("researcher_ids") or [dict(EMPTY_RESEARCHER_ID)]
     # Roles come from a pattern-matched ChipGroup: absent means "not on screen"
     # (no person selected), so the stored roles are left alone. The group reports
     # them in click order; `merge_roles` puts them back into ROLE_OPTIONS order
     # and drops duplicates, so the same selection always stores identically.
     # Ordinary and contextual roles (Author / Data Submitter / Point of Contact)
-    # live together in this one list — selecting one never clears another.
+    # live together in this one list, and selecting one never clears another.
     if roles_vals:
         person["roles"] = merge_roles(roles_vals[0] or [])
     person["roles"] = merge_roles(person.get("roles"))
@@ -241,9 +238,9 @@ def person_from_snapshot(base: dict | None, snapshot: tuple) -> dict:
 def cited_authors(people: list) -> list:
     """The dataset's cited authors, IN ORDER.
 
-    Author order is the People-list order — there is no second ordering store,
-    list, or control: walk the committed registry as the user arranged it and
-    keep everyone carrying the `Author` role. An import never reorders the
+    Author order IS the People-list order: there is no second ordering store,
+    list or control, so this walks the committed registry as the user arranged it
+    and keeps everyone carrying the `Author` role. An import never reorders the
     People list to match the source document's `cited_authors` sequence.
     """
     return [p for p in people or [] if ROLE_AUTHOR in (p.get("roles") or [])]
@@ -267,8 +264,7 @@ def remove_affiliation(person: dict, idx: int) -> dict:
 
 def add_researcher_id(person: dict) -> dict:
     updated = copy.deepcopy(person)
-    updated["researcher_ids"] = ((updated.get("researcher_ids") or [])
-                                 + [dict(EMPTY_RESEARCHER_ID)])
+    updated["researcher_ids"] = (updated.get("researcher_ids") or []) + [dict(EMPTY_RESEARCHER_ID)]
     return updated
 
 

@@ -7,8 +7,8 @@ that point at them, or the reference outlives the person and survives Save,
 Discard, navigation and form reconstruction.
 
 Which leaves count as person references is DISCOVERED from the descriptors
-(`shared/descriptor_index.person_paths`) — there is no hand-maintained path
-list — and matching is by canonical dotted path only: an ordinary text field
+(`shared/descriptor_index.person_paths`); there is no hand-maintained path
+list, and matching is by canonical dotted path only, so an ordinary text field
 whose text happens to equal an object_id is never touched, and nothing is
 substring-matched.
 
@@ -18,8 +18,8 @@ inputs; a document with nothing to change is returned as the SAME object, so a
 caller's equality guard turns it into `no_update`.
 
 Draft semantics are the established ones: `None` means "no draft exists" and is
-returned unchanged (a deletion never manufactures a draft), while a dict —
-including `{}` — is a real draft and is sanitized.
+returned unchanged (a deletion never manufactures a draft), while a dict,
+including `{}`, is a real draft and is sanitized.
 """
 
 from shared.descriptor_index import normalize_path, person_paths
@@ -35,8 +35,8 @@ def _clean_value(value, deleted_id):
     """One person-reference value with `deleted_id` removed.
 
     A list of ids keeps every surviving id in order; a scalar id is replaced by
-    the control's canonical empty value on an EXACT match. Anything else — a
-    different id, an empty value, any other type — comes back untouched.
+    the control's canonical empty value on an EXACT match. Anything else, be it a
+    different id, an empty value or another type, comes back untouched.
     Returns `(new_value, changed)`.
     """
     if isinstance(value, list):
@@ -49,7 +49,7 @@ def _clean_value(value, deleted_id):
 
 def sanitize_values(values, templates, deleted_id):
     """`values` with `deleted_id` removed from every descriptor-confirmed person
-    reference. Every other leaf — falsy values included — is preserved exactly,
+    reference. Every other leaf, falsy values included, is preserved exactly,
     as is the document's key set: a reference is cleared, never dropped.
 
     Returns the original object when nothing matched.
@@ -78,8 +78,8 @@ def sanitize_draft(draft, templates, deleted_id):
 
 
 def sanitize_by_record(store, templates_for, deleted_id):
-    """A per-record store — `{record_id: {dotted_path: value}}`, the shape the
-    Variables tab uses for both its committed values and its drafts — sanitized
+    """A per-record store `{record_id: {dotted_path: value}}`, the shape the
+    Variables tab uses for both its committed values and its drafts, sanitized
     one record at a time.
 
     `templates_for(record_id)` supplies that record's own person-reference

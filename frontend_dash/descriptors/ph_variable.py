@@ -1,18 +1,17 @@
-"""pH variable form descriptor — OCADS v4.9, xsi:type="pH".
+"""pH variable form descriptor: OCADS v4.9, xsi:type="pH".
 
-Field set restored to the FULL v4.9 template field set (rows 271-324 of
-Metadata_template_4.9.xlsx, pH section) — NOT the old trimmed Grails-era set
-that used to live here. Cross-checked against LQ_Variables.xml's `pH_measured`
-block (lines 400-523) for XML element names/nesting only (that sample uses the
-older `pH_measured` xsi:type name; the docx/code value is `pH`). Same overall
-shape as DIC/TA (shared base variable fields) plus pH-specific pieces: pH scale
-+ two report/measurement temperatures, a `pH_standards` array and
-`pH_indicator_dye` sub-group inside calibration, and no units field (pH is
-dimensionless) and no certified_reference_material (pH has no CRM in the
-template). Named groups keep the v4.9 JSON nesting; `when` uses absolute
-dotted paths from the form root. Researcher identity is entered once in the
-Investigators tab and referenced here by object_id (personSelect) — never
-re-typed.
+Field set from Metadata_template_4.9.xlsx (pH section, rows 271-324),
+cross-checked against LQ_Variables.xml's `pH_measured` block (lines 400-523) for
+XML element names and nesting only. That sample uses the older `pH_measured`
+xsi:type name; the docx and code value is `pH`.
+
+Same overall shape as DIC and TA (shared base variable fields) plus the
+pH-specific pieces: pH scale and two report/measurement temperatures, a
+`pH_standards` array and `pH_indicator_dye` sub-group inside calibration, no
+units field (pH is dimensionless) and no certified_reference_material (pH has no
+CRM in the template). Named groups keep the v4.9 JSON nesting; `when` uses
+absolute dotted paths from the form root. Researcher identity is entered once in
+the Investigators tab and referenced here by object_id (personSelect).
 """
 
 PH_VARIABLE_DESCRIPTOR = {
@@ -101,7 +100,7 @@ PH_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Sampling & preservation (card) — measured only ============
+        # === Sampling & preservation (card) - measured only ============
         {
             "kind": "group",
             "name": "measured",
@@ -156,7 +155,7 @@ PH_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Analysis & standardization (card) — measured only =========
+        # === Analysis & standardization (card) - measured only =========
         {
             "kind": "group",
             "name": "analysis",
@@ -285,7 +284,7 @@ PH_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Calculation (card) — calculated variables only ============
+        # === Calculation (card) - calculated variables only ============
         {
             "kind": "group",
             "name": "calculated",

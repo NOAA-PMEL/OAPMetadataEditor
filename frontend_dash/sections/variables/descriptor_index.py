@@ -7,9 +7,9 @@ ambiguous across types: every lookup here is scoped by the ACTIVE variable's
 `xsi_type` and resolved by a direct walk of that type's (static) descriptor
 tree, independent of what has rendered.
 
-No `dash` imports of our own (we only import `join_path`, a pure string
-helper, from `shared.form_engine`, and the row-template resolver from
-`shared.descriptor_index`), no side effects beyond the lazy per-type caches
+No `dash` imports of its own (only `join_path`, a pure string helper, from
+`shared.form_engine`, and the row-template resolver from
+`shared.descriptor_index`), and no side effects beyond the lazy per-type caches
 below.
 """
 
@@ -26,26 +26,27 @@ _ARRAY_ITEM_CACHE: dict[str, dict[str, dict]] = {}
 _CONDITIONS_CACHE: dict[str, dict[str, dict]] = {}
 
 
-def _walk(field: dict, base: str, out: dict[str, dict],
-          conditions: dict[str, dict] | None = None) -> None:
+def _walk(
+    field: dict, base: str, out: dict[str, dict], conditions: dict[str, dict] | None = None
+) -> None:
     """Mirror `form_engine`'s recursive path computation
     (`render_field` / `_render_nested_group` / `_render_array` /
     `_render_subsection`) for exactly the parts that matter for array-path
     resolution AND (when `conditions` is passed) condition-key resolution:
 
     - `group` descends with `path = join_path(base, name)`. If `conditions`
-      is given and the group itself has a `when`, it's recorded at `path` —
-      this covers BOTH `_render_nested_group` and `_render_subsection`
-      (a card's direct group children): the two only differ in DOM wrapper
+      is given and the group itself has a `when`, it is recorded at `path`.
+      This covers BOTH `_render_nested_group` and `_render_subsection`
+      (a card's direct group children): the two differ only in DOM wrapper
       (numbered `<h4>` vs plain div), not in path arithmetic or in how
       `_cond_props(field, path, ...)` keys the registry, so one `group`
       branch here covers both `form_engine` call sites.
     - `array` records `path = join_path(base, name) -> item` in `out` and
-      does NOT recurse into the item's own children (those paths depend on a
-      runtime row index — see `build_array_row`'s `item_base = f"{path}.{i}"`
-      — so they aren't stable keys; `_render_array` also never registers a
-      condition for the array field itself, matching `array_item`'s
-      pre-existing scope boundary — `conditions()` deliberately shares it).
+      does NOT recurse into the item's own children, whose paths depend on a
+      runtime row index (see `build_array_row`'s `item_base = f"{path}.{i}"`)
+      and so are not stable keys. `_render_array` also never registers a
+      condition for the array field itself, and `conditions()` deliberately
+      shares that scope boundary with `array_item`.
     - leaf kinds (text/textarea/select/vocab/checkbox/personSelect/...): no
       array path to record; if `conditions` is given and the leaf has a
       `when`, it's recorded at its own `path` (matches `render_field`'s
@@ -64,9 +65,9 @@ def _walk(field: dict, base: str, out: dict[str, dict],
         if conditions is not None:
             # A `when` INSIDE a repeatable row is indexed under the row template
             # (`f"{path}.*"`), which `condition_for` resolves a concrete
-            # f"{path}.{row}.{child}" key against — so it works for any stable
+            # f"{path}.{row}.{child}" key against, so it works for any stable
             # row id. The item's own nested paths are walked into a SCRATCH dict
-            # so `array_item`'s results stay exactly what they were.
+            # to keep `array_item`'s results unaffected.
             item = field["item"]
             item_base = join_path(f"{path}.{ROW_WILDCARD}", item.get("name"))
             scratch: dict[str, dict] = {}
@@ -80,7 +81,7 @@ def _walk(field: dict, base: str, out: dict[str, dict],
 
 def _iter_top_level(xsi_type: str, out: dict[str, dict], conditions: dict[str, dict] | None):
     """Shared top-level dispatch for both `_build_index` and
-    `_build_conditions_index` — mirrors `render_editor_body`: a top-level
+    `_build_conditions_index`, mirroring `render_editor_body`: a top-level
     `group` with an `anchor` is a card. `_render_card` computes
     `base = join_path("", field.get("name"))` and processes each child
     directly (not via a `group`-kind recursion on the card field itself); a
@@ -114,7 +115,7 @@ def _build_index(xsi_type: str) -> dict[str, dict]:
 
 
 def _build_conditions_index(xsi_type: str) -> dict[str, dict]:
-    scratch: dict[str, dict] = {}   # array-item out, unused by conditions()
+    scratch: dict[str, dict] = {}  # array-item out, unused by conditions()
     conditions: dict[str, dict] = {}
     _iter_top_level(xsi_type, scratch, conditions)
     return conditions
@@ -135,7 +136,7 @@ def array_item(xsi_type: str, path: str) -> dict | None:
 def _walk_pristine(field: dict, base: str, values: dict, array_paths: list) -> None:
     """Mirror `_walk`'s group/array/leaf dispatch, but collect the BLANK value
     of every leaf (row 0 only of a repeatable array's item template) instead
-    of array items/conditions — see `pristine_state`."""
+    of array items or conditions; see `pristine_state`."""
     kind = field.get("kind")
     if kind == "group":
         path = join_path(base, field.get("name"))
@@ -162,12 +163,12 @@ def pristine_state(xsi_type: str) -> tuple[dict, list[str]]:
     the descriptor defines.
 
     Used by the Variables tab's Clear action to build an explicit draft that
-    overrides every committed/draft leaf a variable of this type could carry —
-    intentional new-variable defaults (e.g. `reporting_method`) are NOT applied
+    overrides every committed or draft leaf a variable of this type could carry.
+    Intentional new-variable defaults such as `reporting_method` are NOT applied
     here; the caller overlays `variable_type(xsi_type)["defaults"]` on top so
     those still win. The caller also pins each returned array path to a single
     blank starter row (`{"row_ids": [0], "next_seq": 1}`) in the array-drafts
-    store, so a committed variable's extra rows can't reappear — this function
+    store, so a committed variable's extra rows cannot reappear. This function
     only supplies WHICH paths need that pin.
     """
     vtype = variable_type(xsi_type)
@@ -190,8 +191,8 @@ def conditions(xsi_type: str) -> dict[str, dict]:
     descriptor directly. Covers every site `form_engine` gates from: leaf /
     nested-group / subsection `when` (keyed by dotted path), a card's own
     `when` (keyed by both its `anchor` and `f"step-{anchor}"`), and anything
-    inside a repeatable row (keyed under the row template `f"{path}.*"` —
-    resolve a concrete row's key with `condition_for`). Returns `{}` for an
+    inside a repeatable row (keyed under the row template `f"{path}.*"`, which
+    `condition_for` resolves a concrete row's key against). Returns `{}` for an
     unknown `xsi_type`, mirroring `array_item`'s behaviour.
     """
     if xsi_type not in _CONDITIONS_CACHE:

@@ -1,25 +1,25 @@
-"""v4.9 variable-type registry — single source of truth for the Variables tab.
+"""v4.9 variable-type registry: single source of truth for the Variables tab.
 
-Ported from frontend/src/descriptors/variableTypes.ts. In OCADS v4.9 every
-variable is one polymorphic `<variable xsi:type="…">`; DIC / TALK / pH / the two
-pCO2 types and the generic std_observed_variable share the same base fields and
-differ only in a few type-specific elements. So there is ONE Variables tab: the
-user adds variables (each carrying a type) and edits each with its descriptor.
+In OCADS v4.9 every variable is one polymorphic `<variable xsi:type="...">`. DIC,
+TALK, pH, the two pCO2 types and the generic std_observed_variable share the same
+base fields and differ only in a few type-specific elements, so there is ONE
+Variables tab: the user adds variables, each carrying a type, and edits each with
+its own descriptor.
 
-`xsi_type` strings are taken verbatim from the V2.0 docx. All six types now have a
-built descriptor, authored at full Metadata_template_4.9.xlsx density (not the old
-trimmed Grails-era field set pH/TA used to carry). `std_observed_variable` maps to
-the template's "Observed property (repeatable)" section — the generic slot for
-variables that aren't a dedicated carbon-system parameter (Temperature, Dissolved
-Oxygen, Nitrate, Salinity, etc.) — hence the "Observed property" label below.
+`xsi_type` strings are taken verbatim from the V2.0 docx; do not alter them. All
+six types carry a descriptor authored at full Metadata_template_4.9.xlsx density.
+`std_observed_variable` maps to the template's "Observed property (repeatable)"
+section, the generic slot for variables that are not a dedicated carbon-system
+parameter (Temperature, Dissolved Oxygen, Nitrate, Salinity, and so on), hence
+the "Observed property" label below.
 """
 
-from descriptors.ph_variable import PH_VARIABLE_DESCRIPTOR
-from descriptors.ta_variable import TA_VARIABLE_DESCRIPTOR
-from descriptors.dic_variable import DIC_VARIABLE_DESCRIPTOR
-from descriptors.co2_discrete_variable import CO2_DISCRETE_VARIABLE_DESCRIPTOR
 from descriptors.co2_continuous_variable import CO2_CONTINUOUS_VARIABLE_DESCRIPTOR
+from descriptors.co2_discrete_variable import CO2_DISCRETE_VARIABLE_DESCRIPTOR
+from descriptors.dic_variable import DIC_VARIABLE_DESCRIPTOR
+from descriptors.ph_variable import PH_VARIABLE_DESCRIPTOR
 from descriptors.std_observed_variable import STD_OBSERVED_VARIABLE_DESCRIPTOR
+from descriptors.ta_variable import TA_VARIABLE_DESCRIPTOR
 
 VARIABLE_TYPES = [
     {"xsi_type": "std_observed_variable", "label": "Observed property",

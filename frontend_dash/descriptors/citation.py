@@ -1,22 +1,22 @@
-"""Citation & Funding tab descriptor — OCADS v4.9 dataset-level documentation.
+"""Dataset Information tab descriptor: OCADS v4.9 dataset-level documentation.
 
-Combines the legacy Citation and Funding tabs into one modern tab, plus the v4.9
-extras the mentor asked for (DOI, keywords, experiment IDs, related datasets).
-Field set was reconciled against the V2.0 docx + Metadata_template_4.9.xlsx +
-LQ_All_except_variables.xml. Notable mappings from the old app:
-  - old "References"  -> publications[] (each a free-text description)
-  - old "Research Projects" -> research_projects[] {title}
-  - old "Section" field -> DROPPED (no v4.9 element)
-  - cited authors -> NOT here; entered once in the Investigators tab and assigned
-    the cited-author role there (no redundant re-typing).
-v4.9 changes baked in: EXPOCODE / cruise / experiment ids are repeatable; funding
-is the richer repeatable funding_source; data_license is a controlled vocab.
-Also folds in Time and Location (data_coverage: temporal/spatial/depth extents,
-gridded-product resolution, sections & geographic names) and Platforms.
+Covers title and abstract, dataset identifiers (EXPOCODE, cruise and experiment
+ids, all repeatable), Time and Location (data_coverage: temporal, spatial and
+depth extents, gridded-product resolution, sections and geographic names),
+Platforms, the repeatable funding_source, the controlled-vocabulary data_license,
+and references and keywords.
 
-Each top-level anchored group = one content card + one left-navbar step. Named
-groups/arrays keep the v4.9 JSON nesting. Rendered via shared.form_engine
-.render_editor_body(..., ns="citation") so its ids don't collide with Variables.
+Cited authors are deliberately NOT here: a person is entered once in the
+Investigators tab and given the cited-author role there.
+
+Element `name` values and nesting come from
+`designref/OCADS_XML_Schema__V2_0_.docx`; labels, help text and controlled
+vocabularies from `designref/Metadata_template_4_9.xlsx`. Do not alter the `name`
+strings.
+
+Each top-level anchored group is one content card plus one left-navbar step.
+Rendered via shared.form_engine.render_editor_body(..., ns="citation") so its ids
+don't collide with the other descriptor-driven tabs.
 """
 
 CITATION_DESCRIPTOR = {

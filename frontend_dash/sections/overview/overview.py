@@ -1,10 +1,9 @@
-"""Overview tab — placeholder until built (section statuses + missing fields + Submit).
+"""Overview tab: a placeholder for section statuses, missing fields and Submit.
 
-This is also where the dataset-wide review actions live: "Preview XML" and
-"Validate" moved off the app header, since they act on the whole record rather
-than on whichever tab is being edited. Both are still PLACEHOLDERS — nothing here
-builds, validates, exports, or submits XML (the backend owns that), and neither
-button has callback wiring, exactly as when they sat in the header.
+It also hosts the dataset-wide review actions, "Preview XML" and "Validate",
+which act on the whole record rather than on whichever tab is being edited. Both
+are PLACEHOLDERS awaiting the backend: nothing here builds, validates, exports or
+submits XML, and neither button has callback wiring yet.
 """
 
 import dash_mantine_components as dmc
@@ -14,8 +13,8 @@ from shared.components import icon
 
 
 def layout():
-    # Same heading/intro markup `shared.components.placeholder` produced, plus the
-    # tab's submission/export action row below it.
+    # The same heading and intro markup `shared.components.placeholder` builds,
+    # plus this tab's submission and export action row below it.
     return html.Div(
         className="shell-main__inner section-placeholder",
         children=[
@@ -25,8 +24,7 @@ def layout():
                 "fields, and a mock Submit to NCEI action.",
                 className="section-placeholder__intro",
             ),
-            # Same labels, ids and icons the header buttons carried, so any wiring
-            # added later still matches.
+            # Stable ids so the wiring added later has something to bind to.
             dmc.Group(
                 gap="sm",
                 mt="md",

@@ -1,6 +1,6 @@
-"""v4.9 variable descriptors, ported from the React frontend.
+"""OCADS v4.9 form descriptors.
 
-These are framework-agnostic Python dicts (the React TS descriptors hand-ported
-verbatim — NOT re-derived from designref). The Dash form engine
-(shared/form_engine.py) renders them into the editor card UI.
+Framework-agnostic Python dicts describing each editor's fields, labels, help
+text, vocabularies and `when` conditions. `shared/form_engine.py` renders them
+into the editor card UI.
 """

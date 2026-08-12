@@ -1,25 +1,23 @@
 """Pure state arithmetic for the Special Sections tab (module name "extensions").
 
-Two flat `{dotted_path: value}` maps — the COMMITTED document
-(special-values-store) and the UNCOMMITTED working draft (special-draft-store) —
-plus the repeatable-row STRUCTURE for each of them (`{"<array_path>":
-{"row_ids": [int, ...], "next_seq": int}}`).
+Operates on two flat `{dotted_path: value}` maps, the COMMITTED document
+(special-values-store) and the UNCOMMITTED working draft (special-draft-store),
+plus the repeatable-row STRUCTURE for each (`{"<array_path>": {"row_ids":
+[int, ...], "next_seq": int}}`).
 
-No `dash` imports, no side effects, no module-level mutable state: callbacks in
-`extensions.py` dispatch to these functions so all dict/list arithmetic for the
-tab can be reasoned about independently of the Dash wiring. Nothing here mutates
-its inputs — every helper returns a new object, or the original untouched when
-there is nothing to do (so the caller's equality guard can turn that into
-`no_update`).
+No `dash` imports, no side effects, no module-level mutable state. Nothing here
+mutates its inputs: every helper returns a new object, or the original untouched
+when there is nothing to do, so the caller's equality guard can turn that into
+`no_update`.
 
-`None` vs `{}`: for BOTH draft stores, None means "no draft exists" and a dict —
-including the empty one — means a real working draft. Never test them for
-truthiness: a draft the user deliberately emptied must still win over the
+`None` vs `{}`: for BOTH draft stores, None means "no draft exists" and a dict,
+including the empty one, means a real working draft. Never test them for
+truthiness, or a draft the user deliberately emptied stops winning over the
 committed values.
 
 Row ids are MONOTONIC and never reused: `next_seq` is the source of a new row's
 id (floored above anything currently mounted) and never rewinds when a row is
-removed, so a retired id can't come back carrying another row's meaning.
+removed, so a retired id cannot come back carrying another row's meaning.
 """
 
 
@@ -44,12 +42,12 @@ def values_from_snapshot(field_vals, field_ids, check_vals, check_ids) -> dict |
     """The `{dotted_path: value}` currently on screen.
 
     Takes the two pattern-matching State pairs this tab mounts: ordinary leaves
-    (`value`) and checkboxes (`checked`, which need their own id type — see
+    (`value`) and checkboxes (`checked`, which need their own id type; see
     ids.check_id). Falsy entries are kept verbatim: "", False, 0, [] and a
     cleared Select (None) are all real user input and must overwrite what was
     there.
 
-    Returns None (not `{}`) when nothing is mounted at all — the tab isn't on
+    Returns None (not `{}`) when nothing is mounted at all. The tab isn't on
     screen, so there was nothing to capture and the caller must leave the
     existing draft alone.
     """
@@ -67,11 +65,11 @@ def values_from_snapshot(field_vals, field_ids, check_vals, check_ids) -> dict |
 def capture(base: dict, mounted: dict | None) -> dict:
     """`base` (the values in force) with the mounted fields laid over it.
 
-    A merge, not a replacement: a field that isn't mounted right now — a
-    conditionally hidden one, or one belonging to a card the renderer didn't
-    build — keeps its stored value instead of being erased just for being absent
-    from this callback's State. Anything the user CAN see wins, including when
-    they cleared it.
+    A merge, not a replacement: a field that isn't mounted right now, whether
+    conditionally hidden or belonging to a card the renderer didn't build, keeps
+    its stored value instead of being erased just for being absent from this
+    callback's State. Anything the user CAN see wins, including when they
+    cleared it.
     """
     if mounted is None:
         return dict(base or {})
@@ -119,10 +117,10 @@ def merge_rows(base: dict | None, captured: dict | None) -> dict:
 
 
 def entry_for(arrays: dict | None, path: str) -> dict:
-    """The recorded entry for `path`, normalized — malformed or missing entries
-    become `{"row_ids": [], "next_seq": 0}` rather than raising, and a legacy
-    entry with no usable `next_seq` resumes past the highest id it still lists so
-    the monotonic guarantee holds."""
+    """The recorded entry for `path`, normalized. Malformed or missing entries
+    become `{"row_ids": [], "next_seq": 0}` rather than raising, and an entry with
+    no usable `next_seq` resumes past the highest id it still lists so the
+    monotonic guarantee holds."""
     entry = (arrays or {}).get(path)
     if not isinstance(entry, dict):
         return {"row_ids": [], "next_seq": 0}
@@ -145,9 +143,9 @@ def next_row_id(entry: dict | None, mounted_rows=None) -> int:
     Derived from the STORED sequence rather than from the DOM, so a removed id is
     retired for the life of the store; the floor only covers an array that has no
     recorded entry yet (its rows came from the form engine's value-derived
-    fallback). Two separate callbacks react to the same "add row" click — one
-    patches the row into the page, the other records the structure — and both
-    call this function on the same pre-click state, so they agree on the id
+    fallback). Two separate callbacks react to the same "add row" click, one
+    patching the row into the page and the other recording the structure, and
+    both call this function on the same pre-click state, so they agree on the id
     without communicating.
     """
     entry = entry if isinstance(entry, dict) else {}
@@ -160,8 +158,8 @@ def next_row_id(entry: dict | None, mounted_rows=None) -> int:
 def drop_row_values(values: dict | None, path: str, row: int) -> dict:
     """`values` without every leaf belonging to row `row` of the array at `path`.
 
-    Removing a row must take its values with it, so a later Save can't re-commit
-    them — and so a newly added row never inherits the deleted one's content.
+    Removing a row must take its values with it, so a later Save cannot re-commit
+    them and a newly added row never inherits the deleted one's content.
     """
     prefix = f"{path}.{row}."
     return {k: v for k, v in (values or {}).items() if not k.startswith(prefix)}
@@ -185,7 +183,7 @@ def prune_values(values: dict | None, arrays: dict | None) -> dict:
             prefix = f"{path}."
             if not key.startswith(prefix):
                 continue
-            head = key[len(prefix):].split(".", 1)[0]
+            head = key[len(prefix) :].split(".", 1)[0]
             if head.isdigit() and int(head) not in set(entry.get("row_ids") or []):
                 drop = True
                 break

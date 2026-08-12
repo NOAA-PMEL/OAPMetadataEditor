@@ -1,19 +1,18 @@
 """Pure state arithmetic for the Dataset Information tab (internally "citation").
 
-Two flat `{dotted_path: value}` maps — the COMMITTED document (citation-store)
-and the UNCOMMITTED working draft (citation-draft-store) — plus the repeatable-row
-STRUCTURE for each of them (`{"<array_path>": {"row_ids": [int, ...],
+Operates on two flat `{dotted_path: value}` maps, the COMMITTED document
+(citation-store) and the UNCOMMITTED working draft (citation-draft-store), plus
+the repeatable-row STRUCTURE for each (`{"<array_path>": {"row_ids": [int, ...],
 "next_seq": int}}`, the same contract Special Sections uses).
 
-No `dash` imports, no side effects, no module-level mutable state: callbacks in
-`citation.py` dispatch to these functions so all dict/list arithmetic for the tab
-can be reasoned about independently of the Dash wiring. Nothing here mutates its
-inputs — every helper returns a new object, or the original untouched when there
-is nothing to do (so the caller's equality guard can turn that into `no_update`).
+No `dash` imports, no side effects, no module-level mutable state. Nothing here
+mutates its inputs: every helper returns a new object, or the original untouched
+when there is nothing to do, so the caller's equality guard can turn that into
+`no_update`.
 
-`None` vs `{}`: for BOTH draft stores, None means "no draft exists" and a dict —
-including the empty one — means a real working draft. Never test them for
-truthiness: a draft the user deliberately emptied must still win over the
+`None` vs `{}`: for BOTH draft stores, None means "no draft exists" and a dict,
+including the empty one, means a real working draft. Never test them for
+truthiness, or a draft the user deliberately emptied stops winning over the
 committed values.
 """
 
@@ -33,11 +32,11 @@ def values_from_snapshot(field_vals, field_ids, check_vals, check_ids) -> dict |
     """The `{dotted_path: value}` currently on screen.
 
     Takes the two pattern-matching State pairs this tab mounts: ordinary leaves
-    (`value`) and checkboxes (`checked`, which need their own id type — see
+    (`value`) and checkboxes (`checked`, which need their own id type; see
     ids.check_id). Falsy entries are kept verbatim: "", False, 0 and a cleared
     Select (None) are all real user input and must overwrite what was there.
 
-    Returns None (not `{}`) when nothing is mounted at all — the tab isn't on
+    Returns None (not `{}`) when nothing is mounted at all. The tab isn't on
     screen, so there was nothing to capture and the caller must leave the
     existing draft alone.
     """
@@ -55,11 +54,11 @@ def values_from_snapshot(field_vals, field_ids, check_vals, check_ids) -> dict |
 def capture(base: dict, mounted: dict | None) -> dict:
     """`base` (the values in force) with the mounted fields laid over it.
 
-    A merge, not a replacement: a field that isn't mounted right now — a
-    conditionally hidden one, or one belonging to a card the renderer didn't
-    build — keeps its stored value instead of being erased just for being absent
-    from this callback's State. Anything the user CAN see wins, including when
-    they cleared it.
+    A merge, not a replacement: a field that isn't mounted right now, whether
+    conditionally hidden or belonging to a card the renderer didn't build, keeps
+    its stored value instead of being erased just for being absent from this
+    callback's State. Anything the user CAN see wins, including when they
+    cleared it.
     """
     if mounted is None:
         return base
@@ -105,10 +104,10 @@ def next_row_id(mounted_rows: list) -> int:
     """The id a newly added row gets: one past the highest row currently mounted.
 
     Derived from the DOM, NOT from a stored `next_seq`, because two separate
-    callbacks react to the same "add row" click — one patches the rows into the
-    page, the other records the structure — and they must agree on the id without
-    talking to each other. Reusing the id of a row that was removed is safe: the
-    removal deleted that row's values from the draft.
+    callbacks react to the same "add row" click, one patching the rows into the
+    page and the other recording the structure, and they must agree on the id
+    without talking to each other. Reusing the id of a row that was removed is
+    safe here: the removal deleted that row's values from the draft.
     """
     return max(mounted_rows) + 1 if mounted_rows else 0
 
@@ -116,8 +115,8 @@ def next_row_id(mounted_rows: list) -> int:
 def drop_row_values(values: dict, path: str, row: int) -> dict:
     """`values` without every leaf belonging to row `row` of the array at `path`.
 
-    Removing a row must take its values with it, so a later Save can't re-commit
-    them — and so re-adding a row never inherits the deleted one's content.
+    Removing a row must take its values with it, so a later Save cannot re-commit
+    them and re-adding a row never inherits the deleted one's content.
     """
     prefix = f"{path}.{row}."
     return {k: v for k, v in values.items() if not k.startswith(prefix)}

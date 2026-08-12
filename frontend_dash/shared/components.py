@@ -1,7 +1,7 @@
 """Small reusable UI builders shared across sections.
 
 Only things used by more than one tab live here (per the project's file-org
-rule). Each function returns a Dash/DMC component — no callbacks.
+rule). Each function returns a Dash or DMC component; none register callbacks.
 """
 
 import dash_mantine_components as dmc
@@ -36,8 +36,9 @@ def card(title: str, children, badge=None, right=None, className="", id=None):
     header = html.Div(
         className="card-header",
         children=[
-            html.Div(className="card-header__left",
-                     children=[dmc.Text(title, fw=600, size="sm"), badge]),
+            html.Div(
+                className="card-header__left", children=[dmc.Text(title, fw=600, size="sm"), badge]
+            ),
             right,
         ],
     )
@@ -55,7 +56,9 @@ def stepcard(step_id, number: int, label: str, target: str):
     of an `.editor-card`); the browser JS (assets/scrollspy.js) handles the scroll
     + active highlight via the `data-target` attribute."""
     return html.Button(
-        id=step_id, n_clicks=0, className="stepcard",
+        id=step_id,
+        n_clicks=0,
+        className="stepcard",
         **{"data-target": target},
         children=html.Span(
             className="stepcard__body",
@@ -67,14 +70,15 @@ def stepcard(step_id, number: int, label: str, target: str):
     )
 
 
-def section_nav_card(steps, *, title="Sections", subtitle="Jump to a section",
-                     helper=None, disabled=False):
+def section_nav_card(
+    steps, *, title="Sections", subtitle="Jump to a section", helper=None, disabled=False
+):
     """The left-rail "Sections" navigation card (a white card wrapping the step nav).
 
     `steps` is a list of `html.Li` items (clickable `stepcard`s). Pass `disabled=True`
     for the inactive state shown when nothing is selected (an empty `steps` list);
-    `helper` adds a muted hint line at the bottom. Pure navigation — no completion UI
-    (counts / progress / status dots).
+    `helper` adds a muted hint line at the bottom. Pure navigation: no completion
+    UI (counts, progress or status dots).
     """
     cls = "section-nav-card" + (" section-nav-card--disabled" if disabled else "")
     return html.Nav(
@@ -115,9 +119,9 @@ def empty_editor_state(icon_name: str, heading: str, helper: str, *, action=None
 
 
 def placeholder(label: str, subtitle: str = ""):
-    """A section heading + one line describing what the section will do.
+    """A section heading plus one line describing what the section will do.
 
-    Left-aligned, no 'coming soon' chrome — the tab isn't built yet.
+    Left-aligned, with no "coming soon" chrome.
     """
     return html.Div(
         className="shell-main__inner section-placeholder",

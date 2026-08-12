@@ -1,11 +1,14 @@
-/* Editor-chrome interactions handled in the browser (no server round-trip):
-   - click a left step-card  -> smooth-scroll to its content card + mark active
-   - click a card header      -> collapse / expand that card
-   - on scroll                -> highlight the step-card whose card is in view
+/* Editor-chrome interactions handled in the browser, with no server round trip:
+   - click a left step-card -> smooth-scroll to its content card, mark it active
+   - click a card header    -> collapse or expand that card
+   - on scroll              -> highlight the step-card whose card is in view
+
+   Dash loads this file automatically because it lives in assets/; there is no
+   Python import of it.
 
    Uses event delegation on `document` so it keeps working after Dash re-renders
-   the section content. The page itself doesn't scroll — the right editor column
-   `.editor-scroll` is the only scroll region — so all scrolling/measuring is
+   the section content. The page itself never scrolls: the right editor column
+   `.editor-scroll` is the only scroll region, so all scrolling and measuring is
    done against that container. */
 (function () {
   var OFFSET = 20; // px gap from the scroll container's top edge
@@ -67,8 +70,8 @@
         var ctop = c.getBoundingClientRect().top;
         var current = null;
         spyTargets().forEach(function (el) {
-          // Skip hidden targets (display:none — conditional cards, or a card in
-          // an inactive section) so they can't hijack the active highlight.
+          // Skip display:none targets, whether conditional cards or a card in an
+          // inactive section, so they cannot hijack the active highlight.
           if (!el.id || el.offsetParent === null) return;
           if (el.getBoundingClientRect().top - ctop - OFFSET <= 1) current = el.id;
         });

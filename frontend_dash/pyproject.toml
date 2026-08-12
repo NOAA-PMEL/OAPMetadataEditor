@@ -1,0 +1,23 @@
+# Ruff configuration for the frontend_dash Dash application.
+# Scoped to this directory so it does not govern the surrounding Gradle/Grails
+# project at the repository root.
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".baseline"]
+
+[tool.ruff.format]
+# descriptors/ holds declarative v4.9 field tables, not logic. Auto-formatting
+# explodes each compact field dict over many lines and de-indents the implicit
+# string concatenations in help text, which reads worse than the hand-aligned
+# form. Linting below still applies to these files.
+exclude = ["descriptors/*.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# app.py pins the React renderer version (DMC 0.14 needs React 18) before
+# importing anything that builds DMC components. Those imports must stay below
+# that call, so E402 and import sorting are disabled for this file only.
+"app.py" = ["E402", "I001"]

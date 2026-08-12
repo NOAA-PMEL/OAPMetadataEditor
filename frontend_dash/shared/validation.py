@@ -1,6 +1,6 @@
 """Lightweight, UX-only validation.
 
-No XML, no XSD — the backend stays authoritative. This just powers the red
+No XML, no XSD: the backend stays authoritative. This only powers the red
 "needs attention" cues in the Investigators tab, shown only after a Save attempt
 for that person (see `STORE_VALIDATED_PEOPLE`).
 
@@ -24,7 +24,7 @@ from shared.mock_data import (
 
 # The three Dataset Information fields (descriptors/citation.py) that carry
 # the same required treatment as any other descriptor-required field, plus
-# their advisory labels — field -> label, in descriptor order.
+# their advisory labels, as field -> label, in descriptor order.
 CITATION_REQUIRED_FIELDS = {
     "dataset_type": "Data product type",
     "dataset_data_type": "Dataset data type",
@@ -63,7 +63,7 @@ def field_is_missing(person: dict, field: str) -> bool:
 def affiliation_is_satisfied(affiliations) -> bool:
     """True when the person has at least one meaningful affiliation.
 
-    ANY row with a non-blank institution name satisfies the requirement — the
+    ANY row with a non-blank institution name satisfies the requirement, so the
     rule is about the person, not about a particular row.
     """
     return any((row or {}).get("name", "").strip() for row in affiliations or [])
@@ -78,13 +78,16 @@ def affiliation_row_is_required(idx: int) -> bool:
 def person_issues(person: dict) -> list[str]:
     """Labels of everything currently missing on `person`, in editor order.
 
-    Derived from the SAME predicates the red field cues use — no second set of
-    rules — so a listed issue is always one the editor is also highlighting.
+    Derived from the SAME predicates the red field cues use, with no second set
+    of rules, so a listed issue is always one the editor is also highlighting.
     Returns [] when the person is complete.
     """
     person = person or {}
-    issues = [label for field, label in required_person_fields(person).items()
-              if not (person.get(field) or "").strip()]
+    issues = [
+        label
+        for field, label in required_person_fields(person).items()
+        if not (person.get(field) or "").strip()
+    ]
     if not affiliation_is_satisfied(person.get("affiliations")):
         issues.append(AFFILIATION_LABEL)
     return issues
@@ -93,7 +96,7 @@ def person_issues(person: dict) -> list[str]:
 def affiliation_is_missing(affiliations, idx: int) -> bool:
     """True when affiliation row `idx` should show the red "Required" cue.
 
-    Only ever the first row, and only while no row anywhere has a name — so a
+    Only ever the first row, and only while no row anywhere has a name, so a
     blank second/third row is silent, and a person who filled in a later row
     instead of the first is still valid.
     """
@@ -102,7 +105,7 @@ def affiliation_is_missing(affiliations, idx: int) -> bool:
 
 def citation_issues(values: dict) -> list[str]:
     """Labels of the CITATION_REQUIRED_FIELDS still missing from `values` (the
-    Dataset Information tab's logical — draft-or-committed — document), in
+    Dataset Information tab's logical draft-or-committed document), in
     descriptor order. Shared by Save and Save & continue so the two can't
     diverge. Returns [] when all three are present.
 
@@ -111,13 +114,16 @@ def citation_issues(values: dict) -> list[str]:
     simple strip-and-check never mistakes a real "false" answer for missing.
     """
     values = values or {}
-    return [label for field, label in CITATION_REQUIRED_FIELDS.items()
-            if not (values.get(field) or "").strip()]
+    return [
+        label
+        for field, label in CITATION_REQUIRED_FIELDS.items()
+        if not (values.get(field) or "").strip()
+    ]
 
 
 def has_author(people, drafts) -> bool:
     """True when at least one existing investigator's EFFECTIVE roles include
-    Author — their DRAFT's roles when they have a draft, else their committed
+    Author: their DRAFT's roles when they have a draft, else their committed
     roles. Purely advisory (see Dataset Information's save boundary): never
     modifies any investigator, and never gates Save or Save & continue.
     """

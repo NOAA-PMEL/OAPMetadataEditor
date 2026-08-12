@@ -1,24 +1,24 @@
-"""Autofill import — parses OCADS v4.9 XML metadata records into the app's
+"""Autofill import: parses OCADS v4.9 XML metadata records into the app's
 document shape, and fetches those records by DOI or NCEI accession.
 
-This is a **backend-swappable seam**, same pattern as `orcid_service.lookup`:
+This is a backend-swappable seam, the same pattern as `orcid_service.lookup`:
 everything the UI needs funnels through `import_metadata_from_xml` (parse) plus
-`fetch_xml_by_accession` / `fetch_xml_by_doi` (locate). A small canned map of
-sample records wins for the offline demo (mirrors `mock_data.MOCK_ORCID_RECORDS`);
-anything else attempts a best-effort real fetch via stdlib `urllib`. When
-Patrick's backend exposes a real "import from accession/DOI" endpoint, only the
-two `fetch_xml_by_*` functions (and eventually `OcadsXmlParser`, if parsing
-moves server-side) need to change — call sites stay the same.
+`fetch_xml_by_accession` and `fetch_xml_by_doi` (locate). A small canned map of
+sample records wins for the offline demo, mirroring
+`orcid_service.MOCK_ORCID_RECORDS`; anything else attempts a best-effort real
+fetch via stdlib `urllib`. When a real "import from accession/DOI" endpoint
+exists, only the two `fetch_xml_by_*` functions, and eventually `OcadsXmlParser`
+if parsing moves server-side, need to change; call sites stay the same.
 
-`OcadsXmlParser` mirrors the architecture of a colleague's netCDF parser
-(`designref/netcdf_parser.py`'s `OceanSitesNetcdfParser`, built for a sister
-Dash app) adapted from netCDF to XML: a field-name constants registry, one
-`read_*` method per document section, a `create_*_dict` orchestrator, and a
-`peel_out_repeated` helper that pulls a known repeatable shape out of the raw
-tree (the XML analogue of that parser's `peel_out_required_var_attrs`).
+`OcadsXmlParser` mirrors the architecture of the netCDF parser in
+`designref/netcdf_parser.py` (`OceanSitesNetcdfParser`), adapted from netCDF to
+XML: a field-name constants registry, one `read_*` method per document section, a
+`create_*_dict` orchestrator, and a `peel_out_repeated` helper that pulls a known
+repeatable shape out of the raw tree (the XML analogue of that parser's
+`peel_out_required_var_attrs`).
 
-Uses only the stdlib: `xml.etree.ElementTree` (namespace-aware) + `urllib`, same
-stack as the rest of the app — no new dependencies.
+Stdlib only: `xml.etree.ElementTree` (namespace-aware) and `urllib`, the same
+stack as the rest of the app, so this adds no dependencies.
 """
 
 from __future__ import annotations
@@ -28,25 +28,25 @@ import urllib.request
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from . import import_identity, mock_data
-
-# The Variables tab's own pure model — imported so an imported variable's
+# The Variables tab's own pure model, imported so an imported variable's
 # `instance_id` comes from the same helper manual "Add variable" uses, rather
 # than this module inventing a second identity format. `sections/variables/
 # model.py` has no imports of its own, so this can't cycle back here.
 from sections.variables import model as variables_model
 
+from . import import_identity, mock_data
+
 NS = "https://ncei.noaa.gov/ocads/v4.9"
 
-# TODO(patrick): confirm the real v4.9 web-accessible folder base URL — this is
+# TODO(patrick): confirm the real v4.9 web-accessible folder base URL. This is
 # carried over from the legacy (pre-v4.9) accession-XML pattern and is unverified
 # for the new schema.
 NCEI_XML_BASE_URL = "https://www.ncei.noaa.gov/data/oceans/ncei/ocads/metadata/xml/{accn}.xml"
 
 _SAMPLE_DIR = Path(__file__).parent / "sample_records"
 
-# Canned accession -> sample file, offline-demo precedent same as
-# mock_data.MOCK_ORCID_RECORDS.
+# Canned accession -> sample file, the same offline-demo precedent as
+# orcid_service.MOCK_ORCID_RECORDS.
 _MOCK_ACCESSIONS = {
     "0242068": "newxml1.xml",
     "0300467": "newxml2.xml",
@@ -78,7 +78,7 @@ def _text(parent: ET.Element | None, tag: str) -> str:
 def _own_text(el: ET.Element | None) -> str:
     """Return `el`'s own stripped text, or "" if el or its text is missing.
 
-    Complements `_text` (which reads a *child's* text) — used for repeatable
+    Complements `_text`, which reads a *child's* text. Used for repeatable
     elements that hold their value directly, e.g. <expocode>32KZ...</expocode>.
     """
     if el is None or el.text is None:
@@ -128,8 +128,8 @@ def _tri_state(text: str):
 
 
 # Exact schema option spellings for the two new Dataset classification
-# selects (descriptors/citation.py) — used to normalize case-only legacy/
-# sample variants (e.g. "Individual Data Collection") to the option the
+# selects (descriptors/citation.py), used to normalize case-only sample
+# spellings (e.g. "Individual Data Collection") to the option the
 # select actually offers.
 DATASET_TYPE_OPTIONS = ("Individual data collection", "Data compilation", "Gridded product")
 DATASET_DATA_TYPE_OPTIONS = ("Natural", "Manipulated", "Model Output", "Social")
@@ -152,7 +152,7 @@ def _normalize_option(text: str, options) -> str:
 
 
 def _normalize_for_compare(text: str) -> str:
-    """Trim + collapse internal whitespace + casefold, for COMPARISON only —
+    """Trim, collapse internal whitespace and casefold, for COMPARISON only:
     never the value actually stored (see _select_standard_name_term)."""
     return " ".join(text.split()).casefold()
 
@@ -161,7 +161,7 @@ def _select_standard_name_term(variable_el: ET.Element, dataset_names: list[str]
     """Pick the "Full variable name" value out of a <standard_name>'s <term>s.
 
     <standard_name> can carry more than one <term>, and source records don't
-    consistently put the human-readable name first or second — so this can't
+    consistently put the human-readable name first or second, so this cannot
     reuse the generic `_find`/`_path_text` helpers (first-match). Instead:
     prefer whichever term is NOT a duplicate of a <dataset_variable_name> (the
     short machine code), keeping the first XML-order match among whichever set
@@ -187,30 +187,41 @@ def _select_standard_name_term(variable_el: ET.Element, dataset_names: list[str]
 VARIABLE_SCALARS = (
     # standard_name.term is handled separately by _select_standard_name_term
     # (a <standard_name> can carry more than one <term>; see read_variable_values).
-    # observation_type is handled separately too — it's a REPEATABLE element
+    # observation_type is handled separately too: it is a REPEATABLE element
     # (see read_variable_values), not a scalar.
     ("units", "units"),
     ("qc_steps_taken", "qc_steps_taken"),
     ("appropriate_use_quality", "appropriate_use_quality"),
     ("overall_uncertainty.value", "overall_uncertainty/value"),
-    ("overall_uncertainty.uncertainty_description",
-     "overall_uncertainty/uncertainty_description"),
+    ("overall_uncertainty.uncertainty_description", "overall_uncertainty/uncertainty_description"),
     # Sampling & preservation
     ("measured.collection_method", "measured/collection_method"),
     ("measured.collection_instrument_type", "measured/collection_instrument_type"),
     ("measured.sampling.field_replicate_info", "measured/sampling/field_replicate_info"),
-    ("measured.sampling.sample_preservation.preservative",
-     "measured/sampling/sample_preservation/preservative"),
-    ("measured.sampling.sample_preservation.volume",
-     "measured/sampling/sample_preservation/volume"),
-    ("measured.sampling.sample_preservation.correction_description",
-     "measured/sampling/sample_preservation/correction_description"),
-    ("measured.sampling.sample_storage.method_description",
-     "measured/sampling/sample_storage/method_description"),
-    ("measured.sampling.sample_storage.container_volume",
-     "measured/sampling/sample_storage/container_volume"),
-    ("measured.sampling.sample_storage.headspace_volume",
-     "measured/sampling/sample_storage/headspace_volume"),
+    (
+        "measured.sampling.sample_preservation.preservative",
+        "measured/sampling/sample_preservation/preservative",
+    ),
+    (
+        "measured.sampling.sample_preservation.volume",
+        "measured/sampling/sample_preservation/volume",
+    ),
+    (
+        "measured.sampling.sample_preservation.correction_description",
+        "measured/sampling/sample_preservation/correction_description",
+    ),
+    (
+        "measured.sampling.sample_storage.method_description",
+        "measured/sampling/sample_storage/method_description",
+    ),
+    (
+        "measured.sampling.sample_storage.container_volume",
+        "measured/sampling/sample_storage/container_volume",
+    ),
+    (
+        "measured.sampling.sample_storage.headspace_volume",
+        "measured/sampling/sample_storage/headspace_volume",
+    ),
     # Analysis & standardization
     ("analysis.analyzing_instrument.type", "analysis/analyzing_instrument/type"),
     ("analysis.analyzing_instrument.manufacturer", "analysis/analyzing_instrument/manufacturer"),
@@ -218,42 +229,69 @@ VARIABLE_SCALARS = (
     ("analysis.analyzing_instrument.serial", "analysis/analyzing_instrument/serial"),
     ("analysis.analyzing_instrument.precision", "analysis/analyzing_instrument/precision"),
     ("analysis.analyzing_instrument.accuracy", "analysis/analyzing_instrument/accuracy"),
-    ("analysis.analyzing_instrument.calibration.type",
-     "analysis/analyzing_instrument/calibration/type"),
-    ("analysis.analyzing_instrument.calibration.description",
-     "analysis/analyzing_instrument/calibration/description"),
-    ("analysis.analyzing_instrument.calibration.method_reference.description",
-     "analysis/analyzing_instrument/calibration/method_reference/description"),
+    (
+        "analysis.analyzing_instrument.calibration.type",
+        "analysis/analyzing_instrument/calibration/type",
+    ),
+    (
+        "analysis.analyzing_instrument.calibration.description",
+        "analysis/analyzing_instrument/calibration/description",
+    ),
+    (
+        "analysis.analyzing_instrument.calibration.method_reference.description",
+        "analysis/analyzing_instrument/calibration/method_reference/description",
+    ),
     # <frequency> is a sibling of <method_reference> in the XML, and the
     # descriptor now stores it at the matching sibling dotted path.
-    ("analysis.analyzing_instrument.calibration.frequency",
-     "analysis/analyzing_instrument/calibration/frequency"),
-    ("analysis.analyzing_instrument.calibration.calibration_certificate_info",
-     "analysis/analyzing_instrument/calibration/calibration_certificate_info"),
-    ("analysis.analyzing_instrument.calibration.certified_reference_material.manufacturer",
-     "analysis/analyzing_instrument/calibration/certified_reference_material/manufacturer"),
-    ("analysis.analyzing_instrument.calibration.certified_reference_material.batch_number",
-     "analysis/analyzing_instrument/calibration/certified_reference_material/batch_number"),
+    (
+        "analysis.analyzing_instrument.calibration.frequency",
+        "analysis/analyzing_instrument/calibration/frequency",
+    ),
+    (
+        "analysis.analyzing_instrument.calibration.calibration_certificate_info",
+        "analysis/analyzing_instrument/calibration/calibration_certificate_info",
+    ),
+    (
+        "analysis.analyzing_instrument.calibration.certified_reference_material.manufacturer",
+        "analysis/analyzing_instrument/calibration/certified_reference_material/manufacturer",
+    ),
+    (
+        "analysis.analyzing_instrument.calibration.certified_reference_material.batch_number",
+        "analysis/analyzing_instrument/calibration/certified_reference_material/batch_number",
+    ),
     ("analysis.method.description", "analysis/method/description"),
     ("analysis.deviations_from_method", "analysis/deviations_from_method"),
-    ("analysis.sensor_data_conversion.conversion_calculation_method",
-     "analysis/sensor_data_conversion/conversion_calculation_method"),
-    ("analysis.sensor_data_conversion.conversion_software.version",
-     "analysis/sensor_data_conversion/conversion_software/version"),
+    (
+        "analysis.sensor_data_conversion.conversion_calculation_method",
+        "analysis/sensor_data_conversion/conversion_calculation_method",
+    ),
+    (
+        "analysis.sensor_data_conversion.conversion_software.version",
+        "analysis/sensor_data_conversion/conversion_software/version",
+    ),
     # Calculation (calculated variables)
-    ("calculated.calculation.calculation_method.description",
-     "calculated/calculation/calculation_method/description"),
+    (
+        "calculated.calculation.calculation_method.description",
+        "calculated/calculation/calculation_method/description",
+    ),
 )
 
 # Type-specific scalars. Each is a root-level leaf in the type's descriptor
 # (pH / TALK / DIC / the two pCO2 types) whose `name` IS the element name, so
 # path == element. A type that doesn't declare one simply never renders it.
 VARIABLE_TYPE_SCALARS = (
-    "ph_scale", "ph_report_temperature", "measurement_temperature",
-    "temperature_correction_method", "co2_report_temperature",
-    "water_vapor_correction_method", "co2_drying_method",
-    "xco2_pco2_calculation_method", "pco2_fco2_calculation_method",
-    "cell_type", "curve_fitting", "blank_correction",
+    "ph_scale",
+    "ph_report_temperature",
+    "measurement_temperature",
+    "temperature_correction_method",
+    "co2_report_temperature",
+    "water_vapor_correction_method",
+    "co2_drying_method",
+    "xco2_pco2_calculation_method",
+    "pco2_fco2_calculation_method",
+    "cell_type",
+    "curve_fitting",
+    "blank_correction",
 )
 
 # The two person references every variable type carries (personSelect + role +
@@ -265,7 +303,7 @@ VARIABLE_RESEARCHERS = ("measurement_researcher", "qc_researcher")
 # The keys below are the leaf paths RELATIVE to their module: Physiological
 # Response Study and Field Trial carry a section-scoped descriptor `name`
 # (`physiological_response_study.` / `field_trial.`), which `read_special_sections`
-# prefixes on, so the field names the two modules share no longer collide.
+# prefixes on, keeping the field names the two modules share on distinct paths.
 # Sediment Studies and Model Output stay root-level, as their descriptor cards do.
 SEDIMENT_SCALARS = (
     ("sediment_floor_setting", "sediment_floor_setting"),
@@ -322,8 +360,7 @@ MODEL_OUTPUT_SCALARS = (
     ("atmospheric_forcing.description", "atmospheric_forcing/description"),
     ("tidal_forcing.description", "tidal_forcing/description"),
     ("other_model_forcing_details.description", "other_model_forcing_details/description"),
-    ("river_and_sediment_flux_details.description",
-     "river_and_sediment_flux_details/description"),
+    ("river_and_sediment_flux_details.description", "river_and_sediment_flux_details/description"),
     # These two are DIRECT text (no nested <description> child), unlike the
     # reference_or_description groups above.
     ("spin_up_protocol", "spin_up_protocol"),
@@ -336,7 +373,7 @@ MODEL_OUTPUT_SCALARS = (
 def _map_person(person_el: ET.Element) -> dict:
     """Map one <person> element to the empty_person() shape.
 
-    Every lookup is defensive — a well-formed-but-sparse record (e.g. newxml2's
+    Every lookup is defensive: a well-formed but sparse record (e.g. newxml2's
     Paul McElhany, which has only name/organization/email/role) must map cleanly
     with the remaining fields left at their empty_person() defaults.
 
@@ -349,7 +386,7 @@ def _map_person(person_el: ET.Element) -> dict:
     if name:
         # Heuristic split (same as mock_data._map_orcid_record's credit-name
         # fallback): first whitespace token -> first_name, the rest -> last_name.
-        # Accepted limitation — no attempt at smarter middle-name detection.
+        # Accepted limitation: no smarter middle-name detection is attempted.
         parts = name.split()
         person["first_name"] = parts[0]
         person["last_name"] = " ".join(parts[1:])
@@ -358,7 +395,7 @@ def _map_person(person_el: ET.Element) -> dict:
     # <affiliation> child of THIS <person> becomes one row of this person's
     # affiliations array, in document order. Walking the element's children
     # (rather than findall per tag) keeps the two spellings interleaved in the
-    # order the document wrote them, and — critically — the person record is
+    # order the document wrote them, and, critically, the person record is
     # built once, outside this loop, so repeated children can never turn one
     # source person into several investigators. Absent entirely, the canonical
     # empty affiliation row from empty_person() is left untouched.
@@ -384,14 +421,14 @@ def _map_person(person_el: ET.Element) -> dict:
     person["email"] = _text(person_el, "email")
 
     # The record's authoritative source-person URL (e.g. the OAS person-details
-    # page). Carried as parse-time identity data ONLY — `import_identity` uses it
+    # page). Carried as parse-time identity data ONLY; `import_identity` uses it
     # to recognize two <person> elements that are the same real investigator, and
     # strips it before the record reaches the people store, so it never becomes
     # an Investigator field.
     person[import_identity.SOURCE_URL_KEY] = _text(person_el, "url")
 
     # Researcher IDs are the other repeatable child array: every <identifier>
-    # of THIS person becomes one row, in document order — again without the
+    # of THIS person becomes one row, in document order, again without the
     # person record itself being created more than once.
     researcher_ids = [
         {"type": (el.get("type") or "").strip(), "value": _own_text(el)}
@@ -402,7 +439,7 @@ def _map_person(person_el: ET.Element) -> dict:
         person["researcher_ids"] = researcher_ids
 
     # The record's OWN person-level role (<person><role>), kept when it already
-    # matches the editor's role vocabulary — `Investigator`, which every sample
+    # matches the editor's role vocabulary: `Investigator`, which every sample
     # record uses, maps exactly. A role outside the vocabulary is left off rather
     # than guessed into a chip that means something else.
     #
@@ -441,7 +478,7 @@ class OcadsXmlParser:
     AUTHOR = "author"
     DATASET_CONTACT = "dataset_contact"
 
-    # --- Citation — scalar output keys (dotted paths match
+    # --- Citation: scalar output keys (dotted paths match
     # descriptors/citation.py's field names) ------------------------------
     DATASET_TITLE = "dataset_title"
     DATASET_DESCRIPTION = "dataset_description"
@@ -462,7 +499,7 @@ class OcadsXmlParser:
     KEY_MIN_DEPTH = "data_coverage.depth_extents.min_depth"
     KEY_MAX_DEPTH = "data_coverage.depth_extents.max_depth"
 
-    # --- Citation — repeatable containers (raw tag name; doubles as the
+    # --- Citation: repeatable containers (raw tag name; doubles as the
     # output array's dotted-path prefix, since the two always match here) --
     EXPOCODES = "expocodes"
     EXPOCODE = "expocode"
@@ -495,8 +532,8 @@ class OcadsXmlParser:
     # The LQ-era sample spellings for the three types the docx renamed (see
     # CLAUDE.md: the docx wins, and variable_types.py uses the docx names).
     XSI_TYPE_ALIASES = {"pH_measured": "pH", "TA_measured": "TALK", "DIC_measured": "DIC"}
-    DATASET_VARIABLE_NAMES = "dataset_variable_names"     # docx: container of <term>
-    DATASET_VARIABLE_NAME = "dataset_variable_name"       # samples: repeated element
+    DATASET_VARIABLE_NAMES = "dataset_variable_names"  # docx: container of <term>
+    DATASET_VARIABLE_NAME = "dataset_variable_name"  # samples: repeated element
     TERM = "term"
     ADDITIONAL_INFORMATION = "additional_information"
     CALIBRATION_HISTORY_PATH = "analysis/analyzing_instrument/calibration/calibration_history"
@@ -521,7 +558,7 @@ class OcadsXmlParser:
 
         Returns None if the XML doesn't parse, or isn't a recognizable
         dataset_metadata document (mirrors read_netcdf's try/except-and-guard
-        shape, adapted to XML parsing — no logger dependency needed here).
+        shape, adapted to XML parsing, with no logger dependency needed here).
         """
         try:
             root = ET.fromstring(xml_str)
@@ -543,7 +580,7 @@ class OcadsXmlParser:
                     #   document-level (data_submitter / cited_authors /
                     #   dataset_contact) and each variable's
                     #   measurement_researcher / qc_researcher. A `target` says
-                    #   what to apply once the ids are normalized — a payload
+                    #   what to apply once the ids are normalized: a payload
                     #   value to rewrite, or (document-level) the contextual role
                     #   to add to the final canonical person.
                     {"path": str, "object_id": str, "target": {...}}, ...
@@ -591,14 +628,15 @@ class OcadsXmlParser:
         remapping writes into the right variable's values.
 
         Returns `{"store": {"variables": [...], "next_seq": n},
-                  "values": {instance_id: {dotted_path: value}}}` — `store` is
+                  "values": {instance_id: {dotted_path: value}}}`. `store` is
         exactly what STORE_VARIABLES holds today.
         """
         empty = {"store": {"variables": [], "next_seq": 1}, "values": {}}
         if not parsed:
             return empty
         store, _first = variables_model.add_types(
-            {"variables": [], "next_seq": 1}, [v["xsi_type"] for v in parsed])
+            {"variables": [], "next_seq": 1}, [v["xsi_type"] for v in parsed]
+        )
         instance_ids = [v["instance_id"] for v in store["variables"]]
         values = {iid: v["values"] for iid, v in zip(instance_ids, parsed)}
         for reference in references:
@@ -613,7 +651,7 @@ class OcadsXmlParser:
 
         EVERY <people>/<person> element is mapped, in document order, including
         records whose @object_id is missing or duplicated and records nothing
-        references — nothing is indexed away, deduplicated, or re-sequenced here.
+        references; nothing is indexed away, deduplicated or re-sequenced here.
         `shared/import_identity.py` is what decides which ids can be kept, so it
         has to see the source records as written.
 
@@ -625,7 +663,7 @@ class OcadsXmlParser:
         Each of these three carries a `person_role` target, so once the ids are
         normalized `import_identity.apply_reference` can add the contextual role
         (`Data Submitter` / `Author` / `Point of Contact`) to the FINAL canonical
-        person the reference resolves to — combined with, never replacing, that
+        person the reference resolves to, combined with, never replacing, that
         person's own role. Nothing here creates a person: a reference only ever
         points at an existing <people>/<person> record, so one investigator named
         in several relationships still yields exactly one People-list entry.
@@ -650,22 +688,26 @@ class OcadsXmlParser:
         if data_submitter_el is not None:
             object_id = data_submitter_el.get("object_id")
             if object_id:
-                references.append({
-                    "path": self.DATA_SUBMITTER,
-                    "object_id": object_id,
-                    "target": _role_target(mock_data.ROLE_DATA_SUBMITTER),
-                })
+                references.append(
+                    {
+                        "path": self.DATA_SUBMITTER,
+                        "object_id": object_id,
+                        "target": _role_target(mock_data.ROLE_DATA_SUBMITTER),
+                    }
+                )
 
         cited_authors_el = root.find(_q(self.CITED_AUTHORS))
         if cited_authors_el is not None:
             for i, author_el in enumerate(cited_authors_el.findall(_q(self.AUTHOR))):
                 object_id = author_el.get("object_id")
                 if object_id:
-                    references.append({
-                        "path": f"{self.CITED_AUTHORS}.{self.AUTHOR}[{i}]",
-                        "object_id": object_id,
-                        "target": _role_target(mock_data.ROLE_AUTHOR),
-                    })
+                    references.append(
+                        {
+                            "path": f"{self.CITED_AUTHORS}.{self.AUTHOR}[{i}]",
+                            "object_id": object_id,
+                            "target": _role_target(mock_data.ROLE_AUTHOR),
+                        }
+                    )
 
         # dataset_contact is optional in the schema and carries the person as a
         # child element rather than on the container itself.
@@ -673,18 +715,20 @@ class OcadsXmlParser:
         if contact_el is not None:
             object_id = contact_el.get("object_id")
             if object_id:
-                references.append({
-                    "path": f"{self.DATASET_CONTACT}.{self.PERSON}",
-                    "object_id": object_id,
-                    "target": _role_target(mock_data.ROLE_POINT_OF_CONTACT),
-                })
+                references.append(
+                    {
+                        "path": f"{self.DATASET_CONTACT}.{self.PERSON}",
+                        "object_id": object_id,
+                        "target": _role_target(mock_data.ROLE_POINT_OF_CONTACT),
+                    }
+                )
 
         return people, references
 
     def read_special_sections(self) -> dict:
         """Reads the five optional Special Sections modules into the tab's shape.
 
-        Returns `{"values": {dotted_path: value}, "arrays": {path: entry}}` —
+        Returns `{"values": {dotted_path: value}, "arrays": {path: entry}}`,
         `values` is the same flat dotted-path contract the Citation tab already
         uses, and `arrays` is `STORE_EXTENSIONS_ARRAYS`'s
         `{"row_ids": [...], "next_seq": n}` structure so repeated blocks render
@@ -712,25 +756,30 @@ class OcadsXmlParser:
         # descriptor `name`, so their leaves land under their own prefix. The three
         # field names they share (experiment_description, site_description,
         # additional_details) are therefore distinct paths and BOTH modules import
-        # in full — nothing is suppressed as ambiguous any more. Model Output's own
-        # root-level `additional_details` no longer collides with either.
-        physiological = _read_block(self.PHYSIOLOGICAL_RESPONSE_STUDY,
-                                    PHYSIOLOGICAL_SCALARS,
-                                    prefix=self.PHYSIOLOGICAL_RESPONSE_STUDY)
-        field_trial = _read_block(self.FIELD_TRIAL, FIELD_TRIAL_SCALARS,
-                                  prefix=self.FIELD_TRIAL)
+        # in full, with nothing suppressed as ambiguous. Model Output's own
+        # root-level `additional_details` is distinct from both.
+        physiological = _read_block(
+            self.PHYSIOLOGICAL_RESPONSE_STUDY,
+            PHYSIOLOGICAL_SCALARS,
+            prefix=self.PHYSIOLOGICAL_RESPONSE_STUDY,
+        )
+        field_trial = _read_block(self.FIELD_TRIAL, FIELD_TRIAL_SCALARS, prefix=self.FIELD_TRIAL)
 
         for block in (sediment, model_output, physiological, field_trial):
             values.update(block)
 
-        # Biological Subjects — repeatable <subject> entries.
+        # Biological Subjects: repeatable <subject> entries.
         subjects_el = root.find(_q(self.BIOLOGICAL_SUBJECTS))
         if subjects_el is not None:
             subjects = subjects_el.findall(_q(self.BIOLOGICAL_SUBJECT))
             for i, subject_el in enumerate(subjects):
                 prefix = f"{self.BIOLOGICAL_SUBJECTS}.{i}"
-                for name in ("organism_description", "species_identifier",
-                             "life_stage", "collection_location"):
+                for name in (
+                    "organism_description",
+                    "species_identifier",
+                    "life_stage",
+                    "collection_location",
+                ):
                     text = _path_text(subject_el, name)
                     if text:
                         values[f"{prefix}.{name}"] = text
@@ -741,10 +790,11 @@ class OcadsXmlParser:
                     values[f"{prefix}.taxonomic_code_system"] = code_system
             if subjects:
                 arrays[self.BIOLOGICAL_SUBJECTS] = {
-                    "row_ids": list(range(len(subjects))), "next_seq": len(subjects),
+                    "row_ids": list(range(len(subjects))),
+                    "next_seq": len(subjects),
                 }
 
-        # Field Trial permits — repeatable <permit> entries. The array lives under
+        # Field Trial permits: repeatable <permit> entries. The array lives under
         # the Field Trial section prefix, matching the descriptor's
         # `field_trial.permits` path.
         permits_path = f"{self.FIELD_TRIAL}.{self.PERMITS}"
@@ -752,16 +802,19 @@ class OcadsXmlParser:
         if permits_el is not None:
             permits = permits_el.findall(_q(self.PERMIT))
             for i, permit_el in enumerate(permits):
-                for key, xml_path in (("number", "number"),
-                                      ("document.uri", "document/uri"),
-                                      ("document.description", "document/description"),
-                                      ("permitting_authority", "permitting_authority")):
+                for key, xml_path in (
+                    ("number", "number"),
+                    ("document.uri", "document/uri"),
+                    ("document.description", "document/description"),
+                    ("permitting_authority", "permitting_authority"),
+                ):
                     text = _path_text(permit_el, xml_path)
                     if text:
                         values[f"{permits_path}.{i}.{key}"] = text
             if permits:
                 arrays[permits_path] = {
-                    "row_ids": list(range(len(permits))), "next_seq": len(permits),
+                    "row_ids": list(range(len(permits))),
+                    "next_seq": len(permits),
                 }
 
         return {"values": values, "arrays": arrays}
@@ -770,8 +823,8 @@ class OcadsXmlParser:
         """Reads every <variable> in document order.
 
         Returns `(variables, references)` where each variable is
-        `{"xsi_type": str, "values": {dotted_path: value}}` — `values` uses the
-        same flat dotted-path contract the form engine renders from — and each
+        `{"xsi_type": str, "values": {dotted_path: value}}`, where `values` uses
+        the same flat dotted-path contract the form engine renders from, and each
         reference is a `personSelect` pointer carrying the metadata path plus the
         `target` that says which variable value to rewrite once
         `import_identity` has normalized the investigator ids.
@@ -798,14 +851,19 @@ class OcadsXmlParser:
             for role in VARIABLE_RESEARCHERS:
                 object_id = _path_attr(variable_el, role, "object_id")
                 if object_id:
-                    references.append({
-                        "path": f"{self.VARIABLES}.{index}.{role}",
-                        "object_id": object_id,
-                        # Filled in with the minted instance_id by
-                        # create_document_dict, which is where identity is assigned.
-                        "target": {"kind": "variable_value", "variable_index": index,
-                                   "key": f"{role}.object_id"},
-                    })
+                    references.append(
+                        {
+                            "path": f"{self.VARIABLES}.{index}.{role}",
+                            "object_id": object_id,
+                            # Filled in with the minted instance_id by
+                            # create_document_dict, which is where identity is assigned.
+                            "target": {
+                                "kind": "variable_value",
+                                "variable_index": index,
+                                "key": f"{role}.object_id",
+                            },
+                        }
+                    )
         return variables, references
 
     def read_variable_values(self, variable_el: ET.Element) -> dict:
@@ -831,8 +889,8 @@ class OcadsXmlParser:
         dataset_variable_names = (
             [_own_text(el) for el in names_el.findall(_q(self.TERM))]
             if names_el is not None
-            else [_own_text(el)
-                  for el in variable_el.findall(_q(self.DATASET_VARIABLE_NAME))])
+            else [_own_text(el) for el in variable_el.findall(_q(self.DATASET_VARIABLE_NAME))]
+        )
         dataset_variable_names = [t for t in dataset_variable_names if t]
         for i, term in enumerate(dataset_variable_names):
             values[f"{self.DATASET_VARIABLE_NAMES}.{i}.{self.TERM}"] = term
@@ -842,14 +900,14 @@ class OcadsXmlParser:
             values["standard_name.term"] = standard_name_term
 
         # Observation type: EVERY repeated <observation_type> element, in
-        # document order — same array-item shape (row.term) as
+        # document order, the same array-item shape (row.term) as
         # dataset_variable_names above, not a first-match scalar.
         obs_types = [_own_text(el) for el in variable_el.findall(_q("observation_type"))]
         obs_types = [t for t in obs_types if t]
         for i, obs_type in enumerate(obs_types):
             values[f"observation_types.{i}.term"] = obs_type
 
-        # <sampling type="discrete|continuous"> — an attribute — populates the
+        # The <sampling type="discrete|continuous"> attribute populates the
         # visible root-level `discrete_or_continuous` field (std_observed/TA/pH/
         # DIC all expose it; the two CO2 types don't render it, so the key is
         # simply never read back for them, same as any other inapplicable
@@ -870,26 +928,32 @@ class OcadsXmlParser:
         # <reported_values_adjusted_to_crm> is a sibling of
         # <certified_reference_material> in the XML, and the descriptor now
         # stores it at the matching sibling dotted path.
-        adjusted = _tri_state(_path_text(
-            variable_el,
-            "analysis/analyzing_instrument/calibration/reported_values_adjusted_to_crm"))
+        adjusted = _tri_state(
+            _path_text(
+                variable_el,
+                "analysis/analyzing_instrument/calibration/reported_values_adjusted_to_crm",
+            )
+        )
         if adjusted is not None:
-            values["analysis.analyzing_instrument.calibration.reported_values_adjusted_to_crm"] = adjusted
+            values["analysis.analyzing_instrument.calibration.reported_values_adjusted_to_crm"] = (
+                adjusted
+            )
 
         # CO2 types only: <wmo_traceable> lives inside <standard_gases> (a
         # sibling of the repeatable <gas> rows), matching the descriptor's
         # `analysis.gas_detector.calibration.standard_gases.wmo_traceable`.
         # Absent for every other type, so this is a no-op there.
-        wmo_traceable = _tri_state(_path_text(
-            variable_el,
-            "analysis/gas_detector/calibration/standard_gases/wmo_traceable"))
+        wmo_traceable = _tri_state(
+            _path_text(
+                variable_el, "analysis/gas_detector/calibration/standard_gases/wmo_traceable"
+            )
+        )
         if wmo_traceable is not None:
             values["analysis.gas_detector.calibration.standard_gases.wmo_traceable"] = wmo_traceable
 
         # Repeated <additional_information> blocks share one textarea; joined so
         # nothing is dropped.
-        extra = [_own_text(el)
-                 for el in variable_el.findall(_q(self.ADDITIONAL_INFORMATION))]
+        extra = [_own_text(el) for el in variable_el.findall(_q(self.ADDITIONAL_INFORMATION))]
         extra = [text for text in extra if text]
         if extra:
             values[self.ADDITIONAL_INFORMATION] = "\n".join(extra)
@@ -897,7 +961,7 @@ class OcadsXmlParser:
         # Calibration history rows.
         history_el = _find(variable_el, *self.CALIBRATION_HISTORY_PATH.split("/"))
         if history_el is not None:
-            base = ("analysis.analyzing_instrument.calibration.calibration_history")
+            base = "analysis.analyzing_instrument.calibration.calibration_history"
             for i, entry_el in enumerate(history_el.findall(_q(self.CALIBRATION))):
                 for name in ("description", "date", "location"):
                     text = _path_text(entry_el, name)
@@ -919,7 +983,7 @@ class OcadsXmlParser:
         FLAT dict of dotted-path keys matching descriptors/citation.py's field
         names (e.g. "data_coverage.temporal_extents.start_date",
         "expocodes.0.expocode"). Omits any key whose source element is absent
-        or empty/whitespace-only. All values are left as strings — the form
+        or empty/whitespace-only. All values are left as strings, since the form
         engine's number inputs accept string values, so bounds/depths are not
         cast to float here.
         """
@@ -942,13 +1006,17 @@ class OcadsXmlParser:
         if license_el is not None:
             _set(self.DATA_LICENSE, (license_el.get("type") or "").strip())
 
-        # Dataset classification — case-only legacy/sample spellings (e.g.
+        # Dataset classification: case-only sample spellings (e.g.
         # "Individual Data Collection") are normalized to the exact select
         # option the descriptor offers.
-        _set(self.DATASET_TYPE,
-             _normalize_option(_text(root, self.DATASET_TYPE), DATASET_TYPE_OPTIONS))
-        _set(self.DATASET_DATA_TYPE,
-             _normalize_option(_text(root, self.DATASET_DATA_TYPE), DATASET_DATA_TYPE_OPTIONS))
+        _set(
+            self.DATASET_TYPE,
+            _normalize_option(_text(root, self.DATASET_TYPE), DATASET_TYPE_OPTIONS),
+        )
+        _set(
+            self.DATASET_DATA_TYPE,
+            _normalize_option(_text(root, self.DATASET_DATA_TYPE), DATASET_DATA_TYPE_OPTIONS),
+        )
         # <mcdr>true|false</mcdr> -> the select's exact "true"/"false" string
         # values. `is not None` (never truthiness) so a literal "false" is
         # preserved rather than treated as absent.
@@ -963,8 +1031,9 @@ class OcadsXmlParser:
         if qc_scheme_el is not None:
             qc_scheme_text = _text(qc_scheme_el, "description") or _own_text(qc_scheme_el)
             _set(f"{self.DEFAULT_QC_FLAGGING_SCHEME}.description", qc_scheme_text)
-        _set(self.DEFAULT_MISSING_VALUE_INDICATOR,
-             _text(root, self.DEFAULT_MISSING_VALUE_INDICATOR))
+        _set(
+            self.DEFAULT_MISSING_VALUE_INDICATOR, _text(root, self.DEFAULT_MISSING_VALUE_INDICATOR)
+        )
 
         # --- Time & location (data_coverage). ---
         data_coverage_el = root.find(_q("data_coverage"))
@@ -984,70 +1053,124 @@ class OcadsXmlParser:
 
         # --- Repeatable elements, each peeled out then flattened into
         # "{prefix}.{i}.{child}" keys. ---
-        self._flatten_array(citation, self.EXPOCODES, self.peel_out_repeated(
-            root.find(_q(self.EXPOCODES)), self.EXPOCODE,
-            lambda el: {self.EXPOCODE: _own_text(el)},
-        ))
-        self._flatten_array(citation, self.CRUISE_IDS, self.peel_out_repeated(
-            root.find(_q(self.CRUISE_IDS)), self.CRUISE_ID,
-            lambda el: {self.CRUISE_ID: _own_text(el)},
-        ))
-        self._flatten_array(citation, self.SECTIONS, self.peel_out_repeated(
-            root.find(_q(self.SECTIONS)), self.SECTION,
-            lambda el: {self.SECTION: _own_text(el)},
-        ))
-        self._flatten_array(citation, self.KEYWORDS, self.peel_out_repeated(
-            root.find(_q(self.KEYWORDS)), self.KEYWORD,
-            lambda el: {self.KEYWORD: _own_text(el)},
-        ))
-        self._flatten_array(citation, self.GEOGRAPHIC_NAMES, self.peel_out_repeated(
-            root.find(_q(self.GEOGRAPHIC_NAMES)), self.GEOGRAPHIC_NAME_ITEM,
-            lambda el: {
-                "term": _text(el, "term"),
-                "uri": _text(el, "uri"),
-                "description": _text(el, "description"),
-            },
-        ))
-        self._flatten_array(citation, self.PLATFORMS, self.peel_out_repeated(
-            root.find(_q(self.PLATFORMS)), self.PLATFORM,
-            lambda el: {
-                "name": _text(el, "name"),
-                "identifier": _text(el, "identifier"),
-                "type": _text(el, "type"),
-                "owner": _text(el, "owner"),
-                "country.term": _text(el.find(_q("country")), "term"),
-            },
-        ))
-        self._flatten_array(citation, self.FUNDING_SOURCE, self.peel_out_repeated(
-            root.find(_q(self.FUNDING)), self.FUNDING_SOURCE,
-            lambda el: {
-                "funding_agency.name": _text(_find(el, "funding_agency"), "name"),
-                "funding_agency.uri": _text(_find(el, "funding_agency"), "uri"),
-                "funding_agency.country.term": _text(_find(el, "funding_agency", "country"), "term"),
-                "project_title": _text(el, "project_title"),
-                "project_identifier": _text(el, "project_identifier"),
-                "project_duration.start_date": _text(_find(el, "project_duration"), "start_date"),
-                "project_duration.end_date": _text(_find(el, "project_duration"), "end_date"),
-            },
-        ))
-        self._flatten_array(citation, self.PUBLICATIONS, self.peel_out_repeated(
-            root.find(_q(self.PUBLICATIONS)), self.PUBLICATION,
-            lambda el: {"description": _text(el, "description")},
-        ))
-        self._flatten_array(citation, self.RESEARCH_PROJECTS, self.peel_out_repeated(
-            root.find(_q(self.RESEARCH_PROJECTS)), self.RESEARCH_PROJECT,
-            lambda el: {"title": _text(el, "title")},
-        ))
+        self._flatten_array(
+            citation,
+            self.EXPOCODES,
+            self.peel_out_repeated(
+                root.find(_q(self.EXPOCODES)),
+                self.EXPOCODE,
+                lambda el: {self.EXPOCODE: _own_text(el)},
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.CRUISE_IDS,
+            self.peel_out_repeated(
+                root.find(_q(self.CRUISE_IDS)),
+                self.CRUISE_ID,
+                lambda el: {self.CRUISE_ID: _own_text(el)},
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.SECTIONS,
+            self.peel_out_repeated(
+                root.find(_q(self.SECTIONS)),
+                self.SECTION,
+                lambda el: {self.SECTION: _own_text(el)},
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.KEYWORDS,
+            self.peel_out_repeated(
+                root.find(_q(self.KEYWORDS)),
+                self.KEYWORD,
+                lambda el: {self.KEYWORD: _own_text(el)},
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.GEOGRAPHIC_NAMES,
+            self.peel_out_repeated(
+                root.find(_q(self.GEOGRAPHIC_NAMES)),
+                self.GEOGRAPHIC_NAME_ITEM,
+                lambda el: {
+                    "term": _text(el, "term"),
+                    "uri": _text(el, "uri"),
+                    "description": _text(el, "description"),
+                },
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.PLATFORMS,
+            self.peel_out_repeated(
+                root.find(_q(self.PLATFORMS)),
+                self.PLATFORM,
+                lambda el: {
+                    "name": _text(el, "name"),
+                    "identifier": _text(el, "identifier"),
+                    "type": _text(el, "type"),
+                    "owner": _text(el, "owner"),
+                    "country.term": _text(el.find(_q("country")), "term"),
+                },
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.FUNDING_SOURCE,
+            self.peel_out_repeated(
+                root.find(_q(self.FUNDING)),
+                self.FUNDING_SOURCE,
+                lambda el: {
+                    "funding_agency.name": _text(_find(el, "funding_agency"), "name"),
+                    "funding_agency.uri": _text(_find(el, "funding_agency"), "uri"),
+                    "funding_agency.country.term": _text(
+                        _find(el, "funding_agency", "country"), "term"
+                    ),
+                    "project_title": _text(el, "project_title"),
+                    "project_identifier": _text(el, "project_identifier"),
+                    "project_duration.start_date": _text(
+                        _find(el, "project_duration"), "start_date"
+                    ),
+                    "project_duration.end_date": _text(_find(el, "project_duration"), "end_date"),
+                },
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.PUBLICATIONS,
+            self.peel_out_repeated(
+                root.find(_q(self.PUBLICATIONS)),
+                self.PUBLICATION,
+                lambda el: {"description": _text(el, "description")},
+            ),
+        )
+        self._flatten_array(
+            citation,
+            self.RESEARCH_PROJECTS,
+            self.peel_out_repeated(
+                root.find(_q(self.RESEARCH_PROJECTS)),
+                self.RESEARCH_PROJECT,
+                lambda el: {"title": _text(el, "title")},
+            ),
+        )
         # related_datasets/dataset/reference doesn't line up 1:1 with the
-        # descriptor's own description/doi fields — best-effort approximation:
+        # descriptor's own description/doi fields, a best-effort approximation:
         # the reference's `name` child -> description, `link` child -> doi.
-        self._flatten_array(citation, self.RELATED_DATASETS, self.peel_out_repeated(
-            root.find(_q(self.RELATED_DATASETS)), self.RELATED_DATASET_ITEM,
-            lambda el: {
-                "description": _text(_find(el, "reference"), "name"),
-                "doi": _text(_find(el, "reference"), "link"),
-            },
-        ))
+        self._flatten_array(
+            citation,
+            self.RELATED_DATASETS,
+            self.peel_out_repeated(
+                root.find(_q(self.RELATED_DATASETS)),
+                self.RELATED_DATASET_ITEM,
+                lambda el: {
+                    "description": _text(_find(el, "reference"), "name"),
+                    "doi": _text(_find(el, "reference"), "link"),
+                },
+            ),
+        )
 
         return citation
 
@@ -1056,7 +1179,7 @@ class OcadsXmlParser:
         Finds every `item_tag` child of `parent` and maps each through `mapper`
         into a dict. Returns [] if `parent` is None or has no matching children.
 
-        This is the XML analogue of `peel_out_required_var_attrs` — pull a
+        This is the XML analogue of `peel_out_required_var_attrs`: pull a
         known repeatable shape out of the raw tree into a clean list of dicts,
         one per occurrence, instead of hand-rolling the loop at each call site.
 
@@ -1099,7 +1222,7 @@ def fetch_xml_by_accession(accn: str) -> str | None:
 
     Normalizes accn (strip whitespace; zero-pads purely-numeric input to 7
     digits). A small canned map wins for the offline demo; anything else
-    attempts a real fetch via urllib. Never raises — returns None on any
+    attempts a real fetch via urllib. Never raises; returns None on any
     failure so the caller can show "not found".
     """
     accn = _normalize_accession(accn)
@@ -1111,7 +1234,9 @@ def fetch_xml_by_accession(accn: str) -> str | None:
         return _load_sample(sample_file)
 
     url = NCEI_XML_BASE_URL.format(accn=accn)
-    req = urllib.request.Request(url, headers={"Accept": "application/xml", "User-Agent": "sdis-metaeditor"})
+    req = urllib.request.Request(
+        url, headers={"Accept": "application/xml", "User-Agent": "sdis-metaeditor"}
+    )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             return resp.read().decode("utf-8")
@@ -1123,7 +1248,7 @@ def _normalize_doi(doi: str) -> str:
     doi = (doi or "").strip()
     for prefix in ("https://doi.org/", "http://dx.doi.org/", "doi.org/"):
         if doi.lower().startswith(prefix):
-            doi = doi[len(prefix):]
+            doi = doi[len(prefix) :]
             break
     return doi
 
@@ -1150,7 +1275,7 @@ def fetch_xml_by_doi(doi: str) -> str | None:
 
 
 def import_metadata_from_xml(xml_str: str) -> import_identity.NormalizedImport:
-    """The single call site UI callbacks should use — parse, then normalize.
+    """The single call site UI callbacks should use: parse, then normalize.
 
     Every dataset-loading path (upload, DOI, NCEI accession) goes through here,
     so investigator identities and their references are repaired in exactly one

@@ -1,9 +1,9 @@
-"""Mock controlled vocabularies (ported from src/mocks/vocabularies.ts).
+"""Mock controlled vocabularies: an in-process stand-in for the backend
+vocabulary service.
 
-Stands in for the backend vocabulary service. `select` fields with a `vocabulary`
-render as a dropdown of these options; `vocab` fields render as free text with
-these as autocomplete suggestions. Trimmed to representative entries for the pH/TA
-slice.
+`select` fields with a `vocabulary` render as a dropdown of these options;
+`vocab` fields render as free text with these as autocomplete suggestions. Each
+list holds representative entries rather than the full published vocabulary.
 """
 
 
@@ -99,5 +99,5 @@ def vocab_options(vocab_id: str) -> list[dict]:
 
 
 def vocab_labels(vocab_id: str) -> list[str]:
-    """Just the labels — autocomplete suggestions for free-text vocab fields."""
+    """Just the labels: autocomplete suggestions for free-text vocab fields."""
     return [o["label"] for o in VOCAB.get(vocab_id, [])]

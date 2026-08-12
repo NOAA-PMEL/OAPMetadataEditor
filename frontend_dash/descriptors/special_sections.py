@@ -1,4 +1,4 @@
-"""Special Sections tab descriptor — optional v4.9 specialized modules.
+"""Special Sections tab descriptor: optional v4.9 specialized modules.
 
 Five independent, optional modules for datasets that need them: biological
 observations tied to a variable's subject organism, physiological response
@@ -22,7 +22,7 @@ SPECIAL_SECTIONS_DESCRIPTOR = {
     "id": "special_sections",
     "title": "Special Sections",
     "fields": [
-        # === Sediment Studies (card) — single block =======================
+        # === Sediment Studies (card) - single block =======================
         {
             "kind": "group",
             "anchor": "sediment",
@@ -50,7 +50,7 @@ SPECIAL_SECTIONS_DESCRIPTOR = {
             ],
         },
 
-        # === Biological Subjects (card) — repeatable =====================
+        # === Biological Subjects (card) - repeatable =====================
         {
             "kind": "group",
             "anchor": "biological",
@@ -96,16 +96,16 @@ SPECIAL_SECTIONS_DESCRIPTOR = {
             ],
         },
 
-        # === Physiological Response Study (card) — single block ==========
+        # === Physiological Response Study (card) - single block ==========
         {
             "kind": "group",
             "anchor": "physiological",
             # Section-scoped `name`: every leaf below it is stored under
-            # `physiological_response_study.<...>`, so the three field names this
-            # module shares with Field Trial (experiment_description,
-            # site_description, additional_details) no longer collide on one
-            # dotted path. Labels, anchors, cards and XML element names are
-            # unchanged — only the canonical value paths are namespaced.
+            # `physiological_response_study.<...>`, which keeps the three field
+            # names this module shares with Field Trial (experiment_description,
+            # site_description, additional_details) on distinct dotted paths.
+            # Namespacing affects only the canonical value paths; labels, anchors,
+            # cards and XML element names are unaffected.
             "name": "physiological_response_study",
             "label": "Physiological Response Study",
             "children": [
@@ -151,7 +151,7 @@ SPECIAL_SECTIONS_DESCRIPTOR = {
             ],
         },
 
-        # === Field Trial (mCDR) (card) — single block =====================
+        # === Field Trial (mCDR) (card) - single block =====================
         {
             "kind": "group",
             "anchor": "field_trial",
@@ -272,7 +272,7 @@ SPECIAL_SECTIONS_DESCRIPTOR = {
             ],
         },
 
-        # === Model Output (card) — single block ============================
+        # === Model Output (card) - single block ============================
         {
             "kind": "group",
             "anchor": "model_output",
@@ -311,10 +311,10 @@ SPECIAL_SECTIONS_DESCRIPTOR = {
                         # <description> child per the V2.0 docx (e.g.
                         # <model_configuration><description>…</description>
                         # </model_configuration>), so each is a `group` with a
-                        # single `description` leaf — the same shape
-                        # `codebase_link` below already uses. The label/help stay
-                        # on the leaf and the group is left unlabelled, so the
-                        # visible control is still just the textarea.
+                        # single `description` leaf, the same shape
+                        # `codebase_link` below uses. The label and help stay on
+                        # the leaf and the group is left unlabelled, so the
+                        # visible control is just the textarea.
                         {
                             "kind": "group",
                             "name": "model_configuration",

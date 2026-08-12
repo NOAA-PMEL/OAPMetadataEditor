@@ -6,103 +6,86 @@ makes the callback wiring in each section easy to read.
 """
 
 # ---- Stores (dcc.Store) ----------------------------------------------------
+# See state.py for each store's committed/draft contract; the notes here cover
+# only what is specific to the id itself.
 STORE_ACTIVE_SECTION = "active-section-store"
-# One dedicated "commit succeeded, navigate to <section>" signal store PER
-# editable section, written ONLY by that section's own header `save_and_continue`
-# callback (see sections/*/*.py) — never `allow_duplicate=True`, since each has
-# exactly one writer. app.py's `navigate` is the SOLE writer of
+# One dedicated "commit succeeded, navigate to <section>" signal store per
+# section with a "Save & continue", each written by exactly one callback, so none
+# needs `allow_duplicate=True`. app.py's `navigate` is the SOLE writer of
 # STORE_ACTIVE_SECTION and reacts to these as additional Inputs.
 #
-# Why not just have every section write STORE_ACTIVE_SECTION directly (with
-# allow_duplicate=True)? Each section's `save_and_continue` already shares
-# several OTHER outputs (its own committed/draft stores) with that section's
-# plain Save button via allow_duplicate=True — a legitimate, previously-working
-# pattern. But STORE_ACTIVE_SECTION would then be the ONE output every editable
-# section's `save_and_continue` has in common, which merges what were four
-# independent per-section "duplicate-output groups" into one — Dash's
-# client-side dependency validator can't resolve that merged group (raises
-# "Duplicate callback outputs" for active-section-store.data at load, breaking
-# the whole app). Routing the navigation signal through a single-writer store
-# per section, with ONE single-writer callback (app.py's `navigate`) doing the
-# actual STORE_ACTIVE_SECTION write, avoids ever letting it become a
-# multi-writer output.
+# The indirection is required, not stylistic. Each section's `save_and_continue`
+# already shares other outputs (its own committed and draft stores) with that
+# section's plain Save via allow_duplicate=True. If they all also wrote
+# STORE_ACTIVE_SECTION, that one shared output would merge four independent
+# duplicate-output groups into one, which Dash's client-side dependency validator
+# rejects at load ("Duplicate callback outputs" for active-section-store.data),
+# breaking the whole app. Keeping STORE_ACTIVE_SECTION single-writer avoids it.
 STORE_INVESTIGATORS_CONTINUE = "investigators-continue-store"
 STORE_CITATION_CONTINUE = "citation-continue-store"
 STORE_VARIABLES_CONTINUE = "variables-continue-store"
 STORE_EXTENSIONS_CONTINUE = "extensions-continue-store"
-# Autofill's own continue signal — it has no editable form to commit, so its
-# writer (sections/upload/upload.py's `continue_from_import`) only navigates,
-# never commits anything. Same single-writer, `{"target", "token"}`-payload
-# contract as the four editable-section stores above; see state.continue_payload.
+# Autofill's own continue signal. It has no editable form, so its writer only
+# navigates and commits nothing; the payload contract is the same
+# `{"target", "token"}` shape (see state.continue_payload).
 STORE_IMPORT_CONTINUE = "import-continue-store"
-# The COMMITTED people registry — the last explicitly saved investigators, in
-# their saved order. Only Save / Add / Delete / Reorder / import-autofill write it.
+# The COMMITTED people registry: the last explicitly saved investigators, in
+# their saved order. Only Save, Add, Delete, Reorder and an import write it.
 STORE_PEOPLE = "people-store"
 # UNCOMMITTED editor state, keyed by the same stable object_id: {oid: person}.
-# Every keystroke-bearing edit (fields, affiliations, researcher IDs, ORCID
-# results) lands here first; Save copies one draft into STORE_PEOPLE.
+# Every edit (fields, affiliations, researcher IDs, ORCID results) lands here
+# first; Save copies one draft into STORE_PEOPLE.
 STORE_PERSON_DRAFTS = "person-drafts-store"
 STORE_ACTIVE_PERSON = "active-person-store"
-# object_ids of people who have attempted Save — only these show red required-field
-# errors (a fresh person stays clean until they try to submit).
+# object_ids of people who have attempted Save. Only these show red
+# required-field errors, so a fresh person stays clean until they submit.
 STORE_VALIDATED_PEOPLE = "validated-people-store"
-# The browser (assets/reorder.js) writes the new object_id order here after a
+# Written from the browser by assets/reorder.js via `set_props` after a
 # drag-and-drop reorder of the people list; a callback applies it to STORE_PEOPLE.
 STORE_PEOPLE_REORDER = "people-reorder-store"
-# Same mechanism as STORE_PEOPLE_REORDER, but for the Variables list's drag reorder.
+# Same browser-written mechanism, for the Variables list's drag reorder.
 STORE_VARIABLES_REORDER = "variables-reorder-store"
 STORE_VARIABLES = "variables-store"
-# Per-variable COMMITTED leaf VALUES: {instance_id: {dotted_path: value}}. Same
-# flat dotted-path contract as STORE_CITATION, scoped by the owning variable's
-# instance_id. Written by an import (whole-dataset replacement) and by the
-# Variables editor's Save — never by ordinary editing, which goes to
-# STORE_VARIABLE_DRAFTS below.
+# Per-variable COMMITTED leaf VALUES: {instance_id: {dotted_path: value}}, the
+# same flat dotted-path contract as STORE_CITATION, scoped by the owning
+# variable's instance_id. Written by Save and by an import, never by ordinary
+# editing, which goes to STORE_VARIABLE_DRAFTS below.
 STORE_VARIABLE_VALUES = "variable-values-store"
-# UNCOMMITTED per-variable leaf values, same {instance_id: {dotted_path: value}}
-# shape. Every event that unmounts/replaces the Variables editor (selecting
-# another variable, adding one, leaving the tab) snapshots the mounted fields
-# here first, so nothing typed is lost and an ordinary edit never rewrites the
-# committed values. Save commits one variable's draft; Clear drops it.
+# The UNCOMMITTED per-variable leaf values, same shape. Every event that unmounts
+# or replaces the editor snapshots the mounted fields here first.
 STORE_VARIABLE_DRAFTS = "variable-drafts-store"
-# Per-variable repeatable-row STRUCTURE, the exact analog of the two stores above
-# but carrying which rows exist rather than what they hold:
+# Per-variable repeatable-row STRUCTURE, the analog of the two stores above but
+# carrying which rows exist rather than what they hold:
 #   {"<instance_id>": {"<array_path>": {"row_ids": [int, ...], "next_seq": int}}}
-# COMMITTED structure (written only by the Variables editor's Save and by an
-# import, which resets it) and its UNCOMMITTED working structure (every add /
-# remove / capture writes this one). A variable with no entry falls back to the
-# committed entry, and with neither to the form engine's value-derived rows —
-# which is exactly how a freshly added or imported variable renders today.
+# COMMITTED structure, then its UNCOMMITTED working structure. A variable with no
+# entry falls back to the committed entry, and with neither to the form engine's
+# value-derived rows, which is how a new or freshly imported variable renders.
 STORE_VARIABLE_ARRAYS = "variable-arrays-store"
 STORE_VARIABLE_ARRAY_DRAFTS = "variable-array-drafts-store"
 STORE_ACTIVE_VARIABLE = "active-variable-store"
 # Dataset Information tab (internally "citation"): the COMMITTED flat
-# {dotted_path: value} document, written only by its Save and by an import.
+# {dotted_path: value} document, then its UNCOMMITTED working values. On the
+# draft, None means "no draft" and a dict, including {}, is a real draft that
+# WINS over the committed values, so an intentionally cleared field never falls
+# back. Never test it for truthiness.
 STORE_CITATION = "citation-store"
-# Its UNCOMMITTED working values, same flat shape. None means "no draft"; a dict
-# (including {}) means a real working draft that WINS over the committed values —
-# so an intentionally cleared field never falls back. Never test it for truthiness.
 STORE_CITATION_DRAFT = "citation-draft-store"
 # Dataset Information repeatable-row STRUCTURE, same shape as
 # STORE_EXTENSIONS_ARRAYS: {"<array_path>": {"row_ids": [int, ...], "next_seq": int}}.
-# COMMITTED structure (written by Save; reset by an import, after which rendering
-# falls back to the imported values' own row indices) and the UNCOMMITTED working
-# structure (None = none, mirroring the draft store above).
+# COMMITTED structure, reset by an import so rendering falls back to the imported
+# values' own row indices, then the UNCOMMITTED working structure.
 STORE_CITATION_ARRAYS = "citation-arrays-store"
 STORE_CITATION_ARRAYS_DRAFT = "citation-arrays-draft-store"
-# Import tab: the selected metadata file + parse status (source of truth) + a
-# transient store the browser writes file metadata (name/size/type) into. Bytes
-# never reach Python — the file itself goes to the backend parse endpoint.
+# Autofill tab: the selected metadata file and parse status (the source of
+# truth), plus the transient store the browser writes the picked file's metadata
+# into. Raw bytes never reach Python.
 STORE_IMPORT = "import-store"
 STORE_UPLOAD_INCOMING = "upload-incoming-store"
-# Special Sections tab: the STRUCTURE of its repeatable arrays only (which rows
-# exist, in what order, under which never-reused row id) — NOT the leaf values,
-# which stay on DMC session persistence like every other descriptor-driven tab.
-# Shape: {"<array_path>": {"row_ids": [int, ...], "next_seq": int}}. See
-# sections/extensions/extensions.py for the ownership rules.
-# COMMITTED structure (written only by that tab's Save and by an import) plus its
-# UNCOMMITTED working structure — None = no draft, a dict (including {}) = a real
-# working structure that WINS over the committed one. Row ids stay monotonic and
-# are never reused, so `next_seq` only moves forward.
+# Special Sections repeatable-array STRUCTURE only, not its leaf values, which
+# live in STORE_SPECIAL_VALUES below. Shape:
+# {"<array_path>": {"row_ids": [int, ...], "next_seq": int}}. COMMITTED
+# structure, then the UNCOMMITTED working structure. Row ids are monotonic and
+# never reused, so `next_seq` only moves forward.
 STORE_EXTENSIONS_ARRAYS = "extensions-arrays-store"
 STORE_EXTENSIONS_ARRAYS_DRAFT = "extensions-arrays-draft-store"
 
@@ -112,17 +95,19 @@ SECTION_CONTENT = "section-content"
 # container's `children` and dmc.NotificationProvider (mounted alongside it in
 # layout.py) displays it bottom-left. The container itself renders nothing.
 NOTIFICATIONS = "app-notifications"
-# "Save & continue" now lives in the header actions (no sticky footer).
+# "Save & continue", pinned to the right of the section tab bar (layout._tabs).
+# One shared button: every section's own continue callback takes it as an Input
+# and guards on STORE_ACTIVE_SECTION.
 HEADER_CONTINUE_BTN = "header-continue-btn"
 HEADER_CONTINUE_LABEL = "header-continue-label"
-# The header's dataset display. Its option text + hover title follow the current
-# dataset: the COMMITTED Dataset Information title, else the filename of the last
+# The header's dataset display. Its option text and hover title follow the
+# current dataset: the Dataset Information title, else the filename of the last
 # successful manual XML upload, else the default label.
 HEADER_DATASET_SELECT = "header-dataset-select"
-# Filename of the most recent SUCCESSFUL manual XML upload — the header's
-# fallback label when the record has no committed title yet. Written only by the
-# Autofill tab: set on a successful upload, cleared (None) by a successful
-# DOI/accession import so a previous dataset's filename can't linger. A failed or
+# Filename of the most recent SUCCESSFUL manual XML upload, the header's fallback
+# label when the record has no committed title yet. Written only by the Autofill
+# tab: set on a successful upload, cleared to None by a successful DOI or
+# accession import so a previous dataset's filename cannot linger. A failed or
 # unsupported import leaves it alone.
 STORE_DATASET_FILE = "dataset-file-store"
 
@@ -140,11 +125,10 @@ def field_id(ns: str, path: str, instance_id=None) -> dict:
     """A leaf input in a descriptor editor (path == dotted JSON path).
 
     `instance_id`, when given, scopes the id to one owning record (e.g. a
-    Variables-tab variable's `instance_id`) so Dash's `persistence` prop —
-    which caches a component's value keyed by its `id` — can't leak a typed
-    value between two records that render the same `path`. Omitted (None)
-    for namespaces with no such owning record, which keeps their ids
-    byte-identical to before.
+    Variables-tab variable's `instance_id`) so Dash's `persistence` prop, which
+    caches a component's value keyed by its `id`, cannot leak a typed value
+    between two records that render the same `path`. Omitted (None) for
+    namespaces with no such owning record.
     """
     d = {"type": f"{ns}-field", "path": path}
     if instance_id is not None:
@@ -217,24 +201,25 @@ def array_remove_id(ns: str, path: str, row: int, instance_id=None) -> dict:
 
 # ---- Variables -------------------------------------------------------------
 VARIABLES_CONTENT = "variables-content"
-# Step 5 split (see variables.py's layout() docstring): the static skeleton
-# built once by layout() gives these three EXISTING elements (the left rail,
-# the editor-scroll pane, and the workspace grid itself) a stable id each, so
-# two separate callbacks can target their `children`/`className` independently
-# instead of one callback rebuilding the whole #variables-content subtree.
+# The static skeleton built once by layout() gives these three elements (the
+# workspace grid, the left rail and the editor-scroll pane) a stable id each, so
+# two separate callbacks can target their `children` and `className`
+# independently instead of one callback rebuilding the whole
+# #variables-content subtree. These ids must stay on exactly those elements and
+# no wrapper may be inserted; see variables.layout() for the grid constraint.
 VARIABLES_WORKSPACE = "variables-workspace"
 VARIABLES_RAIL = "variables-rail"
 VARIABLES_EDITOR = "variables-editor"
 ADD_VARIABLE_BTN = "add-variable-btn"
-# The variable editor's action footer (shared_form_engine.form_action_footer,
-# same three-action shape as every other editable section): Save commits the
-# mounted fields to the active variable's committed values; Discard reverts it
-# to its last committed state; Clear resets its working form to the pristine
-# state of a newly added variable of its type (see variables.py's docstrings).
+# The variable editor's action footer, the same three-action shape every other
+# editable section mounts: Save commits the mounted fields to the active
+# variable's committed values, Discard reverts it to its last committed state,
+# and Clear resets its working form to the pristine state of a newly added
+# variable of its type.
 SAVE_VARIABLE_BTN = "save-variable-btn"
 DISCARD_VARIABLE_BTN = "discard-variable-btn"
 CLEAR_VARIABLE_BTN = "clear-variable-btn"
-# The "Add variable(s)" modal: a checkbox per type + Cancel/Add actions.
+# The "Add variable(s)" modal: a checkbox per type, plus Cancel and Add actions.
 VARIABLE_TYPE_MODAL = "variable-type-modal"
 VARIABLE_TYPE_CHECKS = "variable-type-checks"
 VARIABLE_TYPE_CONFIRM_BTN = "variable-type-confirm-btn"
@@ -251,45 +236,44 @@ def variable_remove(instance_id: str) -> dict:
     return {"type": "variable-remove", "id": instance_id}
 
 
-# ---- Citation & Funding ----------------------------------------------------
+# ---- Dataset Information (internally "citation") ---------------------------
 CITATION_CONTENT = "citation-content"
-# A DEDICATED (Citation-local, single-writer-cluster) toast sink — reuses the
-# exact same dmc.Notification + the app-root dmc.NotificationProvider portal
-# every other toast in the app already uses, but deliberately does NOT share
-# the global `NOTIFICATIONS` id: that store already has two writers inside
-# investigators.py, and adding a third from a different module reproduces the
-# same cross-module duplicate-output clustering that previously broke
-# STORE_ACTIVE_SECTION (see STORE_INVESTIGATORS_CONTINUE above). Written only
-# by citation.py's own save_citation / save_and_continue.
+# A dedicated, Dataset-Information-local toast sink. It reuses the same
+# dmc.Notification and app-root dmc.NotificationProvider portal every other toast
+# uses, but deliberately does NOT share the global `NOTIFICATIONS` id: that one
+# already has two writers inside investigators.py, and a third from another
+# module would recreate the cross-module duplicate-output clustering described at
+# STORE_INVESTIGATORS_CONTINUE above. Written only by this tab's own Save and
+# Save & continue.
 CITATION_NOTIFICATIONS = "citation-notifications"
-# The tab's action footer (shared_form_engine.form_action_footer): Save commits
-# the mounted form; Discard reverts to the last committed document; Clear
-# replaces the working draft with an explicit blank/pristine form state.
+# The tab's action footer: Save commits the mounted form, Discard reverts to the
+# last committed document, and Clear replaces the working draft with an explicit
+# blank form state.
 SAVE_CITATION_BTN = "save-citation-btn"
 DISCARD_CITATION_BTN = "discard-citation-btn"
 CLEAR_CITATION_BTN = "clear-citation-btn"
 
 
 # ---- Special Sections ------------------------------------------------------
-# The tab's `.workspace-split` grid itself (NOT an extra wrapper around it —
-# that would break the .shell-main__inner → .workspace-split height chain and
-# stop .editor-scroll being a scroll box; see extensions.layout()). `layout()`
-# mounts it empty and a render callback supplies its rail + pane children. Its
-# `id` prop doubles as that callback's mount trigger (fires once when the tab is
-# mounted, never again), which lets it read STORE_EXTENSIONS_ARRAYS as State
-# instead of Input — so adding/removing a row never rebuilds the whole form.
+# The tab's `.workspace-split` grid itself, NOT an extra wrapper around it: a
+# wrapper would break the .shell-main__inner -> .workspace-split height chain and
+# stop .editor-scroll being a scroll box (see extensions.layout()). `layout()`
+# mounts it empty and a render callback supplies its rail and pane children. Its
+# `id` prop doubles as that callback's mount trigger, firing once when the tab is
+# mounted and never again, which lets the callback read the array stores as State
+# rather than Input, so adding or removing a row never rebuilds the whole form.
 SPECIAL_CONTENT = "special-content"
-# The tab's action footer (shared_form_engine.form_action_footer), the same
-# Save / Discard / Clear shape Dataset Information mounts.
+# The tab's action footer, the same Save / Discard / Clear shape Dataset
+# Information mounts.
 SAVE_SPECIAL_BTN = "save-special-btn"
 DISCARD_SPECIAL_BTN = "discard-special-btn"
 CLEAR_SPECIAL_BTN = "clear-special-btn"
-# Special Sections leaf VALUES: a flat {dotted_path: value} map, same contract as
-# STORE_CITATION — the COMMITTED document, written only by this tab's Save and by
-# an import. Its UNCOMMITTED working values live in the draft store below: None
-# means "no draft", a dict (including {}) means a real working draft that WINS
-# over the committed values, so an intentionally cleared field never falls back.
-# Never test either for truthiness.
+# Special Sections leaf VALUES: a flat {dotted_path: value} map, the same
+# contract as STORE_CITATION. The COMMITTED document, written only by this tab's
+# Save and by an import, then its UNCOMMITTED working values: None means "no
+# draft", a dict including {} means a real working draft that WINS over the
+# committed values, so an intentionally cleared field never falls back. Never
+# test either for truthiness.
 STORE_SPECIAL_VALUES = "special-values-store"
 STORE_SPECIAL_DRAFT = "special-draft-store"
 
@@ -304,12 +288,12 @@ SAVE_PERSON_BTN = "save-person-btn"
 DISCARD_PERSON_BTN = "discard-person-btn"
 CLEAR_PERSON_BTN = "clear-person-btn"
 ADD_AFF_BTN = "add-aff-btn"
-ADD_RID_BTN = "add-rid-btn"        # "Add another ID" in the Researcher IDs card
+ADD_RID_BTN = "add-rid-btn"  # "Add another ID" in the Researcher IDs card
 # Inline ORCID-failure feedback, mounted once per person editor at the foot of the
 # Researcher IDs card. A singleton (like the buttons above) rather than a
 # per-row pattern id: only one person's editor is ever mounted, one lookup runs at
 # a time, and the message belongs to the card, not to a row. It ships hidden and
-# empty, and `render_editor` recreates it that way on every rebuild — so it clears
+# empty, and `render_editor` recreates it that way on every rebuild, so it clears
 # itself when the editor switches investigator without a second callback writer.
 RID_ORCID_STATUS = "rid-orcid-status"
 PEOPLE_NAV = "people-nav"
@@ -375,19 +359,19 @@ def aff_remove(idx: int) -> dict:
     return {"type": "aff-remove", "idx": idx}
 
 
-# ---- Researcher IDs (repeatable {type, value}, ported from legacy TypedString) --
+# ---- Researcher IDs (repeatable {type, value}) ------------------------------
 # Every researcher-ID control is scoped by the OWNING investigator's stable
-# object_id, the same convention `field_id`'s `instance_id` uses above. Without it
-# two different people's row 0 share one component id, so switching person only
-# patches the existing Select's props — and a Select whose new value is empty then
+# object_id, the same convention `field_id`'s `instance_id` uses above. Without
+# it, two different people's row 0 share one component id, so switching person
+# only patches the existing Select's props, and a Select whose new value is empty
 # keeps displaying the previous person's selection. With the object_id in the id,
 # a new person's row is a genuinely new component that starts from its own draft.
 def rid_type(idx: int, object_id) -> dict:
-    """The ID-type Select of researcher-ID row `idx` of person `object_id`
-    (ORCID / Researcher ID / …).
+    """The ID-type Select of researcher-ID row `idx` of person `object_id`.
 
-    Its own id-type (separate from the value input) so only type changes — not
-    every value keystroke — trigger the re-render that toggles the ORCID button.
+    Carries its own id type, separate from the value input, so only type changes
+    trigger the re-render that toggles the ORCID button, not every keystroke in
+    the value field.
     """
     return {"type": "rid-type", "oid": object_id, "idx": idx}
 
@@ -405,9 +389,9 @@ def rid_remove(idx: int, object_id) -> dict:
 def rid_import(idx: int, object_id) -> dict:
     """The per-row 'Import from ORCID' button of person `object_id`.
 
-    Mounted on EVERY researcher-ID row; only its visibility follows the row's ID
-    type (see view._researcher_id_row) — injecting the button into an
-    already-rendered row left Dash without a click binding for it. Scoped by
+    Mounted on EVERY researcher-ID row, with only its visibility following the
+    row's ID type (see view._researcher_id_row): injecting the button into an
+    already-rendered row leaves Dash without a click binding for it. Scoped by
     object_id like the rest of the row, so the button and the ID-type Select it
     follows always belong to the same person and row.
     """
@@ -415,23 +399,18 @@ def rid_import(idx: int, object_id) -> dict:
 
 
 # ---- Import (Autofill tab) --------------------------------------------------
-# The Autofill tab lets a user pre-populate the record three ways: a DOI, an NCEI
-# accession number, or dropping an existing OADS metadata file (XML/Excel/CSV).
-# The custom drag-and-drop zone reuses the browser script (assets/upload.js),
-# which handles both the drop and the "Choose files" button (`.upload-choose`).
-# For the import zone specifically it also reads the picked file's TEXT (XML only,
-# size-capped) via the File API alongside its name/size/type — other upload zones
-# stay metadata-only since files there can be large; see assets/upload.js. Parsing
-# that text into a document (people/citation/variables) happens server-side in
-# shared/import_service.py — an in-process stand-in for Patrick's future backend
-# endpoint (same seam pattern as orcid_service.lookup).
-# IMPORT_SELECTED is the lower-half panel (filled by a render callback) that shows
-# the picked file + its parse status. IMPORT_TIMER simulates the backend parse
-# delay so the tab hands off to Investigators once the record is autofilled.
-IMPORT_DROPZONE = "upload-dropzone"        # class .upload-dropzone drives upload.js
+# The drag-and-drop zone is driven by assets/upload.js, which handles both the
+# drop and the "Choose files" button (`.upload-choose`). For this zone it also
+# reads the picked file's TEXT (XML only, size-capped) via the File API alongside
+# its name, size and type; raw bytes are never read. Parsing that text into a
+# document happens in shared/import_service.py.
+# IMPORT_SELECTED is the lower-half panel, filled by a render callback, showing
+# the picked file and its parse status. IMPORT_TIMER stands in for the parse
+# round trip's visible delay before the tab hands off to Investigators.
+IMPORT_DROPZONE = "upload-dropzone"  # class .upload-dropzone drives upload.js
 IMPORT_SELECTED = "import-selected"
 IMPORT_TIMER = "import-parse-timer"
-IMPORT_REMOVE = "import-remove"            # trash button on the picked-file card
+IMPORT_REMOVE = "import-remove"  # trash button on the picked-file card
 
 # DOI / NCEI-accession lookup (above the dropzone). Both funnel into the same
 # import-store shape as the upload path (see shared/import_service.py).

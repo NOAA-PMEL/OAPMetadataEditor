@@ -1,18 +1,21 @@
-/* Drag/shift/reorder for the Investigators (people) AND Variables lists.
+/* Drag-to-reorder for the Investigators (people) AND Variables lists.
 
-   Native HTML5 drag & drop, delegated on `document` (each list is re-rendered by
-   Dash, so listeners can't be bound to specific nodes). A drag can only start
-   from a card's handle (`.person-card__handle` / `.variable-card__handle`) —
-   never the "open" button or the trash icon — so it never steals a click from
-   either. While dragging, the card being dragged is physically moved in the DOM
-   as the pointer crosses other cards (the standard "live" sortable-list feel);
-   on drop, the resulting id order is read straight off the DOM and pushed into
-   that list's reorder store via set_props, and a server callback applies it to
-   the underlying store (the single source of truth each list re-renders from).
+   Dash loads this file automatically because it lives in assets/; there is no
+   Python import of it.
 
-   Both lists share this one script via a small CONFIGS table below — same
-   mechanism, different selectors/id-attribute/store per list — rather than two
-   near-duplicate copies of the same logic. */
+   Native HTML5 drag and drop, delegated on `document` because Dash re-renders
+   each list, so listeners cannot be bound to specific nodes. A drag can only
+   start from a card's handle (`.person-card__handle` or
+   `.variable-card__handle`), never the "open" button or the trash icon, so it
+   never steals a click from either. While dragging, the dragged card is moved in
+   the DOM as the pointer crosses other cards, giving the standard live
+   sortable-list feel. On drop the resulting id order is read straight off the
+   DOM and pushed into that list's reorder store via set_props, and a Python
+   callback applies it to the underlying store, which is the single source of
+   truth each list re-renders from.
+
+   Both lists share this one script through the CONFIGS table below: same
+   mechanism, different selectors, id attribute and store per list. */
 (function () {
   "use strict";
 
@@ -90,7 +93,7 @@
   }
 
   // dragend always fires on the source element once the drag ends, whether it
-  // was dropped on a valid target or cancelled — a single place to commit.
+  // was dropped on a valid target or cancelled, so it is the one place to commit.
   document.addEventListener("dragend", finishDrag);
   document.addEventListener("drop", function (e) {
     if (dragEl) e.preventDefault();

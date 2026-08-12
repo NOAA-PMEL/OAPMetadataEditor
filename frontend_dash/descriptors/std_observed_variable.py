@@ -1,23 +1,22 @@
-"""Generic "Observed property" variable form descriptor — OCADS v4.9,
+"""Generic "Observed property" variable form descriptor: OCADS v4.9,
 xsi:type="std_observed_variable".
 
 Field set drawn from Metadata_template_4.9.xlsx ("Observed property
 (repeatable)" section, rows 126-172), cross-checked against LQ_Variables.xml's
 `std_observed_variable` block for XML element names/nesting (that sample's
-xsi:type matches the docx/code value exactly here — no name mismatch, unlike
-DIC/TA/pH). This is the generic slot for variables that aren't a dedicated
-carbon-system parameter (Temperature, Dissolved Oxygen, Nitrate, Salinity,
-Phosphate, Silicate, etc.) — a user-added list, not a fixed universe.
+xsi:type matches the docx and code value exactly here, with none of the name
+mismatch DIC/TA/pH have). This is the generic slot for variables that are not a
+dedicated carbon-system parameter (Temperature, Dissolved Oxygen, Nitrate,
+Salinity, Phosphate, Silicate), a user-added list, not a fixed universe.
 
 Same overall shape as DIC (shared base variable fields, sampling/preservation,
-a fuller analyzing-instrument card with calibration_history +
+a fuller analyzing-instrument card with calibration_history and
 sensor_data_conversion) MINUS DIC's top-level blank-correction card, which is
-carbon-system-specific and doesn't apply here. Unlike most other variable
+carbon-system-specific and does not apply here. Unlike most other variable
 types, this section requires BOTH the standard name AND units (template col7 =
 Y on both rows 127 and 128). Named groups keep the v4.9 JSON nesting; `when`
 uses absolute dotted paths from the form root. Researcher identity is entered
-once in the Investigators tab and referenced here by object_id (personSelect)
-— never re-typed.
+once in the Investigators tab and referenced here by object_id (personSelect).
 """
 
 STD_OBSERVED_VARIABLE_DESCRIPTOR = {
@@ -91,7 +90,7 @@ STD_OBSERVED_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Sampling & preservation (card) — measured only ============
+        # === Sampling & preservation (card) - measured only ============
         {
             "kind": "group",
             "name": "measured",
@@ -146,7 +145,7 @@ STD_OBSERVED_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Analysis & standardization (card) — measured only =========
+        # === Analysis & standardization (card) - measured only =========
         {
             "kind": "group",
             "name": "analysis",
@@ -250,7 +249,7 @@ STD_OBSERVED_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Calculation (card) — calculated variables only ============
+        # === Calculation (card) - calculated variables only ============
         {
             "kind": "group",
             "name": "calculated",

@@ -1,4 +1,4 @@
-"""DIC (Dissolved Inorganic Carbon) variable form descriptor — OCADS v4.9,
+"""DIC (Dissolved Inorganic Carbon) variable form descriptor: OCADS v4.9,
 xsi:type="DIC".
 
 Field set drawn from Metadata_template_4.9.xlsx (DIC section, rows 173-220),
@@ -12,7 +12,7 @@ sensor_data_conversion, matching the richer v4.9 analysis block); and a
 separate top-level blank-correction card. Named groups keep the v4.9 JSON
 nesting; `when` uses absolute dotted paths from the form root. Researcher
 identity is entered once in the Investigators tab and referenced here by
-object_id (personSelect) — never re-typed.
+object_id (personSelect).
 """
 
 DIC_VARIABLE_DESCRIPTOR = {
@@ -86,7 +86,7 @@ DIC_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Sampling & preservation (card) — measured only ============
+        # === Sampling & preservation (card) - measured only ============
         {
             "kind": "group",
             "name": "measured",
@@ -141,7 +141,7 @@ DIC_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Analysis & standardization (card) — measured only =========
+        # === Analysis & standardization (card) - measured only =========
         {
             "kind": "group",
             "name": "analysis",
@@ -245,7 +245,7 @@ DIC_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Blank correction (card) — measured only ====================
+        # === Blank correction (card) - measured only ====================
         # Unnamed card so this stays top-level (sibling of `analysis`) in the JSON.
         {
             "kind": "group",
@@ -264,7 +264,7 @@ DIC_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Calculation (card) — calculated variables only ============
+        # === Calculation (card) - calculated variables only ============
         {
             "kind": "group",
             "name": "calculated",

@@ -1,17 +1,13 @@
 """Pure, render-independent indexes over a descriptor tree.
 
-Replaces the form engine's old render-time globals (`ARRAY_ITEMS` /
-`CONDITION_REGISTRY`), which only knew about a path after some form had
-happened to render it in this process — so a lookup was coupled to render
-order, tab visitation, process lifetime and, across namespaces, to path
-collisions.
-
-Everything here is derived from the (static) descriptor handed in, so the same
+Everything here is derived from the static descriptor handed in, so the same
 descriptor always yields the same index and two namespaces can build their own
-without sharing anything. No `dash` imports, no component construction, no side
-effects, no module-level mutable state, no caches — callers build an index once
-(a module-level constant, or a closure in `register_callbacks`) and treat it as
-immutable.
+without sharing anything. A lookup therefore never depends on render order, tab
+visitation, process lifetime, or cross-namespace path collisions.
+
+No `dash` imports, no component construction, no side effects, no module-level
+mutable state, no caches: callers build an index once, as a module-level constant
+or a closure in `register_callbacks`, and treat it as immutable.
 
 Path arithmetic mirrors `shared/form_engine.py` exactly:
 
@@ -21,7 +17,7 @@ Path arithmetic mirrors `shared/form_engine.py` exactly:
 - a nested `group` / numbered subsection descends with
   `path = join_path(base, name)` and registers its `when` at that path;
 - an `array` registers its item descriptor at `path`, and its item's children
-  are indexed under the ROW TEMPLATE `f"{path}.*"` — a concrete row's key
+  are indexed under the ROW TEMPLATE `f"{path}.*"`, so a concrete row's key
   (`f"{path}.{row_id}.{child}"`) resolves through `normalize_path`, so it works
   for any stable row id, including non-contiguous ones;
 - a leaf registers its `when` (and, for `personSelect`, its path) at its own
@@ -41,8 +37,7 @@ def normalize_path(path: str) -> str:
     template the index stores (`biological_subjects.*.organism_description`), so
     lookups never depend on which row ids happen to exist.
     """
-    return ".".join(ROW_WILDCARD if seg.isdigit() else seg
-                    for seg in (path or "").split("."))
+    return ".".join(ROW_WILDCARD if seg.isdigit() else seg for seg in (path or "").split("."))
 
 
 def _walk(field: dict, base: str, arrays: dict, conditions: dict, persons: list) -> None:
@@ -96,7 +91,7 @@ def array_items(descriptor: dict) -> dict:
 
 
 def conditions(descriptor: dict) -> dict:
-    """`{condition_key: when}` for every `when`-gated node in `descriptor` —
+    """`{condition_key: when}` for every `when`-gated node in `descriptor`,
     leaf, nested group, subsection, card `anchor` and `step-<anchor>`, plus the
     row-template keys of anything inside a repeatable row."""
     _arrays, conds, _persons = _build(descriptor)
@@ -118,6 +113,6 @@ def condition_for(conds: dict, key: str):
 def person_paths(descriptor: dict) -> tuple:
     """The canonical dotted paths of every `personSelect` leaf in `descriptor`,
     with repeatable rows collapsed to the row template. This is the ONLY source
-    of person-reference discovery — there is no hand-maintained path list."""
+    of person-reference discovery; there is no hand-maintained path list."""
     _arrays, _conditions, persons = _build(descriptor)
     return tuple(persons)

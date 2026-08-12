@@ -5,7 +5,7 @@ funnels through here before anything reaches a live store, so there is ONE
 identity-repair implementation rather than one per entry point.
 
 Pure functions only: ordinary dicts in, new dicts out. No Dash, no network, no
-I/O — `shared/import_service.py` does the parsing/fetching and calls
+I/O: `shared/import_service.py` does the parsing and fetching, then calls
 `normalize_document` on the parsed payload.
 
 Policy (deliberately conservative):
@@ -14,7 +14,7 @@ Policy (deliberately conservative):
   exactly one imported investigator, so the identities the source document's own
   references use (`DS001`, `INV001`, …) survive the import.
 - A new id is generated ONLY for a record whose imported id is missing,
-  malformed, or shared with another imported record. Everyone else keeps theirs —
+  malformed, or shared with another imported record. Everyone else keeps theirs,
   one bad record never re-sequences the rest.
 - Generated ids use the app's own generator (`mock_data.format_object_id`), and
   `next_seq` is pushed past every `ID###` in the final registry so a later manual
@@ -42,7 +42,7 @@ from shared.mock_data import format_object_id, merge_roles
 # `import_service._map_person`. Two <person> elements carrying the SAME non-empty
 # URL are the same real investigator (the source system's own identity), so they
 # are consolidated before ids are normalized. Stripped from every record before
-# it leaves this module — it is never an Investigator field.
+# it leaves this module; it is never an Investigator field.
 SOURCE_URL_KEY = "_source_url"
 
 # Repeatable child arrays merged as an ordered union when records consolidate;
@@ -56,7 +56,7 @@ _UNCOMPARED_FIELDS = ("object_id", SOURCE_URL_KEY) + _LIST_FIELDS
 _GENERATED_RE = re.compile(r"^ID(\d+)$")
 # What counts as a usable object_id: a single XML-attribute-safe token. This is
 # the smallest rule that covers every id the app already generates and every id
-# the sample records already carry — it is not a new identity format.
+# the sample records already carry, not a new identity format.
 _VALID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]*$")
 
 
@@ -65,7 +65,7 @@ class ImportProblem(NamedTuple):
 
     `path` is the metadata location of the offending reference (e.g.
     "cited_authors.author[1]"), `old_id` the imported value that couldn't be
-    resolved. Kept internal — callers surface the failure through the existing
+    resolved. Kept internal: callers surface the failure through the existing
     import/autofill status area.
     """
 
@@ -87,7 +87,7 @@ class IdentityMap(NamedTuple):
     ambiguous   old_id -> the several final ids it turned into. Recorded per
                 source-record occurrence and never collapsed: references to such
                 an id are unresolvable by definition.
-    generated   final ids given to investigators whose imported id was missing —
+    generated   final ids given to investigators whose imported id was missing,
                 no old id can target them.
     assignments (old_id_or_"", final_id) per imported investigator, in import
                 order, so occurrence-level detail is never lost.
@@ -102,10 +102,10 @@ class IdentityMap(NamedTuple):
         """Resolve one imported reference.
 
         Returns `(status, final_id)` with status in:
-          "empty"     — no reference was given (optional/blank; leave it alone)
-          "resolved"  — final_id is the investigator it refers to
-          "ambiguous" — the old id identified more than one imported record
-          "unknown"   — the old id identified no imported record
+          "empty"     no reference was given (optional or blank; leave it alone)
+          "resolved"  final_id is the investigator it refers to
+          "ambiguous" the old id identified more than one imported record
+          "unknown"   the old id identified no imported record
         """
         key = (old_id or "").strip()
         if not key:
@@ -120,7 +120,7 @@ class IdentityMap(NamedTuple):
 class NormalizedImport(NamedTuple):
     """The pipeline's result: a ready-to-apply payload, or the reasons it isn't.
 
-    `document` is None whenever `problems` is non-empty — there is no partial
+    `document` is None whenever `problems` is non-empty; there is no partial
     success, so a caller either applies the whole normalized document or leaves
     the current dataset untouched.
     """
@@ -157,7 +157,7 @@ def next_sequence(object_ids) -> int:
 def _normalize_source_url(value) -> str:
     """The only URL normalization applied: surrounding whitespace is trimmed.
 
-    Nothing else — no host/scheme rewriting, no path-only comparison, no network
+    Nothing else: no host or scheme rewriting, no path-only comparison, no network
     lookups. Two URLs are the same identity only when they are the same string.
     """
     return value.strip() if isinstance(value, str) else ""
@@ -188,7 +188,7 @@ def _merge_person(base: dict, other: dict, url: str) -> tuple[dict, list]:
 
     Repeatable arrays become an ordered union; an empty scalar is filled from the
     other record's non-empty value. Two non-empty scalars that genuinely differ
-    are NOT silently resolved — the conflict is reported and the import fails.
+    are NOT silently resolved; the conflict is reported and the import fails.
     """
     merged = copy.deepcopy(base)
     problems: list = []
@@ -201,19 +201,24 @@ def _merge_person(base: dict, other: dict, url: str) -> tuple[dict, list]:
             if not current.strip():
                 merged[key] = value
             elif value.strip() and current.strip() != value.strip():
-                problems.append(ImportProblem(
-                    f"people[url={url}].{key}", other.get("object_id") or "",
-                    f"two source records for the same person disagree on this "
-                    f"field ({current.strip()!r} vs {value.strip()!r}), imported as",
-                ))
+                problems.append(
+                    ImportProblem(
+                        f"people[url={url}].{key}",
+                        other.get("object_id") or "",
+                        f"two source records for the same person disagree on this "
+                        f"field ({current.strip()!r} vs {value.strip()!r}), imported as",
+                    )
+                )
         elif not current and value:
             merged[key] = value
 
-    affiliations = _merge_rows(base.get("affiliations"), (other or {}).get("affiliations"),
-                               ("name", "ror_uri"))
+    affiliations = _merge_rows(
+        base.get("affiliations"), (other or {}).get("affiliations"), ("name", "ror_uri")
+    )
     merged["affiliations"] = affiliations or [{"name": "", "ror_uri": ""}]
-    researcher_ids = _merge_rows(base.get("researcher_ids"), (other or {}).get("researcher_ids"),
-                                 ("type", "value"))
+    researcher_ids = _merge_rows(
+        base.get("researcher_ids"), (other or {}).get("researcher_ids"), ("type", "value")
+    )
     merged["researcher_ids"] = researcher_ids or [{"type": "", "value": ""}]
     # Roles are an ordered union, not a scalar to agree on: two source records for
     # the same investigator may each carry a different role, and the consolidated
@@ -225,7 +230,7 @@ def _merge_person(base: dict, other: dict, url: str) -> tuple[dict, list]:
 def consolidate_by_source_url(people: list) -> tuple[list, list, list]:
     """Fold separate <person> records that share one authoritative source URL.
 
-    A record's identity here comes ONLY from that URL — never from a name, email,
+    A record's identity here comes ONLY from that URL, never from a name, email,
     phone, ORCID, researcher id, or affiliation. Records with no URL, or with a
     URL nobody else carries, are left completely alone.
 
@@ -236,7 +241,7 @@ def consolidate_by_source_url(people: list) -> tuple[list, list, list]:
       alias_pairs  (dropped_record_object_id, surviving_record_position) for every
                    consolidated record, so every original source id can still be
                    resolved to the final canonical investigator.
-      problems     conflicting scalars — consolidation is abandoned, not guessed.
+      problems     conflicting scalars; consolidation is abandoned, not guessed.
     """
     consolidated: list = []
     position_by_url: dict = {}
@@ -287,8 +292,12 @@ def attach_aliases(identity: IdentityMap, alias_pairs: list) -> IdentityMap:
             unique.pop(alias_id, None)
             ambiguous[alias_id] = (existing, final_id)
 
-    return IdentityMap(unique=unique, ambiguous=ambiguous,
-                       generated=identity.generated, assignments=identity.assignments)
+    return IdentityMap(
+        unique=unique,
+        ambiguous=ambiguous,
+        generated=identity.generated,
+        assignments=identity.assignments,
+    )
 
 
 def normalize_people(people: list) -> tuple[list, IdentityMap, int]:
@@ -337,7 +346,7 @@ def normalize_people(people: list) -> tuple[list, IdentityMap, int]:
             # Missing id: the record gets an identity, but nothing can point at it.
             generated.append(final_id)
         elif counts[raw] == 1:
-            # Kept as-is, or uniquely remapped because it was malformed — either
+            # Kept as-is, or uniquely remapped because it was malformed; either
             # way the old value identifies exactly this one record.
             unique[raw] = final_id
         else:
@@ -359,7 +368,7 @@ def normalize_people(people: list) -> tuple[list, IdentityMap, int]:
 def apply_reference(document: dict, target: dict, final_id: str) -> None:
     """Write a normalized investigator id into the payload field it belongs to.
 
-    `target` is the precise destination the parser recorded for this reference —
+    `target` is the precise destination the parser recorded for this reference,
     never a search, never a recursive string replacement, so only fields
     confirmed to BE investigator references are ever rewritten. A target with no
     recognized `kind` writes nothing.
@@ -368,7 +377,7 @@ def apply_reference(document: dict, target: dict, final_id: str) -> None:
     dataset_contact): instead of rewriting a value it ADDS the relationship's
     contextual role to the canonical person the reference resolved to. Because
     `final_id` is the post-normalization, post-consolidation id, the role always
-    lands on the single surviving record — several source ids folded into one
+    lands on the single surviving record, so several source ids folded into one
     investigator contribute their roles to that one person, and a person named in
     several relationships accumulates all of them. `merge_roles` keeps the result
     duplicate-free and in ROLE_OPTIONS order, and never drops the person's own
@@ -415,15 +424,22 @@ def remap_references(references, identity: IdentityMap) -> tuple[list, list]:
         elif status == "resolved":
             remapped.append({**reference, "object_id": final_id})
         elif status == "ambiguous":
-            problems.append(ImportProblem(
-                path, old_id,
-                "the record uses this investigator id more than once, so this "
-                "reference can't identify one person:",
-            ))
+            problems.append(
+                ImportProblem(
+                    path,
+                    old_id,
+                    "the record uses this investigator id more than once, so this "
+                    "reference can't identify one person:",
+                )
+            )
         else:
-            problems.append(ImportProblem(
-                path, old_id, "no imported investigator has the id",
-            ))
+            problems.append(
+                ImportProblem(
+                    path,
+                    old_id,
+                    "no imported investigator has the id",
+                )
+            )
     return remapped, problems
 
 
@@ -432,7 +448,7 @@ def normalize_document(document: dict | None) -> NormalizedImport:
 
     On success the returned document is the caller's payload with `people`
     (normalized ids, original order), `people_references` (remapped), and
-    `next_seq` replaced — AND every reference applied: a value reference (a
+    `next_seq` replaced, AND every reference applied: a value reference (a
     Variables `personSelect`, a Special Sections person field) rewritten to the
     final id, and a document-level relationship reference (data_submitter /
     cited_authors / dataset_contact) folded into its canonical person's roles.
@@ -441,15 +457,16 @@ def normalize_document(document: dict | None) -> NormalizedImport:
     current dataset in place.
     """
     if not document:
-        return NormalizedImport(None, (ImportProblem(
-            "document", "", "the file isn't a readable OCADS metadata record"),))
+        return NormalizedImport(
+            None,
+            (ImportProblem("document", "", "the file isn't a readable OCADS metadata record"),),
+        )
 
     # 1. Separate <person> records that share one authoritative source URL are the
-    #    same investigator — fold them together BEFORE any id is assigned, so the
+    #    same investigator, so fold them together BEFORE any id is assigned and
     #    consolidated record gets a single final id and every source id it
     #    absorbed can still resolve to it.
-    consolidated, alias_pairs, conflicts = consolidate_by_source_url(
-        document.get("people") or [])
+    consolidated, alias_pairs, conflicts = consolidate_by_source_url(document.get("people") or [])
     if conflicts:
         return NormalizedImport(None, tuple(conflicts))
 
@@ -479,7 +496,7 @@ def reconcile_active(active_id, people: list):
     """The investigator to select after a dataset replacement.
 
     The current selection is kept only when that id exists in the NEW registry;
-    otherwise the existing convention applies — the first imported investigator,
+    otherwise the existing convention applies: the first imported investigator,
     or nobody when none were imported.
     """
     ids = [p.get("object_id") for p in people or []]

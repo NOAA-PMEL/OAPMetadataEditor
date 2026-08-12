@@ -1,9 +1,8 @@
 """DMC theme tokens for the SDIS Metaeditor.
 
-The look is ported from the React frontend (src/index.css): a dark navy header,
-a navy section-tab bar, and a calm blue/white/slate body. The header uses the
-user's #06162B. Layout chrome lives in assets/styles.css; this only configures
-the Mantine component defaults.
+Configures the Mantine component defaults only; the layout chrome (dark navy
+header, navy section-tab bar, calm blue/white/slate body) lives in
+assets/styles.css.
 """
 
 # Mantine theme object passed to dmc.MantineProvider.

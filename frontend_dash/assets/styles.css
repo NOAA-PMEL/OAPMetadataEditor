@@ -1,14 +1,5 @@
-/* SDIS Metaeditor — app chrome ported from the React frontend (src/index.css).
-   Navy app header (no gov banner), top icon section tabs, a 2-column workspace
-   (left step-card nav + wide card content), collapsible editor cards with
-   numbered sub-sections + multi-column field grids, and a sticky action footer.
-
-   Per the team decision we DO NOT track completion: no donut, no percentage, no
-   "X of N", no green section checks. The step-card nav is pure navigation.
-   Header uses the user's #06162B; cards are a soft matte white. */
-
 :root {
-  --navy-900: #06162b;   /* header (user pref) */
+  --navy-900: #06162b;   /* app header */
   --navy-800: #0d2440;   /* section tab bar */
   --navy-700: #1c4274;
   --blue-600: #1a64b3;
@@ -110,7 +101,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   font-size: 0.82rem;
   max-width: 17rem;
   /* A long dataset title/filename stays on one line and ellipsises at whatever
-     width is available — the control's own size never changes. */
+     width is available; the control's own size never changes. */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -121,7 +112,6 @@ pre { white-space: pre-wrap; word-break: break-word; }
   background-repeat: no-repeat;
 }
 .app-header__dataset-select option { color: #1b1b1b; }
-.app-header__actions { display: flex; align-items: center; gap: 0.4rem; }
 .app-header__avatar {
   display: inline-flex;
   align-items: center;
@@ -150,12 +140,6 @@ pre { white-space: pre-wrap; word-break: break-word; }
   line-height: 1.1;
 }
 .app-btn__icon { display: inline-flex; }
-.app-btn--ghost {
-  background: rgba(255, 255, 255, 0.08);
-  color: #eaf2fc;
-  border-color: rgba(255, 255, 255, 0.2);
-}
-.app-btn--ghost:hover { background: rgba(255, 255, 255, 0.16); }
 .app-btn--primary { background: var(--blue-600); color: #fff; }
 .app-btn--primary:hover { background: #14538f; }
 .app-btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -184,7 +168,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   gap: 1rem;
   width: var(--page-width);
   margin: 0 auto;
-  padding: 0 1.25rem;   /* unchanged — keeps the tab row aligned with .shell-main__inner */
+  padding: 0 1.25rem;   /* keeps the tab row aligned with .shell-main__inner */
 }
 .shell-tabs__list {
   display: flex;
@@ -240,9 +224,9 @@ pre { white-space: pre-wrap; word-break: break-word; }
 .shell-main__inner {
   width: var(--page-width);
   margin: 0 auto;
-  /* Top stays 1.5rem — the heading already begins ~24px below the tab bar.
-     Horizontal stays 1.25rem so the content keeps sharing an edge with
-     .shell-tabs__inner. Bottom trimmed 1.5rem → 1rem to recover outer space. */
+  /* Top 1.5rem: the heading already begins ~24px below the tab bar. Horizontal
+     1.25rem so the content shares an edge with .shell-tabs__inner. Bottom 1rem
+     to recover outer space. */
   padding: 1.5rem 1.25rem 1rem;
   display: flex;
   flex-direction: column;
@@ -251,7 +235,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   overflow: hidden;
 }
 
-/* 20/80 workspace split (Investigators, Variables, Citation, Extensions — every
+/* 20/80 workspace split (Investigators, Variables, Citation, Extensions: every
    tab built on .workspace-split): a left rail (item list card + persistent
    Sections nav) and a wide, dominant editor shell. The rail is sticky so the
    list + section nav stay in view while the editor scrolls. */
@@ -267,20 +251,20 @@ pre { white-space: pre-wrap; word-break: break-word; }
 }
 
 /* Left rail: People list card pinned at the top, Sections nav frozen at the
-   BOTTOM of the shell frame. The rail itself never scrolls — the people-pane caps
+   BOTTOM of the shell frame. The rail itself never scrolls; the people-pane caps
    its own height via an internal scroll (~3 people) so the list and the nav never
    merge into one rail-level scroll. */
 .left-rail {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  min-width: 300px;   /* rail floor — matches the grid track's minmax() floor */
+  min-width: 300px;   /* rail floor, matching the grid track's minmax() floor */
   max-width: 30rem;   /* ~480px */
   min-height: 0;
   overflow: hidden;
 }
 /* Sits directly below the People card (its original place) and stays frozen
-   there — the people-pane caps its own height (internal scroll ~3 people) so it
+   there; the people-pane caps its own height (internal scroll ~3 people) so it
    never pushes the nav down. */
 .left-rail__nav { display: block; flex: 0 0 auto; }
 
@@ -306,7 +290,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 62rem) {
   .shell-main { display: block; overflow-y: auto; }
   #section-content, #variables-content, #citation-content { display: block; }
-  /* Small screens keep the pre-existing edge-to-edge shells — the wide-screen
+  /* Small screens keep edge-to-edge shells: the wide-screen
      gutters in --page-width are not forced down here. */
   .app-header__inner, .shell-tabs__inner, .shell-main__inner { width: 100%; }
   .shell-main__inner { display: block; overflow: visible; }
@@ -365,12 +349,12 @@ pre { white-space: pre-wrap; word-break: break-word; }
 /* ============================ Content cards ============================= */
 .workspace__content { min-width: 0; }
 
-/* ===== Citation & Funding: shell 10% shorter, nav extended to match ========
-   Same dynamic-scroll shell as Investigators, but the mentor wants the right
-   editor column ("shell") to stop 10% short of the frame bottom, with the left
-   "Sections" card stretched down so BOTH columns end at the same line (bottoms
-   horizontally aligned). We cap both columns at 90% of the workspace height and
-   top-align them; the nav card fills its rail so its bottom meets the shell's.
+/* ===== Dataset Information: nav extended to match =======
+   The same dynamic-scroll shell as Investigators, except the right editor column
+   ("shell") stops 10% short of the frame bottom and the left "Sections" card
+   stretches down so BOTH columns end on the same line. Both columns are capped
+   at 90% of the workspace height and top-aligned; the nav card fills its rail so
+   its bottom meets the shell's.
    Scoped to `.citation-workspace`; the narrow-screen media query resets these.
 
    Implementation: give the grid an extra empty bottom row (9fr : 1fr = 90% : 10%).
@@ -382,7 +366,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
 .citation-workspace .section-nav-card { height: 100%; }   /* fill the rail → nav bottom meets the shell's */
 
 /* The taller left nav now has more room, so scale its cards + text up ~5% (only
-   here — the shared .stepcard/.section-nav-card classes stay untouched on the
+   here, so the shared .stepcard/.section-nav-card classes stay untouched on the
    other tabs) to keep the rail from looking sparse. */
 .citation-workspace .section-nav-card { padding: 1rem 1.05rem 1.05rem; }
 .citation-workspace .section-nav-card .stepnav__title { font-size: calc(1.05rem + 1px); }
@@ -391,14 +375,14 @@ pre { white-space: pre-wrap; word-break: break-word; }
 .citation-workspace .stepcard { padding: 0.63rem 0.79rem; gap: 0.63rem; }
 .citation-workspace .stepcard__label { font-size: 0.945rem; }
 
-/* The (now taller) nav card leaves empty space below its short section list, so
+/* The nav card leaves empty space below its short section list, so
    the cards read as top-half only. Nudge ONLY the section list down 5% of the
    nav height so it sits nearer the middle, while the "Sections" heading + subhead
    stay pinned at the top. A percentage flex-basis in a column flex resolves
-   against the container's height (definite here — the card is height:100% of the
-   9fr grid row), so the spacer is a true 5%-of-height shift. The ::before spacer
-   is generated as the first flex child; pulling the head to order:-1 places it
-   above the spacer, leaving the spacer between the head and the list. */
+   against the container's height (definite here, since the card is height:100% of
+   the 9fr grid row), so the spacer is a true 5%-of-height shift. The ::before
+   spacer is generated as the first flex child; pulling the head to order:-1 puts
+   it above the spacer, leaving the spacer between the head and the list. */
 .citation-workspace .section-nav-card { display: flex; flex-direction: column; }
 .citation-workspace .section-nav-card::before { content: ""; flex: 0 0 5%; }
 .citation-workspace .section-nav-card .stepnav__head { order: -1; }
@@ -527,7 +511,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
 /* ===================== Variables tab ==================== */
 .variables-list__empty { color: var(--ink-soft); font-size: 0.9rem; }
 /* Variable card: a flex row (handle + open button + trash column), the same
-   conversion the People list's .person-card rules demonstrate — see the
+   conversion the People list's .person-card rules demonstrate; see the
    .variables-workspace block further down for the frozen-rail sizing. */
 .variable-card {
   display: flex;
@@ -562,7 +546,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   padding: 0 0.4rem;
   border-left: 1px solid var(--border);
 }
-/* Drag handle: the only draggable element in the card (assets/reorder.js) — a
+/* Drag handle: the only draggable element in the card (assets/reorder.js), so a
    fixed-width column like .variable-card__remove, so it doesn't compete with
    the open button for space. */
 .variable-card__handle {
@@ -642,7 +626,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   padding: 0 0.4rem;
   border-left: 1px solid var(--border);
 }
-/* Drag handle: the only draggable element in the card (assets/reorder.js) — a
+/* Drag handle: the only draggable element in the card (assets/reorder.js), so a
    fixed-width column like .person-card__remove, so it doesn't compete with the
    open button for space. */
 .person-card__handle {
@@ -658,7 +642,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
 .person-card--dragging { opacity: 0.5; }
 
 /* The "Editing: <name>" bar is lifted OUT of the flow (absolute) so it floats
-   just above the first card instead of pushing the card down — keeping the
+   just above the first card instead of pushing the card down, keeping the
    first card's top edge aligned with the People list card on the left, exactly
    like the empty state before a person is added. (.editor-pane's flex-column +
    position:relative live in the workspace rules above.) */
@@ -725,14 +709,14 @@ pre { white-space: pre-wrap; word-break: break-word; }
    tab (Investigators/Citation/Variables/Extensions). */
 .import-tab { gap: 1rem; }
 
-/* The one enclosing card — same visual language as .editor-card (background,
+/* The one enclosing card: same visual language as .editor-card (background,
    border, radius) but flex-fills the frame like .workspace-split rather than
    sizing to its content, so the tab matches the rest of the app's card height.
    margin-bottom (in vh, not %, since flex/grid main-size percentages don't
    resolve reliably here) reserves a strip of frame below the card so it
-   doesn't sit flush against the very bottom edge — matching the breathing
-   room every other tab's card leaves there. This position is locked — don't
-   change flex/margin-bottom here without also re-checking the frame height.
+   doesn't sit flush against the very bottom edge, matching the breathing
+   room every other tab's card leaves there. This position is load-bearing: do not
+   change flex or margin-bottom here without re-checking the frame height.
    No internal scroll: everything fits, so overflow stays visible (default). */
 .autofill-card {
   flex: 1 1 auto;
@@ -792,8 +776,8 @@ pre { white-space: pre-wrap; word-break: break-word; }
 
 /* Drag-and-drop zone (a card-like surface with a dashed edge to signal "drop
    here"). The <input type=file> is created on demand by assets/upload.js, which
-   reads file metadata (and, for this zone, small .xml files' text — see
-   assets/upload.js) — never arbitrary bytes. */
+   reads file metadata and, for this zone, small .xml files' text (see
+   assets/upload.js), never arbitrary bytes. */
 .upload-dropzone {
   position: relative;
   display: flex;
@@ -858,8 +842,8 @@ pre { white-space: pre-wrap; word-break: break-word; }
   border-top: 1px solid var(--border-soft);
 }
 
-/* ========================================================================== 
-   Investigators layout — state-dependent rail alignment + compact people list
+/* ==========================================================================
+   Investigators layout: state-dependent rail alignment, compact people list
    ========================================================================== */
 
 /* Empty state: let the empty editor card determine the workspace row height.
@@ -917,7 +901,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   margin-bottom: 0.6rem;
 }
 
-/* Three 3.6rem cards plus two 0.4rem gaps = 11.6rem — the People region takes
+/* Three 3.6rem cards plus two 0.4rem gaps = 11.6rem, so the People region takes
    only the height available above the frozen Sections nav and scrolls its own
    list beyond that, so taller cards can never push, cover or overlap
    "Jump to a section" (whose bottom stays pinned to the shell bottom). */
@@ -934,7 +918,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
    with several roles grows the card by the one extra role line it needs (the
    role text is clamped to two complete lines below), instead of half-clipping
    the last line. The handle and trash column stay vertically centred against
-   whatever height results — both are `align-items: center` flex columns. */
+   whatever height results; both are `align-items: center` flex columns. */
 .investigators-workspace .person-card {
   flex: 0 0 auto;
   min-height: 3.6rem;
@@ -994,16 +978,16 @@ pre { white-space: pre-wrap; word-break: break-word; }
 }
 
 /* ==========================================================================
-   Variables layout — state-dependent rail alignment + frozen list/nav, mirroring
+   Variables layout: state-dependent rail alignment and frozen list/nav, mirroring
    .investigators-workspace above. The Variables Sections nav ranges from ~6 to
    ~10 subsections depending on the variable type (pH vs. the simpler types), so
    the nav below is built to survive that range via flex + its OWN internal
-   scroll, rather than a fixed height — it never pushes the Variables list card
+   scroll, rather than a fixed height, so it never pushes the Variables list card
    off the top, and it never gets pushed off the bottom of the shell either.
    ========================================================================== */
 
 /* Empty state: let the empty editor card determine the workspace row height,
-   same as Investigators — the left rail stretches to match. */
+   same as Investigators; the left rail stretches to match. */
 .variables-workspace:not(.has-variable) {
   grid-template-rows: auto;
   align-content: start;
@@ -1038,19 +1022,19 @@ pre { white-space: pre-wrap; word-break: break-word; }
    a single flex-sharing pair (unlike a naive port of the Investigators rail):
    the Sections nav's subsection count varies 6-10 by variable type, and if the
    two shared a flex column, the nav's available (and so visible/scrolled)
-   height would depend on the list card's CURRENT size — meaning it'd visibly
+   height would depend on the list card's CURRENT size, meaning it would visibly
    resize every time a variable is added or removed. A CSS Grid with an explicit
    RESERVED row1 track fixes this: row1 is a fixed length (the list card's own
-   max size — 2 cards before its internal scroll caps it, see .people-pane__scroll
+   max size: 2 cards before its internal scroll caps it, see .people-pane__scroll
    below), so row2 (the nav) always gets the same leftover height regardless of
    how many variables exist or how tall the list card's actual content is. The
    list card itself uses `align-self: start` so its OWN box still shrink-wraps to
    content (1 variable renders a short card, not a stretched one) inside that
-   reserved track, leaving any unused row1 space as a plain gap above the nav —
+   reserved track, leaving any unused row1 space as a plain gap above the nav,
    never inside the list card's border.
    Two reserved sizes: 16.5rem before any variable exists/is selected (default,
    unchanged so that empty state keeps its current height), and a tighter 12rem
-   once `.has-variable` (sized for the 2-card cap below) — reclaiming that
+   once `.has-variable` (sized for the 2-card cap below), reclaiming that
    ~4.5rem reserve for the Sections nav is what makes it grow taller once a
    variable is added, extending upward from its top edge while its bottom stays
    pinned to the shell bottom (row2 is always "whatever's left of row1"). */
@@ -1084,7 +1068,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
 
 /* Two 3.42rem cards (3.6rem, 5% smaller) plus one 0.4rem gap = 7.24rem, matching
    the scroll cap above (and the reserved has-variable row1 track, which sizes
-   the same worst case plus the card's head/padding/border) — a 3rd variable
+   the same worst case plus the card's head/padding/border), so a 3rd variable
    starts the internal scroll instead of growing the card. Same card-height lock
    + compact open-button padding as the People list. */
 .variables-workspace .variable-card {
@@ -1123,10 +1107,10 @@ pre { white-space: pre-wrap; word-break: break-word; }
 /* Nav frozen at the BOTTOM of the shell frame: row2 of the grid above IS the
    remaining space (left-rail height minus the reserved row1 list-card track),
    a fixed length independent of the list card's actual size, so the default
-   grid `stretch` fills this item to exactly that height every time — no
+   grid `stretch` fills this item to exactly that height every time, with no
    margin-push trick needed (unlike Investigators, which shares one flex column
    with its list pane). The nav card itself becomes a flex column with its OWN
-   internal scroll on the step list — that's the part Investigators doesn't need
+   internal scroll on the step list, the part Investigators doesn't need
    (its section list is a fixed 5 items) but Variables does, since a
    10-subsection type (pH) must not grow the card past the frame and push the
    list card up, nor get clipped. */
@@ -1162,7 +1146,7 @@ pre { white-space: pre-wrap; word-break: break-word; }
   line-height: 1.2;
 }
 
-/* Narrow screens: same reset as Investigators — drop the state-dependent grid
+/* Narrow screens: same reset as Investigators, dropping the state-dependent grid
    sizing and let both columns stack + scroll normally. */
 @media (max-width: 62rem) {
   .variables-workspace:not(.has-variable),

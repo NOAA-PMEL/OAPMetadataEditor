@@ -1,22 +1,18 @@
-"""ORCID lookup — the isolated external-service seam for the Investigators tab.
+"""ORCID lookup: the isolated external-service seam for the Investigators tab.
 
-Same backend-swappable pattern as `shared/import_service.py`: every ORCID call
-the UI makes funnels through `lookup()`, so when Patrick's backend exposes the
-real ORCID + ROR proxy only this module changes. Nothing here knows about Dash,
-stores, or components; the caller merges the returned record into the active
-investigator's DRAFT (never into the committed people registry).
+The same backend-swappable pattern as `shared/import_service.py`: every ORCID
+call the UI makes funnels through `lookup()`, so when a real ORCID and ROR proxy
+exists only this module changes. Nothing here knows about Dash, stores or
+components; the caller merges the returned record into the active investigator's
+DRAFT, never into the committed people registry.
 
-A canned record (Brendan Carter) wins for the offline demo; any other valid iD
-is resolved against the real ORCID public API server-side (ported from the React
-`/api/orcid/:id` mock + `mapOrcidRecord`).
+A canned record wins for the offline demo; any other valid iD is resolved against
+the real ORCID public API.
 
 `lookup()` returns an `OrcidResult` rather than a bare record-or-None, so the
 caller can tell the three failure modes apart and say which one happened. The
-statuses are an INTERNAL vocabulary — the caller owns the user-facing wording,
-and no exception, URL, or response body ever leaves this module.
-
-Moved here out of `shared/mock_data.py` so external request logic sits in one
-service module instead of alongside the tab's static option lists.
+statuses are an INTERNAL vocabulary: the caller owns the user-facing wording, and
+no exception, URL or response body ever leaves this module.
 """
 
 import json
@@ -27,9 +23,9 @@ import urllib.request
 from typing import NamedTuple
 
 # Lookup outcomes (internal names, not display strings).
-OK = "ok"                    # a record was resolved
-INVALID = "invalid"          # not a well-formed ORCID iD — never reached the network
-NOT_FOUND = "not_found"      # well-formed, but ORCID has no public record for it
+OK = "ok"  # a record was resolved
+INVALID = "invalid"  # not a well-formed iD, so it never reached the network
+NOT_FOUND = "not_found"  # well-formed, but ORCID has no public record for it
 UNAVAILABLE = "unavailable"  # timeout / network / ORCID service failure
 
 
@@ -38,6 +34,7 @@ class OrcidResult(NamedTuple):
 
     status: str
     record: dict | None = None
+
 
 # Canned ORCID lookups (stand-in for the backend ORCID + ROR proxy).
 MOCK_ORCID_RECORDS = {
@@ -64,9 +61,9 @@ _ORCID_RE = re.compile(r"(\d{4}-\d{4}-\d{4}-\d{3}[\dX])", re.IGNORECASE)
 
 
 def normalize_orcid(raw: str) -> str:
-    """Reduce free-typed input to a bare 16-digit iD (drops any URL prefix).
+    """Reduce free-typed input to a bare 16-digit iD, dropping any URL prefix.
 
-    Ported from the React `normalizeOrcid`. Returns "" if no iD is present.
+    Returns "" if no iD is present.
     """
     m = _ORCID_RE.search(raw or "")
     return m.group(1).upper() if m else ""
@@ -80,10 +77,10 @@ def _orcid_value(node) -> str:
 def _map_orcid_record(personal: dict, employments: dict) -> dict:
     """Map ORCID public-API JSON to our person shape (name + affiliations).
 
-    Ported from the React `mapOrcidRecord`: given/family names (or a credit-name
-    fallback) and each employment's organization → an affiliation, with the ROR URI
-    when the org's disambiguation source is ROR. ORCID rarely exposes email/phone,
-    so those are left for the user (or a canned record) to fill.
+    Given and family names (with a credit-name fallback), and each employment's
+    organization as one affiliation, carrying the ROR URI when the org's
+    disambiguation source is ROR. ORCID rarely exposes email or phone, so those
+    are left for the user, or a canned record, to fill.
     """
     name = (personal or {}).get("name") or {}
     given = _orcid_value(name.get("given-names"))
@@ -134,7 +131,7 @@ def lookup(orcid: str) -> OrcidResult:
     carry email/phone ORCID doesn't expose); otherwise the real ORCID public API
     is queried under the existing bounded timeout. A 404 from ORCID means the iD
     is well-formed but unknown (NOT_FOUND); every other request failure is
-    reported as UNAVAILABLE. No exception escapes — the caller always gets a
+    reported as UNAVAILABLE. No exception escapes: the caller always gets a
     result and applies nothing unless the status is OK.
 
     The employments call still degrades to `{}` rather than failing the whole

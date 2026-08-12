@@ -1,20 +1,19 @@
-"""Mock data — stands in for the backend until it lands.
+"""Static option lists and record shapes: an in-process stand-in for the backend.
 
-People follow the v4.9 idea of a single people registry referenced by object_id
-(ported from the React peopleStore / personBundle).
+People follow the v4.9 model of a single registry referenced by object_id.
 
-ORCID lookup lives in `shared/orcid_service.py` — external request logic is kept
-out of this module, which holds only static option lists and record shapes.
+ORCID lookup lives in `shared/orcid_service.py`, keeping external request logic
+out of this module.
 """
 
 # Roles a person can play on a dataset. Each entry is (role name, hover tooltip
-# describing what the role covers). No seniority/hierarchy — the people list
+# describing what the role covers). No seniority or hierarchy: the people list
 # keeps whatever order the user placed the cards in (insertion order, rewritten
-# by the list's drag reorder — assets/reorder.js → STORE_PEOPLE_REORDER →
-# model.apply_order).
+# by the list's drag reorder, which runs assets/reorder.js ->
+# STORE_PEOPLE_REORDER -> model.apply_order).
 #
 # The list mixes two kinds of role, deliberately sharing ONE control (the
-# Investigators tab is the single registry of canonical people — there is no
+# Investigators tab is the single registry of canonical people, and there is no
 # second list for any of them):
 #   - ordinary contributor roles, which are the person's own <person><role>;
 #   - CONTEXTUAL roles, which stand for a document-level relationship that
@@ -34,7 +33,7 @@ ROLE_DEFINITIONS = [
     ("Data Submitter", "Submits this dataset — the record's point of submission"),
 ]
 ROLE_OPTIONS = [name for name, _tip in ROLE_DEFINITIONS]
-ROLE_TOOLTIPS = {name: tip for name, tip in ROLE_DEFINITIONS}
+ROLE_TOOLTIPS = dict(ROLE_DEFINITIONS)
 
 # The contextual roles, by name, so callers never re-type the literals.
 ROLE_POINT_OF_CONTACT = "Point of Contact"
@@ -72,12 +71,12 @@ DATA_SUBMITTER_REQUIRED_FIELDS = {
     "email": "Email address",
 }
 
-# Researcher-ID types (ported verbatim from the legacy PersonPanel.ResearcherID
-# enum + the v4.9 template's "ID type (ORCID, Researcher ID, etc.)" column).
+# Researcher-ID types, from the v4.9 template's "ID type (ORCID, Researcher ID,
+# etc.)" column.
 RESEARCHER_ID_TYPES = ["ORCID", "Researcher ID", "Ocean Expert"]
 
-# Start with an empty registry — the user adds people themselves (no seed demo
-# cards popping up on first load).
+# Start with an empty registry: the user adds people themselves, with no seed
+# demo cards on first load.
 INITIAL_PEOPLE: list[dict] = []
 
 INITIAL_NEXT_SEQ = 1  # first object_id is ID001
@@ -91,10 +90,9 @@ def format_object_id(seq: int) -> str:
 def empty_person(object_id: str) -> dict:
     """A blank person record ready for editing.
 
-    Field set restored from the legacy GWT PersonPanel / Person.java (confirmed
-    still required by the v4.9 Metadata template): name parts, full mailing
-    address, phone + extension, email, one or more affiliations, and a repeatable
-    list of researcher IDs ({type, value}, type ∈ RESEARCHER_ID_TYPES).
+    Field set per the v4.9 Metadata template: name parts, full mailing address,
+    phone and extension, email, one or more affiliations, and a repeatable list
+    of researcher IDs ({type, value}, with type drawn from RESEARCHER_ID_TYPES).
     """
     return {
         "object_id": object_id,

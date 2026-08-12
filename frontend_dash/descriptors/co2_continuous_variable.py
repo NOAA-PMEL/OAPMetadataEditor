@@ -1,10 +1,10 @@
-"""xCO2/pCO2/fCO2 (continuous) variable form descriptor — OCADS v4.9,
+"""xCO2/pCO2/fCO2 (continuous) variable form descriptor: OCADS v4.9,
 xsi:type="co2_continuous_variable".
 
 Field set drawn from Metadata_template_4.9.xlsx (xCO2/pCO2/fCO2 continuous
 section, rows 325-408) cross-checked against LQ_Variables.xml's
 `co2_continuous_variable` block (lines 659-846) for XML element names/nesting.
-This is the richest of the new v4.9 variable types: an equilibrator block, three
+This is the richest of the v4.9 variable types: an equilibrator block, three
 near-identical pressure/temperature sensor sub-blocks (equilibrator temperature,
 equilibrator pressure, atmospheric pressure), a gas detector + calibration block
 (with a standard-gases array), an "atm_co2" (CO2 in marine air) block, and a
@@ -16,8 +16,7 @@ fields (not groups) render inline in the card without their own sub-section
 number (see `_render_card` in shared/form_engine.py). Named groups add real
 v4.9 JSON nesting; unnamed groups are visual only. `when` uses absolute dotted
 paths from the form root. Researcher identity is entered once in the
-Investigators tab and referenced here by object_id (personSelect) — never
-re-typed.
+Investigators tab and referenced here by object_id (personSelect).
 
 The three pressure/temperature sensor sub-blocks share an identical shape (a
 sensor location, a nested instrument/calibration sub-block, and comments), so
@@ -28,7 +27,7 @@ rather than repeating the dict three times.
 
 def _sensor_block(name: str, label: str, accuracy_label: str, precision_label: str) -> dict:
     """One of the three pressure/temperature sensor sub-sections (equilibrator
-    temperature, equilibrator pressure, atmospheric pressure) — identically
+    temperature, equilibrator pressure, atmospheric pressure), identically
     shaped, differing only in JSON name, sub-section label, and the units on
     the accuracy/precision labels."""
     return {
@@ -130,7 +129,7 @@ CO2_CONTINUOUS_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Reporting temperature & corrections (card) — root-level scalars
+        # === Reporting temperature & corrections (card) - root-level scalars
         {
             "kind": "group",
             "anchor": "reporting",
@@ -155,7 +154,7 @@ CO2_CONTINUOUS_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Seawater intake (card) — measured only ====================
+        # === Seawater intake (card) - measured only ====================
         {
             "kind": "group",
             "name": "measured",
@@ -184,7 +183,7 @@ CO2_CONTINUOUS_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Equilibrator (card) — measured only ========================
+        # === Equilibrator (card) - measured only ========================
         {
             "kind": "group",
             "name": "equilibrator",
@@ -207,7 +206,7 @@ CO2_CONTINUOUS_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Pressure & temperature sensors (card) — measured only ======
+        # === Pressure & temperature sensors (card) - measured only ======
         # Unnamed card: the three named child groups below stay root-level.
         {
             "kind": "group",
@@ -224,7 +223,7 @@ CO2_CONTINUOUS_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Gas detector & method (card) — measured only ===============
+        # === Gas detector & method (card) - measured only ===============
         {
             "kind": "group",
             "name": "analysis",
@@ -343,7 +342,7 @@ CO2_CONTINUOUS_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === CO2 in marine air (card) — measured only ===================
+        # === CO2 in marine air (card) - measured only ===================
         {
             "kind": "group",
             "name": "atm_co2",
@@ -369,7 +368,7 @@ CO2_CONTINUOUS_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Calculation (card) — calculated variables only =============
+        # === Calculation (card) - calculated variables only =============
         {
             "kind": "group",
             "name": "calculated",

@@ -1,19 +1,19 @@
-"""pCO2/fCO2 (discrete) variable form descriptor — OCADS v4.9, xsi:type="co2_discrete_variable".
+"""pCO2/fCO2 (discrete) variable form descriptor: OCADS v4.9, xsi:type="co2_discrete_variable".
 
 Field set drawn from `designref/Metadata_template_4_9.xlsx` (pCO2/fCO2 discrete section,
 rows 409-458) cross-checked against `designref/LQ_Variables.xml`'s `co2_discrete_variable`
 block (lines 529-649) for XML element names/nesting.
 
 Unlike DIC/TALK/pH, the discrete pCO2/fCO2 section has NO measured/calculated split in the
-v4.9 schema — there is no `<calculated>` block for this type in the sample XML, so this
+v4.9 schema: there is no `<calculated>` block for this type in the sample XML, so this
 descriptor has no `reporting_method` field, no `when` gating, and no "Calculation" card.
-"Discrete vs continuous" is likewise not a form field — it's fixed structurally by which
-xsi:type/descriptor the user picked when adding the variable.
+"Discrete vs continuous" is likewise not a form field; it is fixed structurally by which
+xsi:type and descriptor the user picked when adding the variable.
 
 Structure: each top-level anchored group is a content card; its direct child groups become
 numbered sub-sections and left-navbar steps. Named groups add real v4.9 JSON nesting;
 unnamed groups are visual only. Researcher identity is entered once in the Investigators
-tab and referenced here by object_id (personSelect) — never re-typed.
+tab and referenced here by object_id (personSelect).
 """
 
 CO2_DISCRETE_VARIABLE_DESCRIPTOR = {
@@ -79,7 +79,7 @@ CO2_DISCRETE_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Reporting temperature & corrections (card) — root-level scalars
+        # === Reporting temperature & corrections (card) - root-level scalars
         {
             "kind": "group",
             "anchor": "reporting",

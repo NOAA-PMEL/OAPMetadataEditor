@@ -1,9 +1,9 @@
-"""Investigators tab — component factories (no callbacks, no state).
+"""Investigators tab: component factories (no callbacks, no state).
 
 Everything the user sees in the tab is built here: the left People list cards,
 the Sections nav card, and the person editor (Researcher IDs, Identity &
 contact, Affiliations, Roles, Save footer) plus its empty state. Each builder is
-a pure function of the values handed to it — `investigators.py` owns the Dash
+a pure function of the values handed to it. `investigators.py` owns the Dash
 wiring and `model.py` owns the state arithmetic.
 """
 
@@ -46,7 +46,9 @@ PERSON_SECTIONS = [
 
 
 # ---------------------------------------------------------------------------
-# Left people list (the COMMITTED registry — drafts never reach these cards)
+# Left people list. Membership, order and every stable object_id come from the
+# COMMITTED registry; the text each card DISPLAYS comes from that person's draft
+# when one exists, so Clear and Discard show on the card immediately.
 # ---------------------------------------------------------------------------
 def _initials(person: dict) -> str:
     a = (person.get("first_name") or " ")[:1]
@@ -55,19 +57,20 @@ def _initials(person: dict) -> str:
 
 
 def _person_card(person: dict, active: bool, draft: dict | None = None):
-    """One People-list card. `person` (the COMMITTED record) is the source of
-    the card's identity — `object_id`, its key, and every drag/select/remove
-    target — since registry membership, order and stable ids only ever come
-    from STORE_PEOPLE. `draft`, when this person HAS a working draft (an
-    explicit key/None test — `list_pane` passes `drafts.get(object_id)`, never
-    tested for truthiness), is what the VISIBLE name/initials/roles resolve
-    from instead, so Clear's blank-person draft and Discard's dropped draft
-    both show up on the card immediately rather than only after a Save."""
+    """One People-list card. `person`, the COMMITTED record, is the source of the
+    card's identity: `object_id`, its key, and every drag, select and remove
+    target, since registry membership, order and stable ids only ever come from
+    STORE_PEOPLE. `draft`, when this person HAS a working draft, is what the
+    VISIBLE name, initials and roles resolve from instead, so Clear's
+    blank-person draft and Discard's dropped draft both show on the card
+    immediately rather than only after a Save. The test is explicit key/None:
+    `list_pane` passes `drafts.get(object_id)` and it is never tested for
+    truthiness, so a deliberately blanked draft still wins."""
     oid = person["object_id"]
     display = draft if draft is not None else person
     roles = ", ".join(display.get("roles") or []) or "No role assigned"
     # Drag handle: the only draggable element in the card, so a drag can only
-    # start from here — never from the "open" button or the trash icon. Reorder
+    # start from here, never from the "open" button or the trash icon. Reorder
     # itself is handled entirely in the browser (assets/reorder.js), which reads
     # `data-object-id` off the card below to report the new order.
     handle = html.Span(
@@ -77,8 +80,8 @@ def _person_card(person: dict, active: bool, draft: dict | None = None):
         title="Drag to reorder",
     )
     # The card body is a button (selects/edits the person); the trash sits beside
-    # it (removes the person) — mirroring the Variables tab's open/remove split, so
-    # a click on the trash never also selects the card.
+    # it (removes the person), mirroring the Variables tab's open/remove split,
+    # so a click on the trash never also selects the card.
     open_btn = html.Button(
         id=ids.person_card(oid),
         n_clicks=0,
@@ -91,11 +94,11 @@ def _person_card(person: dict, active: bool, draft: dict | None = None):
                 html.Div(
                     [
                         dmc.Text(person_display_name(display), fw=600, size="sm"),
-                        # Same typography as the dmc.Text it replaces (the
-                        # Mantine xs/dimmed variables are applied in
-                        # .person-card__roles) — a span so the FULL comma-separated
-                        # list can live in the native hover `title`, which
-                        # dmc.Text has no prop for. The card clamps it to two
+                        # A span rather than a dmc.Text so the FULL
+                        # comma-separated list can live in the native hover
+                        # `title`, which dmc.Text has no prop for; the Mantine
+                        # xs/dimmed typography is applied in
+                        # .person-card__roles instead. The card clamps it to two
                         # complete lines; nothing is ever half-clipped.
                         html.Span(roles, title=roles, className="person-card__roles"),
                     ]
@@ -125,15 +128,16 @@ def _person_card(person: dict, active: bool, draft: dict | None = None):
 def list_pane(data: dict, active_id, drafts=None):
     """The People list card: count + "Add person" + one card per committed
     person, each card's visible name/initials/roles resolved draft-over-
-    committed (see `_person_card`) — membership, order and count stay exactly
-    the committed registry's, only what each card DISPLAYS can follow a draft.
+    committed (see `_person_card`). Membership, order and count stay exactly the
+    committed registry's; only what each card DISPLAYS can follow a draft.
     """
-    # No role-based ranking — cards stay in whatever order they're in the store
-    # (insertion order; drag reordering rewrites that order).
+    # No role-based ranking: cards stay in whatever order the store holds
+    # (insertion order, rewritten by a drag reorder).
     people = data.get("people", [])
     drafts = drafts or {}
-    cards = [_person_card(p, p["object_id"] == active_id, drafts.get(p["object_id"]))
-             for p in people]
+    cards = [
+        _person_card(p, p["object_id"] == active_id, drafts.get(p["object_id"])) for p in people
+    ]
     return [
         dmc.Group(
             justify="space-between",
@@ -158,63 +162,95 @@ def list_pane(data: dict, active_id, drafts=None):
 # Left-rail Sections nav
 # ---------------------------------------------------------------------------
 def sections_nav():
-    """One frozen card style, always — the same clickable step nav whether or not
-    a person is selected yet (no separate disabled placeholder card)."""
+    """One frozen card style: the same clickable step nav whether or not a person
+    is selected yet, with no separate disabled placeholder card."""
     steps = [
-        html.Li(stepcard(ids.person_stepcard(anchor), i + 1, label,
-                         ids.person_card_dom_id(anchor)))
+        html.Li(stepcard(ids.person_stepcard(anchor), i + 1, label, ids.person_card_dom_id(anchor)))
         for i, (anchor, label, _icon) in enumerate(PERSON_SECTIONS)
     ]
     return section_nav_card(steps, title="Jump to a section", subtitle=None)
 
 
 def workspace_class(has_person: bool) -> str:
-    """The workspace grid's className — `has-person` retunes the left-rail row
-    split (see assets/styles.css:846/872)."""
+    """The workspace grid's className. `has-person` retunes the left-rail row
+    split (see the `.investigators-workspace` rules in assets/styles.css)."""
     return "workspace-split investigators-workspace" + (" has-person" if has_person else "")
 
 
 # ---------------------------------------------------------------------------
 # Right editor (renders the DRAFT for the active person)
 # ---------------------------------------------------------------------------
-def _text_field(person, field, label, *, required=False, full=False, placeholder="",
-                textarea=False, show_errors=False):
+def _text_field(
+    person,
+    field,
+    label,
+    *,
+    required=False,
+    full=False,
+    placeholder="",
+    textarea=False,
+    show_errors=False,
+):
     value = person.get(field) or ""
     missing = required and show_errors and field_is_missing(person, field)
-    common = dict(
-        id=ids.person_field(field),
-        label=label,
-        value=value,
-        placeholder=placeholder,
-        withAsterisk=required,
-        error="Required" if missing else None,
-        className="field" + (" field--full" if full else ""),
-    )
+    common = {
+        "id": ids.person_field(field),
+        "label": label,
+        "value": value,
+        "placeholder": placeholder,
+        "withAsterisk": required,
+        "error": "Required" if missing else None,
+        "className": "field" + (" field--full" if full else ""),
+    }
     return dmc.Textarea(autosize=True, minRows=2, **common) if textarea else dmc.TextInput(**common)
 
 
 def _identity_card(person, show_errors):
     # Required identity fields. Email is required only while this person carries
-    # the Data Submitter role (shared/validation.py) — the same predicate drives
+    # the Data Submitter role (shared/validation.py). The same predicate drives
     # both the asterisk and the error, so the two can never disagree.
     required_fields = [
-        _text_field(person, "first_name", "First name", required=True,
-                    placeholder="e.g. Emma", show_errors=show_errors),
+        _text_field(
+            person,
+            "first_name",
+            "First name",
+            required=True,
+            placeholder="e.g. Emma",
+            show_errors=show_errors,
+        ),
         _text_field(person, "middle", "Middle initial", placeholder="e.g. K"),
-        _text_field(person, "last_name", "Last name", required=True,
-                    placeholder="e.g. Rodriguez", show_errors=show_errors),
-        _text_field(person, "email", "Email address",
-                    required=field_is_required(person, "email"), full=True,
-                    placeholder="name@institution.edu", show_errors=show_errors),
+        _text_field(
+            person,
+            "last_name",
+            "Last name",
+            required=True,
+            placeholder="e.g. Rodriguez",
+            show_errors=show_errors,
+        ),
+        _text_field(
+            person,
+            "email",
+            "Email address",
+            required=field_is_required(person, "email"),
+            full=True,
+            placeholder="name@institution.edu",
+            show_errors=show_errors,
+        ),
     ]
     # Optional contact + full mailing address.
     optional_fields = [
         _text_field(person, "phone", "Phone number", placeholder="(206) 555-0100"),
         _text_field(person, "extension", "Extension", placeholder="e.g. 123"),
-        _text_field(person, "address1", "Address line 1", full=True,
-                    placeholder="Street and number"),
-        _text_field(person, "address2", "Address line 2", full=True,
-                    placeholder="(Optional) Suite, building, etc."),
+        _text_field(
+            person, "address1", "Address line 1", full=True, placeholder="Street and number"
+        ),
+        _text_field(
+            person,
+            "address2",
+            "Address line 2",
+            full=True,
+            placeholder="(Optional) Suite, building, etc.",
+        ),
         _text_field(person, "city", "City", placeholder="e.g. Seattle"),
         _text_field(person, "state", "State / Province", placeholder="e.g. Washington"),
         _text_field(person, "zip", "Zip / Postal code", placeholder="e.g. 98115"),
@@ -222,14 +258,17 @@ def _identity_card(person, show_errors):
     ]
     fields = required_fields + optional_fields
 
-    return card("Identity & contact", [html.Div(fields, className="field-grid")],
-                id=ids.person_card_dom_id("identity"))
+    return card(
+        "Identity & contact",
+        [html.Div(fields, className="field-grid")],
+        id=ids.person_card_dom_id("identity"),
+    )
 
 
 def _affiliation_row(idx, aff, affiliations, show_errors):
     # "At least one meaningful affiliation", not one per row: only the first row
-    # carries the requirement, and it only complains while NO row has a name — so
-    # a blank extra row is never an error and can't block Save.
+    # carries the requirement, and it only complains while NO row has a name, so
+    # a blank extra row is never an error and cannot block Save.
     name_missing = show_errors and affiliation_is_missing(affiliations, idx)
     name_input = dmc.TextInput(
         id=ids.aff_field(idx, "name"),
@@ -260,16 +299,20 @@ def _affiliation_row(idx, aff, affiliations, show_errors):
             className="aff-remove",
         ),
     )
-    # Stable key so React reconciles this row by identity (not list position) when
-    # rows are added/removed — mixing keyed and unkeyed siblings breaks reconciliation.
-    return html.Div([html.Div(children, className="field-grid"), remove],
-                    className="aff-row", key=f"aff-row-{idx}")
+    # Stable key so React reconciles this row by identity, not list position, as
+    # rows are added and removed. Mixing keyed and unkeyed siblings breaks that.
+    return html.Div(
+        [html.Div(children, className="field-grid"), remove],
+        className="aff-row",
+        key=f"aff-row-{idx}",
+    )
 
 
 def _affiliations_card(person, show_errors):
     affiliations = person.get("affiliations") or [{"name": "", "ror_uri": ""}]
-    rows = [_affiliation_row(i, aff, affiliations, show_errors)
-            for i, aff in enumerate(affiliations)]
+    rows = [
+        _affiliation_row(i, aff, affiliations, show_errors) for i, aff in enumerate(affiliations)
+    ]
     add = dmc.Button(
         "Add another affiliation",
         id=ids.ADD_AFF_BTN,
@@ -278,8 +321,8 @@ def _affiliations_card(person, show_errors):
         size="xs",
         leftSection=icon("tabler:plus", 14),
     )
-    # Keyed wrapper so the add button is keyed like the rows above it (see the note
-    # in _researcher_ids_card — consistent keying keeps React from remounting rows).
+    # Keyed wrapper so the add button is keyed like the rows above it (see the
+    # note in _researcher_ids_card): consistent keying stops React remounting rows.
     children = rows + [html.Div(add, key="aff-add-wrap")]
     return card("Affiliations", children, id=ids.person_card_dom_id("affiliations"))
 
@@ -357,12 +400,12 @@ def _researcher_id_row(idx, rid, oid):
         placeholder="0000-0002-1825-0097" if rid_type == "ORCID" else "ID",
         className="field",
     )
-    # The "Import from ORCID" button is ALWAYS mounted (only its visibility toggles
-    # with the ID type). Mounting it conditionally — injecting a brand-new
-    # pattern-matching Input into an already-rendered row — left Dash without a click
-    # binding for it, so the import callback never fired. Keeping it permanently in
-    # the tree means it's registered once, when the row is first created (exactly
-    # like the remove button, which always worked).
+    # The "Import from ORCID" button is ALWAYS mounted; only its visibility
+    # toggles with the ID type. Mounting it conditionally would inject a new
+    # pattern-matching Input into an already-rendered row, which leaves Dash
+    # without a click binding for it, so the import callback never fires. Keeping
+    # it permanently in the tree registers it once, when the row is created, the
+    # same way the remove button beside it is registered.
     import_btn = dmc.Button(
         "Import from ORCID",
         id=ids.rid_import(idx, oid),
@@ -384,11 +427,14 @@ def _researcher_id_row(idx, rid, oid):
             className="aff-remove",
         ),
     )
-    # Stable key so React reconciles rows by identity (not position) when rows are
-    # added/removed — scoped by person too, so another investigator's row 0 is
+    # Stable key so React reconciles rows by identity, not position, as rows are
+    # added and removed. Scoped by person too, so another investigator's row 0 is
     # never reconciled into this one.
-    return html.Div([html.Div(fields, className="field-grid"), remove],
-                    className="aff-row", key=f"rid-row-{oid}-{idx}")
+    return html.Div(
+        [html.Div(fields, className="field-grid"), remove],
+        className="aff-row",
+        key=f"rid-row-{oid}-{idx}",
+    )
 
 
 def _researcher_ids_card(person):
@@ -406,7 +452,10 @@ def _researcher_ids_card(person):
     intro = dmc.Text(
         "Persistent identifiers (ORCID, Researcher ID, Ocean Expert) that "
         "unambiguously identify this person.",
-        c="dimmed", size="xs", mb="xs", id="rid-intro",
+        c="dimmed",
+        size="xs",
+        mb="xs",
+        id="rid-intro",
     )
     status = orcid_status_slot()
     # The rows are keyed html.Divs; wrap the intro + add siblings in keyed divs too
@@ -414,10 +463,11 @@ def _researcher_ids_card(person):
     # siblings made React remount the rows on any re-render, silently dropping the
     # newly added "Import from ORCID" button's click handler (import never fired).
     # (DMC components don't accept a `key` prop, so the wrapper div carries it.)
-    children = ([html.Div(intro, key="rid-intro-wrap")]
-                + rows
-                + [html.Div(status, key="rid-status-wrap"),
-                   html.Div(add, key="rid-add-wrap")])
+    children = (
+        [html.Div(intro, key="rid-intro-wrap")]
+        + rows
+        + [html.Div(status, key="rid-status-wrap"), html.Div(add, key="rid-add-wrap")]
+    )
     return card("Researcher IDs", children, id=ids.person_card_dom_id("ids"))
 
 
@@ -432,8 +482,7 @@ def _role_chip(role: str):
     tip = ROLE_TOOLTIPS.get(role)
     if not tip:
         return chip
-    return dmc.Tooltip(chip, label=tip, withArrow=True, multiline=True, w=260,
-                       position="top")
+    return dmc.Tooltip(chip, label=tip, withArrow=True, multiline=True, w=260, position="top")
 
 
 def _roles_card(person):
@@ -444,18 +493,28 @@ def _roles_card(person):
         value=person.get("roles") or [],
         children=dmc.Group(chips, gap="xs"),
     )
-    return card("Roles", [dmc.Text("Select all roles this person plays. Hover a role "
-                                   "to see what it covers.", c="dimmed",
-                                   size="xs", mb="xs", id="roles-help"), group],
-                id=ids.person_card_dom_id("roles"))
+    return card(
+        "Roles",
+        [
+            dmc.Text(
+                "Select all roles this person plays. Hover a role to see what it covers.",
+                c="dimmed",
+                size="xs",
+                mb="xs",
+                id="roles-help",
+            ),
+            group,
+        ],
+        id=ids.person_card_dom_id("roles"),
+    )
 
 
 def saved_with_issues_toast(issues):
     """A transient warning toast summarizing what the just-saved person is missing.
 
-    Save always commits the whole draft — this only reports; it never blocks and
-    never changes what was written. `issues` comes from
-    `validation.person_issues`, so the toast and the red field cues can't disagree.
+    Save always commits the whole draft; this only reports, never blocking and
+    never changing what was written. `issues` comes from
+    `validation.person_issues`, so the toast and the red field cues cannot disagree.
     Returns None when there is nothing to report.
     """
     if not issues:
@@ -475,13 +534,16 @@ def saved_with_issues_toast(issues):
 def saved_with_issues_toast_multi(issues_by_person):
     """ONE aggregated warning toast for the header's Save & continue, when any
     of the people it just committed still has outstanding required-field
-    issues. `issues_by_person` is `[(person, issues), ...]` — `issues` is the
-    same `validation.person_issues` shape `saved_with_issues_toast` reports for
-    a single person. Returns None when nobody committed has any issues, so a
-    clean Save & continue produces no toast at all — same rule as a single
+    issues. `issues_by_person` is `[(person, issues), ...]`, where `issues` is
+    the same `validation.person_issues` shape `saved_with_issues_toast` reports
+    for a single person. Returns None when nobody committed has any issues, so a
+    clean Save & continue produces no toast at all, the same rule as a single
     Save."""
-    parts = [f"{person_display_name(person)} ({', '.join(issues)})"
-             for person, issues in issues_by_person if issues]
+    parts = [
+        f"{person_display_name(person)} ({', '.join(issues)})"
+        for person, issues in issues_by_person
+        if issues
+    ]
     if not parts:
         return None
     return dmc.Notification(
@@ -518,14 +580,13 @@ def editor_body(person, show_errors: bool, revision=None):
     """The person editor for `person` (the active investigator's DRAFT), or the
     empty state when nothing is selected.
 
-    `revision`, when given, becomes part of the scrolling card stack's React
-    key. Handing back a structurally identical tree keeps every mounted DMC
-    input alive — React reconciles them in place and each control holds on to
-    what the user typed, so the re-render is invisible on its own. A new
-    `revision` changes the key, forcing React to unmount that subtree and mount
-    fresh controls built from `person` — the same revision/key mechanism
-    Variables/Dataset Information/Special Sections use to make a Discard or
-    Clear actually show up; left None everywhere except those two actions.
+    `revision`, when given, becomes part of the scrolling card stack's React key.
+    A structurally identical tree is reconciled in place, leaving every mounted
+    DMC input holding what the user typed, so the repaint would be invisible; a
+    new `revision` changes the key and forces fresh controls built from `person`.
+    This is the same mechanism Variables, Dataset Information and Special
+    Sections use to make Discard and Clear show up, and only those two actions
+    pass one.
     """
     if person is None:
         return empty_state()
@@ -540,11 +601,13 @@ def editor_body(person, show_errors: bool, revision=None):
         ],
     )
     # Scroll target for the "Save" nav step: the shared footer's own `footer_id`.
-    footer = form_action_footer(save_id=ids.SAVE_PERSON_BTN,
-                                discard_id=ids.DISCARD_PERSON_BTN,
-                                clear_id=ids.CLEAR_PERSON_BTN,
-                                save_label="Save person",
-                                footer_id=ids.person_card_dom_id("save"))
+    footer = form_action_footer(
+        save_id=ids.SAVE_PERSON_BTN,
+        discard_id=ids.DISCARD_PERSON_BTN,
+        clear_id=ids.CLEAR_PERSON_BTN,
+        save_label="Save person",
+        footer_id=ids.person_card_dom_id("save"),
+    )
     # Researcher IDs first (ORCID import autofills the rest), then identity +
     # affiliations, then roles.
     cards = [

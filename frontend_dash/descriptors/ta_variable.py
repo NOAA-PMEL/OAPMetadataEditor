@@ -1,4 +1,4 @@
-"""TA (Total Alkalinity) variable form descriptor — OCADS v4.9, xsi:type="TALK".
+"""TA (Total Alkalinity) variable form descriptor: OCADS v4.9, xsi:type="TALK".
 
 Field set drawn from Metadata_template_4.9.xlsx (Total Alkalinity section, rows
 221-270), cross-checked against LQ_Variables.xml's `TA_measured` block for XML
@@ -8,12 +8,12 @@ variable fields) with the TA-specific pieces: a fuller analyzing-instrument card
 (manufacturer/model/serial/precision/accuracy + calibration_history +
 sensor_data_conversion, matching the richer v4.9 analysis block, identical to
 DIC's); and a separate top-level titration card (cell_type / curve_fitting /
-blank_correction) in place of DIC's standalone blank-correction card — TA's
-titration cell type and curve-fitting method live alongside its blank
+blank_correction) in place of DIC's standalone blank-correction card, because
+TA's titration cell type and curve-fitting method belong alongside its blank
 correction rather than on their own. Named groups keep the v4.9 JSON nesting;
 `when` uses absolute dotted paths from the form root. Researcher identity is
 entered once in the Investigators tab and referenced here by object_id
-(personSelect) — never re-typed.
+(personSelect).
 """
 
 TA_VARIABLE_DESCRIPTOR = {
@@ -87,7 +87,7 @@ TA_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Sampling & preservation (card) — measured only ============
+        # === Sampling & preservation (card) - measured only ============
         {
             "kind": "group",
             "name": "measured",
@@ -142,7 +142,7 @@ TA_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Analysis & standardization (card) — measured only =========
+        # === Analysis & standardization (card) - measured only =========
         {
             "kind": "group",
             "name": "analysis",
@@ -246,7 +246,7 @@ TA_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Titration details (card) — measured only ===================
+        # === Titration details (card) - measured only ===================
         # Unnamed card so this stays top-level (sibling of `analysis`) in the JSON.
         {
             "kind": "group",
@@ -274,7 +274,7 @@ TA_VARIABLE_DESCRIPTOR = {
             ],
         },
 
-        # === Calculation (card) — calculated variables only ============
+        # === Calculation (card) - calculated variables only ============
         {
             "kind": "group",
             "name": "calculated",
