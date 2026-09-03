@@ -50,7 +50,7 @@ class XmlService {
         org.jdom2.Document xmlDocument = saxBuilder.build(ins)
         Document mdDoc = new Document()
         mdDoc.setDocType(docType)
-        boolean isSocat = "socat".equals(docType)
+        boolean isSocat = "socat".equals(docType) || "ome".equals(docType)
         Element root = xmlDocument.getRootElement()
 
 

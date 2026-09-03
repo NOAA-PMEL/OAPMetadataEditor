@@ -2,12 +2,11 @@ package gov.noaa.pmel.sdig.client.panels;
 
 import com.google.gwt.cell.client.FieldUpdater;
 import com.google.gwt.core.client.GWT;
-import com.google.gwt.event.dom.client.ChangeEvent;
-import com.google.gwt.event.dom.client.ClickEvent;
-import com.google.gwt.event.dom.client.ClickHandler;
+import com.google.gwt.event.dom.client.*;
 import com.google.gwt.event.logical.shared.SelectionEvent;
 import com.google.gwt.event.logical.shared.SelectionHandler;
 import com.google.gwt.event.logical.shared.ValueChangeEvent;
+import com.google.gwt.event.logical.shared.ValueChangeHandler;
 import com.google.gwt.event.shared.EventBus;
 import com.google.gwt.uibinder.client.UiBinder;
 import com.google.gwt.uibinder.client.UiField;
@@ -124,6 +123,8 @@ public class PlatformPanel extends Composite implements GetsDirty<Platform> {
 
     public PlatformPanel() {
         name = new SuggestBox(platformSuggestionOracle);
+        /*
+        OAPMetadataEditor.logToConsole("####### autoSelect: "+ name.isAutoSelectEnabled());
         name.getValueBox().addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
@@ -132,16 +133,54 @@ public class PlatformPanel extends Composite implements GetsDirty<Platform> {
                 }
             }
         });
+        name.addKeyUpHandler(new KeyUpHandler() {
+            @Override
+            public void onKeyUp(KeyUpEvent event) {
+                OAPMetadataEditor.logToConsole("onkeyUp:"+event.toDebugString());
+            }
+        });
+        name.addKeyDownHandler(new KeyDownHandler() {
+            @Override
+            public void onKeyDown(KeyDownEvent event) {
+                OAPMetadataEditor.logToConsole("keyDown:"+event.toDebugString());
+            }
+        });
+        name.addKeyPressHandler(new KeyPressHandler() {
+            @Override
+            public void onKeyPress(KeyPressEvent event) {
+                OAPMetadataEditor.logToConsole("keyPressed: " + event.toDebugString());
+            }
+        });
+        name.addValueChangeHandler(new ValueChangeHandler<String>() {
+            @Override
+            public void onValueChange(ValueChangeEvent<String> event) {
+                OAPMetadataEditor.logToConsole("valueChange: " + event.getValue());
+            }
+        });
+        */
         name.addSelectionHandler(new SelectionHandler<SuggestOracle.Suggestion>() {
             @Override
             public void onSelection(SelectionEvent<SuggestOracle.Suggestion> event) {
-                String selectedName = name.getValue().trim();
+                String selectedName = name.getValue();
+                OAPMetadataEditor.logToConsole("Selected platform: " + selectedName);
                 int sidx = selectedName.indexOf('(');
                 String platformName = selectedName.substring(0, sidx);
                 String platformCode = selectedName.substring(sidx+1, selectedName.length()-1);
                 name.setValue(platformName.trim());
                 platformId.setValue(platformCode);
-                country.setFocus(true);
+                platformIdType.setSelected("ICES");
+//                country.setFocus(true);
+            }
+        });
+        name.getValueBox().addBlurHandler(new BlurHandler() {
+            @Override
+            public void onBlur(BlurEvent event) {
+                TextBox textBox = (TextBox)event.getSource();
+                String value = textBox.getValue();
+                OAPMetadataEditor.logToConsole("blur value: " + value);
+                if ( value == null || value.trim().equals("") ) {
+                    reset();
+                }
             }
         });
         country = new SuggestBox(countrySuggestionOracle);
@@ -156,13 +195,15 @@ public class PlatformPanel extends Composite implements GetsDirty<Platform> {
         idValues.add("IMO");
         idNames.add("WMO ");
         idValues.add("WMO");
+//        idNames.add("Other ");
+//        idValues.add("Other");
         platformIdType.init("Select PlatformID Type ", idNames, idValues);
 
         // platformType (Platform category)
         List<String> catNames = new ArrayList<String>();
         List<String> catValues = new ArrayList<String>();
-        catNames.add("Fixed Ocean Time Series ");
-        catValues.add("fixed ocean time series");
+//        catNames.add("Fixed Ocean Time Series ");
+//        catValues.add("fixed ocean time series");
         catNames.add("Mooring ");
         catValues.add("mooring");
         catNames.add("Coastal Monitoring Site ");
@@ -171,12 +212,18 @@ public class PlatformPanel extends Composite implements GetsDirty<Platform> {
         catValues.add("repeat hydrography (vessel)");
         catNames.add("Ship-based time series (vessel) ");
         catValues.add("ship-based time series (vessel)");
+        catNames.add("Ship of Opportunity (SOOP) ");
+        catValues.add("ship of opportunity");
+        catNames.add("Voluntary Observing Ship ");
+        catValues.add("voluntary observing ship");
+        catNames.add("Autonomous Surface Vehicle ");
+        catValues.add("autonomous surface vehicle");
         catNames.add("Argo Float ");
         catValues.add("argo float");
         catNames.add("Glider ");
         catValues.add("glider");
-        catNames.add("Voluntary Observing Ship ");
-        catValues.add("voluntary observing ship");
+        catNames.add("Other ");
+        catValues.add("other");
         platformType.init("Select Platform Category ", catNames, catValues);
 
 //        if (OAPMetadataEditor.getIsSocatParam()) {
@@ -346,13 +393,13 @@ public class PlatformPanel extends Composite implements GetsDirty<Platform> {
         OAPMetadataEditor.debugLog("@PlatformPanel.isDirty("+original+")");
         boolean isDirty = false;
         isDirty = original == null ?
-                hasContent() : //       XXX get hasBeenModified() right!
-                isDirty(country, original.getCountry() ) ||
-                        isDirty(name, original.getName() ) ||
-                        isDirty(owner, original.getOwner() ) ||
-                        isDirty(platformId, original.getPlatformId() ) ||
-                        isDirty(platformType.getValue(), original.getPlatformType() ) ||
-                        isDirty(platformIdType.getValue(), original.getPlatformIdType() );
+                    hasContent() : //       XXX get hasBeenModified() right!
+                    isDirty(country, original.getCountry() ) ||
+                    isDirty(name, original.getName() ) ||
+                    isDirty(owner, original.getOwner() ) ||
+                    isDirty(platformId, original.getPlatformId() ) ||
+                    isDirty(platformType.getValue(), original.getPlatformType() ) ||
+                    isDirty(platformIdType.getValue(), original.getPlatformIdType() );
         OAPMetadataEditor.debugLog("PlatformPanel.isDirty: "+isDirty);
         return isDirty;
     }
@@ -541,7 +588,7 @@ public class PlatformPanel extends Composite implements GetsDirty<Platform> {
     public void setTableVisible(boolean v) {
 //        platforms.getTableHeadElement().
 //        platforms.getHeader(2).getCell().setValue("Platform Category");
-        OAPMetadataEditor.debugLog("m in setTableVisible" + platforms.getHeader(2).getValue());
+        OAPMetadataEditor.debugLog("debugLog in setTableVisible " + platforms.getHeader(2).getValue());
 //        platforms.getHeader(2).setUpdater("hi");
         if (OAPMetadataEditor.getIsSocatParam() && platforms.getHeader(2).getValue() == "Platform Type") {
             platforms.removeColumn(2);
@@ -554,8 +601,8 @@ public class PlatformPanel extends Composite implements GetsDirty<Platform> {
             platforms.insertColumn(2, platformTypeColumn, "Platform Category");
         }
 
-        OAPMetadataEditor.debugLog("m in setTableVisible" + platforms.getHeader(2).getValue());
-        GWT.log("g in setTableVisible" + platforms.getHeader(2));
+        OAPMetadataEditor.debugLog("m in setTableVisible " + platforms.getHeader(2).getValue());
+        GWT.log("gwt.log in setTableVisible " + platforms.getHeader(2));
 
         platforms.setVisible(v);
         if ( v ) {

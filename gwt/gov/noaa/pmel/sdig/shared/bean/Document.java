@@ -2,6 +2,7 @@ package gov.noaa.pmel.sdig.shared.bean;
 
 import gov.noaa.pmel.sdig.shared.HasContent;
 import gov.noaa.pmel.sdig.shared.Stringy;
+import lombok.Data;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,15 +16,34 @@ public class Document extends DbItem implements HasContent {
     public static final String TYPE_SOCAT = "socat";
     public static final String TYPE_OADS = "oads";
 
+    public static enum DOC_SOURCES {
+        OME_XML,
+        OME_XML_ME,
+        OCADS_XML,
+        OCADS_XML_ME,
+        OADS_XML,
+        OADS_XML_ME,
+        SPREADSHEET
+    }
+
+    public String getDocType() {
+        return docType;
+    }
+
+    public void setDocType(String docType) {
+        this.docType = docType;
+    }
+
     private String docType = TYPE_OADS;
-    public String getDocType() { return docType; }
-    public void setDocType(String type) { docType = type; }
     private Long id;
     public Long getDbId() { return id; }
     public void setDbId(Long id) { this.id = id; }
     private Long dbVersion;
     public Long getDbVersion() { return dbVersion; }
     public void setDbVersion(Long dbVersion) { this.dbVersion = dbVersion; }
+    private String source;
+    public String getSource() { return source; }
+    public void setSource(String source) { this.source = source; }
 
     String datasetIdentifier;
     public String getDatasetIdentifier() { return datasetIdentifier; }
@@ -44,7 +64,9 @@ public class Document extends DbItem implements HasContent {
     Variable pco2a;  // NOTE that this is overloaded as the xCO2 for SOCAT
     Variable pco2d;
 
-    String update;
+    Variable sst;
+    Variable ssp;
+    Variable sal;
 
     static List<? extends Stringy> getArrayCopy(List<? extends Stringy> list) {
         ArrayList<Stringy> newList = new ArrayList<>();
@@ -74,6 +96,9 @@ public class Document extends DbItem implements HasContent {
         copyDoc.setPco2d((Variable)copyOf(doc.getPco2d()));
         copyDoc.setPh((Variable)copyOf(doc.getPh()));
         copyDoc.setTa((Variable)copyOf(doc.getTa()));
+        copyDoc.setSst((Variable)copyOf(doc.getSst()));
+        copyDoc.setSsp((Variable)copyOf(doc.getSsp()));
+        copyDoc.setSal((Variable)copyOf(doc.getSal()));
         copyDoc.setTimeAndLocation((TimeAndLocation) copyOf(doc.getTimeAndLocation()));
         copyDoc.setVariables((List<Variable>) getArrayCopy(doc.getVariables()));
         copyDoc.setCo2vars((List<Variable>) getArrayCopy(doc.getCo2vars()));
@@ -226,7 +251,18 @@ public class Document extends DbItem implements HasContent {
         return pco2d;
     }
 
-    public void setPco2d(Variable pco2d) {
-        this.pco2d = pco2d;
-    }
+    public void setPco2d(Variable pco2d) { this.pco2d = pco2d; }
+
+    public Variable getSst() { return sst; }
+
+    public void setSst(Variable sst) { this.sst = sst; }
+
+    public Variable getSsp() { return ssp; }
+
+    public void setSsp(Variable ssp) { this.ssp = ssp; }
+
+    public Variable getSal() { return sal; }
+
+    public void setSal(Variable sal) { this.sal = sal; }
+
 }

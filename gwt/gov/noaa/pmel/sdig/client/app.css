@@ -2,3 +2,9 @@
     margin-bottom: 65px;
 }
 .footerHidden {}
+.nav_bar_bottom {
+    min-height: 35px;
+}
+.bottom_link_panel {
+    padding: 5px 25px 0px;
+}

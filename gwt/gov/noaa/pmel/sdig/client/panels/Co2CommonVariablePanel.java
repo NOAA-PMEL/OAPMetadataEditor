@@ -13,8 +13,11 @@ import com.google.gwt.user.client.ui.HTMLPanel;
 import com.google.gwt.user.client.ui.UIObject;
 import gov.noaa.pmel.sdig.client.ClientFactory;
 import gov.noaa.pmel.sdig.client.Constants;
+import gov.noaa.pmel.sdig.client.OAPMetadataEditor;
+import gov.noaa.pmel.sdig.client.oracles.Co2InstrumentSuggestOracle;
 import gov.noaa.pmel.sdig.client.oracles.InstrumentSuggestOracle;
 import gov.noaa.pmel.sdig.client.oracles.ObservationTypeSuggestOracle;
+import gov.noaa.pmel.sdig.client.oracles.SamplingSuggestOracle;
 import gov.noaa.pmel.sdig.client.widgets.ButtonDropDown;
 import gov.noaa.pmel.sdig.shared.bean.Variable;
 import org.gwtbootstrap3.client.ui.*;
@@ -30,14 +33,18 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
     Variable _displayedVariable = null;
     boolean isBig5 = false;
 
+    @UiField
+    Form form;
+
 //    // 001 Variable abbreviation in data files
 //    @UiField
 //    TextBox abbreviation;
     final String abbreviation = Constants.SECTION_CO2;
 
     // 002 Observation type
-//    @UiField (provided = true) SuggestBox
-    String observationType = "Surface Underway";
+    @UiField (provided = true) // SuggestBox
+    SuggestBox observationType;
+//    String observationType = "Surface Underway";
 
 //    // 003 Manipulation method
 //    @UiField
@@ -52,11 +59,11 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //    TextBox units;
 
     // 006 Measured or calculated
-    @UiField
-    ButtonDropDown measured;
+//    @UiField
+//    ButtonDropDown measured;
 
-    @UiField
-    TextArea calculationMethod;
+//    @UiField
+//    TextArea calculationMethod;
 
     // 008 Sampling instrument
     @UiField (provided = true)
@@ -80,7 +87,10 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 
     // 020 Uncertainty
     @UiField
-    TextArea uncertainty;
+    TextBox uncertainty;
+
+    @UiField
+    TextArea uncertaintyMethod;
 
     // 021 Data quality flag description
     @UiField
@@ -99,8 +109,8 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //    TextBox fullVariableName;
 
     // 045 Method reference (citation)
-    @UiField
-    TextArea referenceMethod;
+    // @UiField
+    // TextArea referenceMethod; // Removed for now.
 
 
     // The form groups that hold the labels and form entry widgets (textbox, textarea and dropdowns).
@@ -126,12 +136,12 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //    FormGroup unitsForm;
 
     // 006 Measured or calculated
-    @UiField
-    FormGroup measuredForm;
+//    @UiField
+//    FormGroup measuredForm; // removed
 
     // 007 Calculation method and parameters
-    @UiField
-    FormGroup calculationMethodForm;
+//    @UiField
+//    FormGroup calculationMethodForm;
 
     // 008 Sampling instrument
     @UiField
@@ -170,8 +180,8 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //    FormGroup fullVariableNameForm;
 
     // 045 Method reference (citation)
-    @UiField
-    FormGroup referenceMethodForm;
+//    @UiField
+//    FormGroup referenceMethodForm;
 
 //    // 001 Variable abbreviation in data files
 //    @UiField
@@ -194,12 +204,12 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //    Modal unitsModal;
 
     // 006 Measured or calculated
-    @UiField
-    Modal measuredModal;
+//    @UiField
+//    Modal measuredModal;
 
     // 007 Calculation method and parameters
-    @UiField
-    Modal calculationMethodModal;
+//    @UiField
+//    Modal calculationMethodModal;
 
     // 008 Sampling instrument
     @UiField
@@ -238,8 +248,8 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //    Modal fullVariableNameModal;
 
     // 045 Method reference (citation)
-    @UiField
-    Modal referenceMethodModal;
+//    @UiField
+//    Modal referenceMethodModal;
 
 
     @UiField
@@ -304,7 +314,8 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
     ClientFactory clientFactory = GWT.create(ClientFactory.class);
     EventBus eventBus = clientFactory.getEventBus();
 
-    InstrumentSuggestOracle instrumentSuggestOracle = new InstrumentSuggestOracle();
+    SamplingSuggestOracle samplingSuggestOracle = new SamplingSuggestOracle();
+    Co2InstrumentSuggestOracle co2InstrumentSuggestOracle = new Co2InstrumentSuggestOracle();
     ObservationTypeSuggestOracle observationTypeOracle = new ObservationTypeSuggestOracle();
 
     interface VariablePanelUiBinder extends UiBinder<HTMLPanel, Co2CommonVariablePanel> {
@@ -314,8 +325,9 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 
     public Co2CommonVariablePanel() {
 
-        samplingInstrument = new SuggestBox(instrumentSuggestOracle);
-        analyzingInstrument = new SuggestBox(instrumentSuggestOracle);
+        observationType = new SuggestBox(observationTypeOracle);
+        samplingInstrument = new SuggestBox(samplingSuggestOracle);
+        analyzingInstrument = new SuggestBox(co2InstrumentSuggestOracle);
         samplingInstrument.getValueBox().addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
@@ -333,7 +345,6 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
                 }
             }
         });
-//        observationType = new SuggestBox(observationTypeOracle);
 
         initWidget(ourUiBinder.createAndBindUi(this));
 
@@ -356,7 +367,7 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
         measuredValues.add("Measured");
         measuredNames.add("Calculated");
         measuredValues.add("Calculated");
-        measured.init("Measured or Calculated ", measuredNames, measuredValues);
+//        measured.init("Measured or Calculated ", measuredNames, measuredValues);
 
         // qcApplied
         List<String> qcAppliedNames = new ArrayList<String>();
@@ -371,8 +382,8 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //        observationTypeModal.setTitle("");
 //        manipulationMethodModal.setTitle("");
 //        observationDetailModal.setTitle("");
-        measuredModal.setTitle("");
-        calculationMethodModal.setTitle("");
+//        measuredModal.setTitle("");
+//        calculationMethodModal.setTitle("");
         samplingInstrumentModal.setTitle("");
         analyzingInstrumentModal.setTitle("");
         detailedInformationModal.setTitle("");
@@ -382,7 +393,7 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
         researcherNameModal.setTitle("");
         researcherInstitutionModal.setTitle("");
 //        fullVariableNameModal.setTitle("");
-        referenceMethodModal.setTitle("");
+//        referenceMethodModal.setTitle("");
 
         qcSchemeName.setTitle("");
         qcVariableName.setTitle("");
@@ -409,9 +420,11 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 
     void reset() {
 //        observationDetail.reset();
-        measured.reset();
+//        measured.reset();
+        form.reset();
         qcApplied.reset();
     }
+
     public void show(Variable variable) {
         _displayedVariable = variable;
 //        if ( variable.getAbbreviation() != null ) {
@@ -425,26 +438,26 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //        if ( variable.getManipulationMethod() != null ) {
 //            manipulationMethod.setText(variable.getManipulationMethod());
 //        }
-//        if ( variable.getObservationType() != null ) {
-//            observationType.setText(variable.getObservationType());
-//        }
+        if ( variable.getObservationType() != null ) {
+            observationType.setText(variable.getObservationType());
+        }
 //        if ( variable.getUnits() != null ) {
 //            units.setText(variable.getUnits());
 //        }
-        if ( variable.getMeasured() != null ) {
-            measured.setSelected(variable.getMeasured());
-        } else {
-            measured.reset();
-        }
+//        if ( variable.getMeasured() != null ) {
+//            measured.setSelected(variable.getMeasured());
+//        } else {
+//            measured.reset();
+//        }
         if ( variable.getSamplingInstrument() != null ) {
             samplingInstrument.setText(variable.getSamplingInstrument());
         }
         if ( variable.getAnalyzingInstrument() != null ) {
             analyzingInstrument.setText(variable.getAnalyzingInstrument());
         }
-        if ( variable.getCalculationMethod() != null ) {
-            calculationMethod.setText(variable.getCalculationMethod());
-        }
+//        if ( variable.getCalculationMethod() != null ) {
+//            calculationMethod.setText(variable.getCalculationMethod());
+//        }
         if ( variable.getDetailedInformation() != null ) {
             detailedInformation.setText(variable.getDetailedInformation());
         }
@@ -466,9 +479,9 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //        if ( variable.getFullVariableName() != null ) {
 //            fullVariableName.setText(variable.getFullVariableName());
 //        }
-        if ( variable.getReferenceMethod() != null ) {
-            referenceMethod.setText(variable.getReferenceMethod());
-        }
+//        if ( variable.getReferenceMethod() != null ) {
+//            referenceMethod.setText(variable.getReferenceMethod());
+//        }
 
         if ( variable.getQcSchemeName() != null ) {
             qcSchemeName.setText(variable.getQcSchemeName());
@@ -485,7 +498,6 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
         if ( variable.getAnalyzingInformation() != null ) {
             analyzingInformation.setText(variable.getAnalyzingInformation());
         }
-
 
         if ( variable.getIntakeDepth() != null ) {
             intakeDepth.setText(variable.getIntakeDepth());
@@ -506,22 +518,22 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
     }
     public Variable fillCommonVariable(Variable commonVariable) {
 //        commonVariable.setAbbreviation(abbreviation); // .getText());
-        commonVariable.setObservationType(observationType); //.getText());
+        commonVariable.setObservationType(observationType.getText()); //.getText());
 //        commonVariable.setManipulationMethod(manipulationMethod.getText());
 //        commonVariable.setObservationDetail(observationDetail.getValue());
 //        commonVariable.setUnits(units.getText());
-        commonVariable.setMeasured(measured.getValue());
-        commonVariable.setCalculationMethod(calculationMethod.getValue());
+//        commonVariable.setMeasured(measured.getValue());
+//        commonVariable.setCalculationMethod(calculationMethod.getValue());
         commonVariable.setSamplingInstrument(samplingInstrument.getText());
         commonVariable.setAnalyzingInstrument(analyzingInstrument.getText());
         commonVariable.setDetailedInformation(detailedInformation.getText());
         commonVariable.setFieldReplicate(fieldReplicate.getText());
         commonVariable.setUncertainty(uncertainty.getText());
         commonVariable.setQcApplied(qcApplied.getValue());
-//        commonVariable.setResearcherName(researcherName.getText());
+        commonVariable.setResearcherName(researcherName.getText());
         commonVariable.setResearcherInstitution(researcherInstitution.getText());
 //        commonVariable.setFullVariableName(fullVariableName.getText());
-        commonVariable.setReferenceMethod(referenceMethod.getText());
+//        commonVariable.setReferenceMethod(referenceMethod.getText());
 
         commonVariable.setQcSchemeName(qcSchemeName.getText());
         commonVariable.setQcVariableName(qcVariableName.getText());
@@ -542,17 +554,17 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //                   isDirty(manipulationMethod, original.getManipulationMethod() ) ||
 //                   isDirty(observationDetail.getValue(), original.getObservationDetail() ) ||
 //                   isDirty(units, original.getUnits() ) ||
-                   isDirty(measured.getValue(), original.getMeasured() ) ||
+//                   isDirty(measured.getValue(), original.getMeasured() ) ||
                    isDirty(samplingInstrument, original.getSamplingInstrument() ) ||
                    isDirty(analyzingInstrument, original.getAnalyzingInstrument() ) ||
-                   isDirty(calculationMethod, original.getCalculationMethod() ) ||
+//                   isDirty(calculationMethod, original.getCalculationMethod() ) ||
                    isDirty(detailedInformation, original.getDetailedInformation() ) ||
                    isDirty(fieldReplicate, original.getFieldReplicate() ) ||
                    isDirty(uncertainty, original.getUncertainty() ) ||
                    isDirty(qcApplied.getValue(), original.getQcApplied() ) ||
                    isDirty(researcherName, original.getResearcherName() ) ||
                    isDirty(researcherInstitution, original.getResearcherInstitution() ) ||
-                   isDirty(referenceMethod, original.getReferenceMethod() ) ||
+//                   isDirty(referenceMethod, original.getReferenceMethod() ) ||
                    isDirty(qcSchemeName, original.getQcSchemeName() ) ||
                    isDirty(qcVariableName, original.getQcVariableName() ) ||
                    isDirty(sopChanges, original.getSopChanges() ) ||
@@ -562,7 +574,7 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
                    isDirty(intakeLocation, original.getIntakeLocation() );
         return isDirty;
     }
-    public boolean isDirty() {
+    public boolean hasContent() {
         // Don't check abbreviation and full name for Big5 since they are filled automatically.
 //        if ( !isBig5 ) {
 ////            if (abbreviation.getText() != null && !abbreviation.getText().isEmpty() ) {
@@ -581,8 +593,8 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
 //            return true;
 //        if (units.getText().trim() != null && !units.getValue().isEmpty() )
 //            return true;
-        if (measured.getValue() != null && !measured.getValue().isEmpty() )
-            return true;
+//        if (measured.getValue() != null && !measured.getValue().isEmpty() )
+//            return true;
         if (samplingInstrument.getText().trim() != null && !samplingInstrument.getValue().isEmpty() )
             return true;
         if (analyzingInstrument.getText().trim() != null && !analyzingInstrument.getValue().isEmpty() )
@@ -599,8 +611,8 @@ public class Co2CommonVariablePanel extends Composite implements GetsDirty<Varia
             return true;
         if (researcherInstitution.getText().trim() != null && !researcherInstitution.getValue().isEmpty() )
             return true;
-        if (referenceMethod.getText().trim() != null && !referenceMethod.getValue().isEmpty() )
-            return true;
+//        if (referenceMethod.getText().trim() != null && !referenceMethod.getValue().isEmpty() )
+//            return true;
 
         if (qcSchemeName.getText().trim() != null && !qcSchemeName.getValue().isEmpty() )
             return true;

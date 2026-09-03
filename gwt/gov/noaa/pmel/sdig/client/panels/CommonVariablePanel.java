@@ -570,7 +570,7 @@ public class CommonVariablePanel extends Composite implements GetsDirty<Variable
     public boolean isDirty(Variable original) {
         boolean isDirty;
         isDirty = original == null ?
-                  isDirty() :
+                  hasContent() :
                    // Don't check abbreviation and full name since they are filled automatically.
                    isDirty(observationType, original.getObservationType() ) ||
                    isDirty(manipulationMethod, original.getManipulationMethod() ) ||
@@ -595,7 +595,7 @@ public class CommonVariablePanel extends Composite implements GetsDirty<Variable
                    isDirty(intakeLocation, original.getIntakeLocation() );
         return isDirty;
     }
-    public boolean isDirty() {
+    public boolean hasContent() {
         // Don't check abbreviation and full name for Big5 since they are filled automatically.
         if ( !isBig5 ) {
             if (abbreviation.getText() != null && !abbreviation.getText().isEmpty() ) {

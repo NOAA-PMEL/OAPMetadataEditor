@@ -1,6 +1,6 @@
 <ui:UiBinder xmlns:ui='urn:ui:com.google.gwt.uibinder'
              xmlns:g='urn:import:com.google.gwt.user.client.ui'
-             xmlns:b='urn:import:org.gwtbootstrap3.client.ui'>
+             xmlns:b='urn:import:org.gwtbootstrap3.client.ui' xmlns:v="http://www.w3.org/1999/html">
 
     <ui:style src="app.css"> <!-- it seems bootstrap elements can't see these. -->
         .paddingTop {
@@ -14,34 +14,47 @@
     <g:HTMLPanel>
 
         <b:Navbar visible="false" >
-            <b:Button pull="LEFT" ui:field="toggle" icon="BARS" iconSize="LARGE" type="DEFAULT" marginTop="8" marginRight="10">
+            <b:Button pull="LEFT" ui:field="toggle" icon="BARS" iconSize="LARGE" type="DEFAULT" marginTop="14" marginLeft="8
+" marginRight="10">
 
             </b:Button>
             <b:NavbarHeader>
 
-                    <b:Image  pull="LEFT" pixelSize="60,60" url="images/NOAA_logo.svg"/>
-                    <b:NavbarBrand>SOCAT Metadata Editor</b:NavbarBrand>
+                    <b:Image addStyleNames="header-images" pull="LEFT" pixelSize="60,60" url="images/NOAA_logo.svg"/>
+                    <b:Image addStyleNames="header-images" pull="LEFT" pixelSize="102,60" url="images/cropped-socat_cat.png"/>
+                    <b:NavbarBrand addStyleNames="push-down-20" >SOCAT Metadata Editor</b:NavbarBrand>
             </b:NavbarHeader>
             <!-- TODO define help resources -->
             <!-- b:NavbarLink marginTop="16" marginRight="10" pull="RIGHT">Help</b:NavbarLink -->
+                <g:HorizontalPanel visible="false" addStyleNames="search_box" >
+                    <b:Button ui:field="feedbackButton" title="Provide Feedback" text="Provide Feedback" />
+                    <!--
+                    <b:Button title="bsearch" icon="SEARCH"/>
+                    <g:Button ui:field="searchButton" title="search"  /> <!-X-stylePrimaryName="search_button" -X->
+                    <b:TextBox placeholder="search" ui:field="searchBox"></b:TextBox>
+                    -->
+                </g:HorizontalPanel>
         </b:Navbar>
         <b:Navbar visible="false"
+                  addStyleNames="{style.nav_bar_bottom}"
                   position="FIXED_BOTTOM">
-            <b:PanelBody pull="RIGHT">
+            <b:PanelBody addStyleNames="{style.bottom_link_panel}" pull="RIGHT">
                 <b:html.UnorderedList inline="true">
                     <b:Anchor href="mailto:Linus.Kamb@noaa.gov" title="Contact" text="Contact"></b:Anchor>
                     <b:Icon marginRight="8" marginLeft="8" type="ELLIPSIS_V"></b:Icon>
-                    <b:Anchor target="_blank" href="http://www.commerce.gov" title="The United States Department of Commerce" text="DOC"></b:Anchor>
+                    <b:Anchor target="_blank" href="https://socat.info" title="SOCAT info page" text="SOCAT"></b:Anchor>
+                    <b:Icon marginRight="8" marginLeft="8" type="ELLIPSIS_V"></b:Icon>
+                    <b:Anchor target="_blank" href="https://www.commerce.gov" title="The United States Department of Commerce" text="DOC"></b:Anchor>
                     <b:Icon marginRight="8" marginLeft="8" type="ELLIPSIS_V"></b:Icon>
                     <b:Anchor target="_blank" text=" NOAA" href="http://www.noaa.gov" title="The National Oceanographic and Atmospheric Administration"></b:Anchor>
                     <b:Icon marginRight="8" marginLeft="8" type="ELLIPSIS_V"></b:Icon>
-                    <b:Anchor target="_blank" href="http://www.research.noaa.gov/" title="Department of Commerce &gt; NOAA &gt; Office of Oceanic and Atmospheric Research" text=" OAR"></b:Anchor>
+                    <b:Anchor target="_blank" href="https://www.research.noaa.gov/" title="Department of Commerce &gt; NOAA &gt; Office of Oceanic and Atmospheric Research" text=" OAR"></b:Anchor>
                     <b:Icon marginRight="8" marginLeft="8" type="ELLIPSIS_V"></b:Icon>
-                    <b:Anchor target="_blank" href="http://www.pmel.noaa.gov" title="Pacific Marine Environmental Laboratory" text=" PMEL"></b:Anchor>
+                    <b:Anchor target="_blank" href="https://www.pmel.noaa.gov" title="Pacific Marine Environmental Laboratory" text=" PMEL"></b:Anchor>
                     <b:Icon marginRight="8" marginLeft="8" type="ELLIPSIS_V"></b:Icon>
-                    <b:Anchor target="_blank" href="http://www.noaa.gov/privacy.html" title="" text=" Privacy Policy"></b:Anchor>
+                    <b:Anchor target="_blank" href="https://www.noaa.gov/protecting-your-privacy" title="NOAA privacy policy" text=" Privacy Policy"></b:Anchor>
                     <b:Icon marginRight="8" marginLeft="8" type="ELLIPSIS_V"></b:Icon>
-                    <b:Anchor target="_blank" href="http://www.noaa.gov/disclaimer.html" title="" text=" Disclaimer"></b:Anchor>
+                    <b:Anchor target="_blank" href="https://www.noaa.gov/disclaimer" title="" text=" Disclaimer"></b:Anchor>
                 </b:html.UnorderedList>
             </b:PanelBody>
         </b:Navbar>
@@ -50,12 +63,15 @@
             <b:Row>
                 <b:Column size="XS_3 SM_4 MD_3" pull="LEFT" ui:field="nav">
                     <b:NavPills stacked="true">
+                        <b:AnchorListItem ui:field="citationLink">Citation Information</b:AnchorListItem>
                         <b:AnchorListItem ui:field="submittersLink">Data Submitter</b:AnchorListItem>
                         <b:AnchorListItem ui:field="investigatorsLink">Investigators</b:AnchorListItem>
-                        <b:AnchorListItem ui:field="citationLink">Citation Information</b:AnchorListItem>
                         <b:AnchorListItem ui:field="timeAndLocationLink">Time and Location Information</b:AnchorListItem>
                         <b:AnchorListItem ui:field="fundingLink">Funding</b:AnchorListItem>
                         <b:AnchorListItem ui:field="platformsLink">Platforms</b:AnchorListItem>
+                        <b:AnchorListItem visible="true" ui:field="sstLink">Sea Surface Temperature</b:AnchorListItem>
+                        <b:AnchorListItem visible="true" ui:field="sspLink">Sea Surface Pressure</b:AnchorListItem>
+                        <b:AnchorListItem visible="true" ui:field="salLink">Salinity</b:AnchorListItem>
                         <b:AnchorListItem ui:field="co2Link">CO2 Collection Information</b:AnchorListItem>
                         <b:AnchorListItem ui:field="dicLink">DIC</b:AnchorListItem>
                         <b:AnchorListItem ui:field="taLink">TA</b:AnchorListItem>
@@ -105,9 +121,9 @@
 <!--                    <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalResearcherInstitution" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT">-->
                     <g:CaptionPanel addStyleNames="buttonBar" ui:field="buttonBarCaption"/>
                     <b:ButtonGroup addStyleNames="metadata-button-group" justified="true">
-                        <b:ButtonGroup><b:Button ui:field="preview" type="PRIMARY" text="Preview" title="Preview Metadata" icon="EYE"/></b:ButtonGroup>
-                        <b:ButtonGroup><b:Button ui:field="download" type="PRIMARY" text="Download" title="Download Metadata as XML" icon="DOWNLOAD"/></b:ButtonGroup>
-                        <b:ButtonGroup><b:Button ui:field="saveNotify" type="PRIMARY" text="Save" title="Save the current metadata." icon="SAVE"/></b:ButtonGroup>
+                        <b:ButtonGroup visible="true"><b:Button ui:field="preview" type="PRIMARY" text="Preview" title="Preview Metadata" icon="EYE"/></b:ButtonGroup>
+                        <b:ButtonGroup addStyleNames="added_button"><b:Button ui:field="download" type="PRIMARY" text="Download" title="Download Metadata as XML" icon="DOWNLOAD"/></b:ButtonGroup>
+                        <b:ButtonGroup visible="true" addStyleNames="added_button"><b:Button ui:field="saveNotify" type="PRIMARY" text="Validate" title="Validate the current metadata." icon="SAVE"/></b:ButtonGroup>
 <!--                        <b:ButtonGroup><b:Button ui:field="reset" type="PRIMARY" text="Clear All" title="Clear all fields."/></b:ButtonGroup>-->
                     </b:ButtonGroup>
 <!--                    </g:CaptionPanel>-->
@@ -140,7 +156,7 @@
                     <b:Form ui:field="uploadForm" addStyleNames="nav-sidebar" method="POST" encoding="multipart/form-data" action="document/upload">
                         <b:FieldSet>
                             <b:FormGroup>
-                                <b:FormLabel marginTop="15" for="fakeinput">Upload OADS Metadata File (XML, Excel, or CSV)</b:FormLabel>
+                                <b:FormLabel marginTop="15" for="fakeinput">Upload OADS Metadata File<br/>(XML, Excel, or CSV)</b:FormLabel>
                                 <g:HTMLPanel ui:field="fakeinput" addStyleNames="fakeinputposition">
                                     <b:Input ui:field="filename" name="xmlFile" type="FILE" />
                                     <b:InputGroup addStyleNames="inputgroupoverlay">
@@ -157,9 +173,11 @@
                             </g:HTMLPanel>
                         </b:FieldSet>
                     </b:Form>
+                    <g:Anchor addStyleNames="document_location_link" visible="false" ui:field="docLocation" href="http://www.pmel.noaa.gov" title="Document Location" text=" PMEL"></g:Anchor>
                 </b:Column>
                 <b:Column size="XS_9 SM_8 MD_9" ui:field="mainColumn">
-                    <g:HTMLPanel ui:field="main"></g:HTMLPanel>
+                    <g:HTMLPanel ui:field="main">
+                    </g:HTMLPanel>
                 </b:Column>
             </b:Row>
         </b:Container>

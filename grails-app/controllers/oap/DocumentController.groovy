@@ -2,6 +2,7 @@ package oap
 
 import gov.noaa.ncei.oads.xml.v_a0_2_2s.OadsMetadataDocumentType
 import gov.noaa.pmel.excel2oap.Excel2OAP
+import gov.noaa.pmel.tws.util.JWhich
 import grails.converters.JSON
 import org.apache.catalina.core.ApplicationPart
 import org.grails.web.json.JSONArray
@@ -33,6 +34,14 @@ class DocumentController {
 //        DocumentUpdateListener.deleteAll(DocumentUpdateListener.findAll())
 //    }
 
+//    @CompileStatic
+//    def findUserByEmail(String email) {
+//        def criteria = User.createCriteria()
+//        criteria.get {
+//            eq("email", email)
+//        }
+//    }
+
     private Document findDocById(String id) {
         Document doc
         try {
@@ -60,9 +69,13 @@ class DocumentController {
         return doc
     }
     def saveChange() {
-        saveDoc()
+        doSaveDocFrom("saveChange")
     }
     def saveDoc() {
+        doSaveDocFrom("saveDoc")
+    }
+    def doSaveDocFrom(requestMethod) {
+        log.debug("saveDoc from:" + requestMethod)
 //        def sessionFactory
 //        def session = sessionFactory.currentSession
         String id = params.id
@@ -101,9 +114,9 @@ class DocumentController {
 
         DocumentUpdateListener dul = _findDocUpdateListener(doc.datasetIdentifier)
         log.info("DocListener:"+dul)
-        def savedDoc = _saveDoc(doc)
+        def savedDoc = _saveDoc(doc) // , false)  // XXX Remove - testing
         String newId = savedDoc.datasetIdentifier // String.valueOf(savedDoc.id)
-        String documentLocation = _getDocumentLocation(savedDoc, "saveDoc", "getXml")
+        String documentLocation = _getDocumentLocation(savedDoc, requestMethod, "getXml")
         if ( dul != null ) {
             dul.documentId = newId
             dul.documentLocation = documentLocation
@@ -163,13 +176,13 @@ class DocumentController {
         return d
     }
 
-    private def _findDocUpdateListener(String datasetId) {
+    private _findDocUpdateListener(String datasetId) {
         DocumentUpdateListener dul
         dul = DocumentUpdateListener.findByDocumentId(datasetId)
         return dul
     }
 
-    private def _getDocumentIdentifier(String id, Document doc) {
+    private _getDocumentIdentifier(String id, Document doc) {
         def datasetId
         if ( id ) {
             datasetId = id
@@ -183,7 +196,7 @@ class DocumentController {
         }
         return  datasetId
     }
-    private def _findExpocodeAsId(Document doc) {
+    private _findExpocodeAsId(Document doc) {
         String expocode = null
         Citation c = doc.getCitation()
         if ( c ) {
@@ -203,6 +216,21 @@ class DocumentController {
     }
     private synchronized def _generateDatasetId(Document doc) {
         return utilsService.idToShortURL(System.currentTimeMillis())
+    }
+
+    def check() {
+        String id = params.id
+        log.info("check for " + id + " at " + System.currentTimeMillis())
+        Document d = findDocById(id)
+        if ( ! d ) {
+            response.sendError(404, "Document not found for id " + id)
+        } else {
+            StringBuilder output = new StringBuilder("Found Document ").append(id)
+//            return output.toString()
+            response.contentType = 'text/plain'
+            response.outputStream << output.toString()
+            response.outputStream.flush()
+        }
     }
 
     def getDoc() {
@@ -227,7 +255,8 @@ class DocumentController {
             }
         } else {
             log.info("No document found for id : " + id)
-            throw new Exception("No document found for id:"+id)
+            response.sendError(404, "No document found for ID " + id)
+//            throw new Exception("No document found for id:"+id)
 //            render "Document not found."
         }
     }
@@ -295,9 +324,9 @@ class DocumentController {
     private def _getDocumentLocation(Document doc, String requestMethod, String accessMethod) {
         String url = request.getRequestURL().toString()
         log.info("docUrl request:"+url)
-        if ( url.indexOf("www.pmel") > 0 ) {
+        if ( url.indexOf("data.pmel") > 0 ) {
             int contextIdx = url.indexOf(".gov") + 3
-            url = "https://www.pmel.noaa.gov" + url.substring(contextIdx) // url.indexOf("/sdig"))
+            url = "https://data.pmel.noaa.gov" + url.substring(contextIdx) // url.indexOf("/sdig"))
             log.info("docUrl revised:"+url)
         }
 
@@ -383,11 +412,16 @@ class DocumentController {
         String version = rootElem.getAttribute("version")
         if (version) {
             uploadedDoc = oadsXmlService.createMetadataDocumentFromVersionedXml(xdoc, version)
+            if ( !uploadedDoc.source )
+                uploadedDoc.source = Document.DOC_SOURCES.OADS_XML_ME
         } else if (rootElem.getTagName().equals("x_tags")) {
             String ocadsXml = xmlService.translateOme(xml)
             uploadedDoc = xmlService.createDocumentFromLegacyXML(new ByteArrayInputStream(ocadsXml.bytes), "socat")
+            uploadedDoc.source = Document.DOC_SOURCES.OME_XML_ME
+//            uploadedDoc.getCitation().setPurpose("from ome")
         } else {
             uploadedDoc = xmlService.createDocumentFromLegacyXML(new ByteArrayInputStream(xml.bytes))
+            uploadedDoc.source = Document.DOC_SOURCES.OCADS_XML_ME
         }
         return uploadedDoc
     }
@@ -395,7 +429,7 @@ class DocumentController {
     def upload() {
         def datasetId = params.id
 
-        log.info("uploading: " + request.getRequestURL().toString() + " from " + request.getRemoteHost() + " as " + datasetId)
+//        log.info("uploading: " + request.getRequestURL().toString() + " from " + request.getRemoteHost() + " as " + datasetId)
         log.info("User-Agent:"+ request.getHeader("User-Agent"))
 
         String ua = request.getHeader("User-Agent");
@@ -423,6 +457,7 @@ class DocumentController {
                 if ( document.isEmpty()) {
                     throw new IllegalStateException("No metadata found in uploaded document.")
                 }
+                document.source = Document.DOC_SOURCES.SPREADSHEET
             }
 
             if ( document ) {
@@ -563,11 +598,13 @@ class DocumentController {
 //        }
 //    }
 
-    def boolean nullValue(Object o) {
+//    def
+    boolean nullValue(Object o) {
         return o == null || String.valueOf(o).equalsIgnoreCase("null")
     }
 
-    def void makeSocatAdjustments(Document doc) {
+//    def
+    void makeSocatAdjustments(Document doc) {
         List<Co2> co2vars = doc.getCo2vars()
         if ( !co2vars || co2vars.isEmpty() ) {
             log.warn("No CO2 vars for SOCAT document " + doc.getDatasetIdentifier())

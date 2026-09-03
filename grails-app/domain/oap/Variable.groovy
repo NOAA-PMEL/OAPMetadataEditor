@@ -39,6 +39,7 @@ class Variable extends GenericVariable {
         v.titrationType = genV.titrationType
         v.intakeDepth = genV.intakeDepth
         v.dryingMethod = genV.dryingMethod
+        v.equilibratorClass = genV.equilibratorClass
         v.equilibratorType = genV.equilibratorType
         v.equilibratorVolume = genV.equilibratorVolume
         v.gasFlowRate = genV.gasFlowRate

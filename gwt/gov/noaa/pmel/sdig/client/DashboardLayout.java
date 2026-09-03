@@ -1,24 +1,17 @@
 package gov.noaa.pmel.sdig.client;
 
 import com.google.gwt.core.client.GWT;
-import com.google.gwt.dom.client.Style;
-import com.google.gwt.event.dom.client.ClickEvent;
-import com.google.gwt.event.dom.client.ClickHandler;
+import com.google.gwt.dom.client.*;
+import com.google.gwt.event.dom.client.*;
 import com.google.gwt.event.logical.shared.ValueChangeEvent;
 import com.google.gwt.event.logical.shared.ValueChangeHandler;
 import com.google.gwt.event.shared.EventBus;
 import com.google.gwt.uibinder.client.UiBinder;
 import com.google.gwt.uibinder.client.UiField;
 import com.google.gwt.uibinder.client.UiHandler;
-import com.google.gwt.user.client.ui.CaptionPanel;
-import com.google.gwt.user.client.ui.Composite;
-import com.google.gwt.user.client.ui.HTMLPanel;
-import com.google.gwt.user.client.ui.Widget;
-import gov.noaa.pmel.sdig.client.event.NavLink;
-import gov.noaa.pmel.sdig.client.event.SectionSave;
-import gov.noaa.pmel.sdig.client.event.SectionSaveHandler;
-import gov.noaa.pmel.sdig.client.event.SectionUpdater;
-import gov.noaa.pmel.sdig.client.event.SectionUpdaterHandler;
+import com.google.gwt.user.client.Window;
+import com.google.gwt.user.client.ui.*;
+import gov.noaa.pmel.sdig.client.event.*;
 
 import org.gwtbootstrap3.client.ui.AnchorListItem;
 import org.gwtbootstrap3.client.ui.Button;
@@ -28,11 +21,26 @@ import org.gwtbootstrap3.client.ui.Input;
 import org.gwtbootstrap3.client.ui.TextBox;
 import org.gwtbootstrap3.client.ui.constants.IconType;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Created by rhs on 2/27/17.
  */
 public class DashboardLayout extends Composite {
 
+    @UiField
+    Anchor docLocation;
+
+    @UiField
+    Button feedbackButton;
+
+//    @UiField
+//    com.google.gwt.user.client.ui.Button searchButton;
+//
+//    @UiField
+//    TextBox searchBox;
+//
     @UiField
     Button saveNotify;
 
@@ -73,13 +81,22 @@ public class DashboardLayout extends Composite {
     AnchorListItem platformsLink;
 
     @UiField
+    AnchorListItem sstLink;
+
+    @UiField
+    AnchorListItem sspLink;
+
+    @UiField
+    AnchorListItem salLink;
+
+    @UiField
     AnchorListItem co2Link;
 
     @UiField
     AnchorListItem dicLink;
 
     @UiField
-    AnchorListItem taLink;;
+    AnchorListItem taLink;
 
     @UiField
     AnchorListItem phLink;
@@ -102,7 +119,11 @@ public class DashboardLayout extends Composite {
 //    SimpleEventBus yellowBus = new SimpleEventBus();
 
     @UiField
+//    ScrollPanel main;
     HTMLPanel main;
+
+//    @UiField
+//    ScrollPanel main;
 
     @UiField
     Input filename;
@@ -119,6 +140,32 @@ public class DashboardLayout extends Composite {
     @UiField
     CaptionPanel buttonBarCaption;
 
+    Map<String, AnchorListItem> navLinksMap = new HashMap();
+    String currentActiveSection = null;
+
+    public String getCurrentActiveSection() {
+        return currentActiveSection;
+    }
+
+    public void setDocumentLocation(String datasetId) {
+        OAPMetadataEditor.logToConsole("Layout: (NOT) Setting document location: " + datasetId);
+        if ( true )
+            return;
+        if ( datasetId == null ) {
+            docLocation.setVisible(false);
+        } else  {
+            String href = Window.Location.getHref();
+            if ( href.indexOf("?") > 0 ) {
+                href = href.substring(0, href.indexOf("?"));
+            }
+            href = href + "?id=" + datasetId;
+            docLocation.setHref(href);
+            docLocation.setText("Document: " + href);
+            docLocation.setTitle(href);
+            docLocation.setVisible(true);
+        }
+    }
+
     interface DashboardLayoutUiBinder extends UiBinder<HTMLPanel, DashboardLayout> {
     }
 
@@ -134,7 +181,13 @@ public class DashboardLayout extends Composite {
 
         // sets all the nav link's text (possibly overriding the .ui.xml) so the are all from Constants file
         setNavLinkNames();
-
+//          All this to push the (not currently visible) Send Feedback button to the right...
+//        HorizontalPanel panel = (HorizontalPanel) feedbackButton.getParent();
+//        Element panelElement = panel.getElement();
+//        TableElement tableElement = (TableElement) panelElement;
+//        NodeList rows = tableElement.getRows();
+//        TableRowElement row = (TableRowElement)rows.getItem(0);
+//        ((TableCellElement)row.getCells().getItem(0)).setAlign("right");
         this.isSocat = asSocat;
         buttonBarCaption.setCaptionHTML("Metadata");
         filename.addStyleName("disappear");
@@ -156,7 +209,7 @@ public class DashboardLayout extends Composite {
         filebutton.getElement().getStyle().setCursor(Style.Cursor.POINTER);
         filebutton.addStyleName("over");
         fakeinput.addStyleName("fakeinputposition");
-        faketextbox.addStyleName("overright");
+//        faketextbox.addStyleName("overright");
 
         investigatorsLink.addClickHandler(new ClickHandler() {
             @Override
@@ -194,13 +247,16 @@ public class DashboardLayout extends Composite {
                 eventBus.fireEventFromSource(new NavLink(), platformsLink);
             }
         });
-        co2Link.addClickHandler(new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                eventBus.fireEventFromSource(new NavLink(), co2Link);
-            }
-        });
         co2Link.setVisible(isSocat);
+//        co2Link.addClickHandler(new ClickHandler() {
+//            @Override
+//            public void onClick(ClickEvent event) {
+//                eventBus.fireEventFromSource(new NavLink(), co2Link);
+//            }
+//        });
+        sstLink.setVisible(false);
+        sspLink.setVisible(false); // Need to ask about this. XXX isSocat);
+        salLink.setVisible(false);
         dicLink.setVisible(!isSocat);
         dicLink.addClickHandler(new ClickHandler() {
             @Override
@@ -264,8 +320,14 @@ public class DashboardLayout extends Composite {
             }
         });
 
-
-
+//        searchBox.addKeyUpHandler(new KeyUpHandler() {
+//            @Override
+//            public void onKeyUp(KeyUpEvent event) {
+//                if (event.getNativeKeyCode() == KeyCodes.KEY_ENTER) {
+//                    searchFor(searchBox.getText());
+//                }
+//            }
+//        });
         preview.addClickHandler(new ClickHandler() {
             @Override
             public void onClick(ClickEvent event) {
@@ -291,7 +353,8 @@ public class DashboardLayout extends Composite {
             @Override
             public void onClick(ClickEvent event) {
                 OAPMetadataEditor.logToConsole("reset:"+event);
-                showConfirmationDialog("This will clear all metadata fields.");
+                // alert shown in OAPMetadataEditor.eventBus.clickHandler
+//                showConfirmationDialog("This will clear all metadata fields.");
                 eventBus.fireEventFromSource(event, reset);
             }
         });
@@ -310,32 +373,64 @@ public class DashboardLayout extends Composite {
         });
     }
 
+//    void searchFor(String searchText) {
+//        OAPMetadataEditor.logToConsole("searchFor:"+searchText);
+//        eventBus.fireEventFromSource(new Search(Constants.SEARCH, "ID"), searchBox);
+//    }
     @UiHandler({"submittersLink","investigatorsLink","citationLink", "timeAndLocationLink", "fundingLink", "platformsLink",
-                "co2Link",  // CO2Common
+                "sstLink", "salLink", "sspLink", "co2Link",  // CO2Common
                 "dicLink", "taLink", "phLink", "pco2aLink", "pco2dLink",  // in case it gets switched to OADS view.
                 "genericVariableLink"})
     public void onNavClick(ClickEvent clickEvent) {
         OAPMetadataEditor.debugLog("nav click:"+clickEvent.getSource());
-        OAPMetadataEditor.saveDocumentChange();
+        org.gwtbootstrap3.client.ui.Anchor anchor =
+                (org.gwtbootstrap3.client.ui.Anchor)clickEvent.getSource();
+        String navSection = anchor.getText();
+        AnchorListItem navLink = navLinksMap.get(navSection);
+        eventBus.fireEventFromSource(new NavLink(), navLink);
+
+//        OAPMetadataEditor.saveDocumentChange();
     }
     private void setNavLinkNames() {
         submittersLink.setText(Constants.SECTION_SUBMITTER);
+        navLinksMap.put(Constants.SECTION_SUBMITTER, submittersLink);
         investigatorsLink.setText(Constants.SECTION_INVESTIGATOR);
+        navLinksMap.put(Constants.SECTION_INVESTIGATOR, investigatorsLink);
         citationLink.setText(Constants.SECTION_CITATION);
+        navLinksMap.put(Constants.SECTION_CITATION, citationLink);
         timeAndLocationLink.setText(Constants.SECTION_TIMEANDLOCATION);
+        navLinksMap.put(Constants.SECTION_TIMEANDLOCATION, timeAndLocationLink);
         fundingLink.setText(Constants.SECTION_FUNDING);
+        navLinksMap.put(Constants.SECTION_FUNDING, fundingLink);
         platformsLink.setText(Constants.SECTION_PLATFORMS);
+        navLinksMap.put(Constants.SECTION_PLATFORMS, platformsLink);
+        sstLink.setText(Constants.SECTION_SST);
+        navLinksMap.put(Constants.SECTION_SST, sstLink);
+        sspLink.setText(Constants.SECTION_SSP);
+        navLinksMap.put(Constants.SECTION_SSP, sspLink);
+        salLink.setText(Constants.SECTION_SALINITY);
+        navLinksMap.put(Constants.SECTION_SALINITY, salLink);
         co2Link.setText(Constants.SECTION_CO2);
+        navLinksMap.put(Constants.SECTION_CO2, co2Link);
         dicLink.setText(Constants.SECTION_DIC);
+        navLinksMap.put(Constants.SECTION_DIC, dicLink);
         taLink.setText(Constants.SECTION_TA);
+        navLinksMap.put(Constants.SECTION_TA, taLink);
         phLink.setText(Constants.SECTION_PH);
+        navLinksMap.put(Constants.SECTION_PH, phLink);
         pco2aLink.setText(Constants.SECTION_PCO2A);
+        navLinksMap.put(Constants.SECTION_PCO2A, pco2aLink);
         pco2dLink.setText(Constants.SECTION_PCO2D);
+        navLinksMap.put(Constants.SECTION_PCO2D, pco2dLink);
         genericVariableLink.setText(Constants.SECTION_GENERIC);
+        navLinksMap.put(Constants.SECTION_GENERIC, genericVariableLink);
     }
 
     void setIsSocat(boolean socat) {
         isSocat = socat;
+        sstLink.setVisible(false);
+        sspLink.setVisible(false);
+        salLink.setVisible(false);
         co2Link.setVisible(isSocat);
         dicLink.setVisible(!isSocat);
         taLink.setVisible(!isSocat);
@@ -482,33 +577,35 @@ public class DashboardLayout extends Composite {
     public void sethighlight(String section, String highlightStyle) {
         if (section.equals(Constants.SECTION_DOCUMENT)) {
             return;
-        } else if ( section.equals(Constants.SECTION_INVESTIGATOR) ) {
-            investigatorsLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_SUBMITTER) ) {
-            submittersLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_CITATION) ) {
-            citationLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_TIMEANDLOCATION) ) {
-            timeAndLocationLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_FUNDING) ) {
-            fundingLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_PLATFORMS) ) {
-            platformsLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_DIC)) {
-            dicLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_TA) ) {
-            taLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_PH) ) {
-            phLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_CO2) ) {
-            co2Link.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_PCO2A) ) {
-            pco2aLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_PCO2D) ) {
-            pco2dLink.addStyleName(highlightStyle);
-        } else if ( section.equals(Constants.SECTION_GENERIC) ) {
-            genericVariableLink.addStyleName(highlightStyle);
         }
+        navLinksMap.get(section).setStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_INVESTIGATOR) ) {
+//            investigatorsLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_SUBMITTER) ) {
+//            submittersLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_CITATION) ) {
+//            citationLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_TIMEANDLOCATION) ) {
+//            timeAndLocationLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_FUNDING) ) {
+//            fundingLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_PLATFORMS) ) {
+//            platformsLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_DIC)) {
+//            dicLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_TA) ) {
+//            taLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_PH) ) {
+//            phLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_CO2) ) {
+//            co2Link.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_PCO2A) ) {
+//            pco2aLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_PCO2D) ) {
+//            pco2dLink.addStyleName(highlightStyle);
+//        } else if ( section.equals(Constants.SECTION_GENERIC) ) {
+//            genericVariableLink.addStyleName(highlightStyle);
+//        }
 
 //        if ( section.equals(Constants.SECTION_INVESTIGATOR) ) {
 //            investigatorsLink.addStyleName(highlightStyle);
@@ -713,49 +810,34 @@ public class DashboardLayout extends Composite {
     public void resetFileForm() {
         uploadForm.reset();
     }
+    public void setActive(String section, Composite panel) {
+        setActive(section);
+        setMain(panel);
+    }
     public void setActive(String section) {
-        investigatorsLink.setActive(false);
-        submittersLink.setActive(false);
-        citationLink.setActive(false);
-        timeAndLocationLink.setActive(false);
-        fundingLink.setActive(false);
-        platformsLink.setActive(false);
-        dicLink.setActive(false);
-        taLink.setActive(false);
-        phLink.setActive(false);
-        co2Link.setActive(false);
-        pco2aLink.setActive(false);
-        pco2dLink.setActive(false);
-        genericVariableLink.setActive(false);
-        if ( section.equals(Constants.SECTION_INVESTIGATOR) ) {
-            investigatorsLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_SUBMITTER) ) {
-            submittersLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_CITATION) ) {
-            citationLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_TIMEANDLOCATION) ) {
-            timeAndLocationLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_FUNDING) ) {
-            fundingLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_PLATFORMS) ) {
-            platformsLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_DIC)) {
-            dicLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_TA) ) {
-            taLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_PH) ) {
-            phLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_CO2) ) {
-            co2Link.setActive(true);
-        } else if ( section.equals(Constants.SECTION_PCO2A) ) {
-            pco2aLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_PCO2D) ) {
-            pco2dLink.setActive(true);
-        } else if ( section.equals(Constants.SECTION_GENERIC) ) {
-            genericVariableLink.setActive(true);
+        OAPMetadataEditor.logToConsole("setActive section: " + section);
+        if ( currentActiveSection != null ) {
+            navLinksMap.get(currentActiveSection).setActive(false);
+            currentActiveSection = null;
+        }
+        if ( section == null || section.isEmpty() ) {
+            OAPMetadataEditor.logToConsole("#### section string to activate is " +
+                    ( section == null ? "null" : "empty" ));
+            return;
+        }
+        AnchorListItem activateLink = navLinksMap.get(section);
+        if (activateLink != null) {
+            activateLink.setActive(true);
+            currentActiveSection = section;
+        } else {
+            OAPMetadataEditor.logToConsole("### NO link found for section: " + section);
         }
     }
     public String getActive() {
+        if ( currentActiveSection != null ) {
+            return currentActiveSection;
+        }
+        OAPMetadataEditor.logToConsole("Didn't find active section. Trying old way...");
         if ( investigatorsLink.isActive() ) return Constants.SECTION_INVESTIGATOR;
         if ( submittersLink.isActive() ) return Constants.SECTION_SUBMITTER;
         if ( citationLink.isActive() ) return Constants.SECTION_CITATION;

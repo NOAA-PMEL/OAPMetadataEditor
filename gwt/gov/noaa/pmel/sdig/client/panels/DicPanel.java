@@ -276,9 +276,9 @@ DIC: Researcher Institution
         return isDirty;
     }
 
-    public boolean isDirty() {
+    public boolean hasContent() {
 
-        if ( common.isDirty() ) {
+        if ( common.hasContent() ) {
             return true;
         }
         if (standardizationTechnique.getText().trim() != null && !standardizationTechnique.getText().isEmpty() ) {

@@ -69,6 +69,8 @@ public class PersonPanel extends Composite implements GetsDirty<Person> {
     @UiField
     Button showInstitutionListButton;
     @UiField
+    FormLabel address1label;
+    @UiField
     TextBox address1;
     @UiField
     TextBox address2;
@@ -96,6 +98,8 @@ public class PersonPanel extends Composite implements GetsDirty<Person> {
     TextBox rid;
     @UiField
     Heading heading;
+    @UiField
+    Heading requiredText;
 
     // Form help items to be customized...
     @UiField
@@ -169,9 +173,12 @@ public class PersonPanel extends Composite implements GetsDirty<Person> {
         idNames.add("OceanExpert ");
         idValues.add("OceanExpert");
         idNames.add("Researcher ID ");
-        idValues.add("Researcher ID");
+        idValues.add("ResearcherID");
         idType.init("Pick an ID Type ", idNames, idValues);
 
+        if ("investigator".equalsIgnoreCase(personType)) {
+            requiredText.setText("(*) Denotes a required field.  -- There must be at least one investigator. -- ");
+        }
         namePopover.setTitle("6.1 Full name of the " + personType + " (First Middle Last).");
         institutionPopover.setTitle("6.2 Affiliated institution of the " + personType + " (e.g. University of Bergen, Norway).");
         addressPopover.setTitle("6.4 Address of the affiliated institution of the " + personType + ".");

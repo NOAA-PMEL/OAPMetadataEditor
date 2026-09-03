@@ -60,37 +60,69 @@
                         -->
                     </b:Row>
 
-                    <b:Row>
-                        <b:Column size="SM_12 MD_6">
-                            <b:FormGroup>
-                                <b:FormLabel for="siteSpecificLon" text="Site Specific Measurement Longitude"></b:FormLabel>
-                                <b:Modal closable="true" b:id="modalSiteSpecificLon" title="12.1 Longitude of sampling site (one station only)  (decimal degrees, negative for Western Hemisphere longitude)."/>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSiteSpecificLon" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextBox ui:field="siteSpecificLon" allowBlank="true" placeholder="decimal degrees, negative for Western Hemisphere longitude" b:id="siteSpecificLon"></b:TextBox>
-                            </b:FormGroup>
-                        </b:Column>
-                        <b:Column size="SM_12 MD_6">
-                            <b:FormGroup>
-                                <b:FormLabel for="siteSpecificLat" text="Site Specific Measurement Latitude"></b:FormLabel>
-                                <b:Modal closable="true" b:id="modalSiteSpecificLat" title="12.2 Latitude of sampling site (one station only)  (decimal degrees, negative for Southern  Hemisphere longitude)."/>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSiteSpecificLat" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextBox ui:field="siteSpecificLat" allowBlank="true" placeholder="decimal degrees, negative for Southern  Hemisphere longitude" b:id="siteSpecificLat"></b:TextBox>
-                            </b:FormGroup>
-                        </b:Column>
-                    </b:Row>
 
                     <!-- GEO START -->
                     <b:Row>
-                        <b:Column size="SM_12 MD_8" offset="MD_2">
-                            <b:Panel>
+                        <b:Column size="SM_12 MD_8" > <!-- offset="MD_2" -->
+                            <b:Panel ui:field="geoExtentsPanel">
                                 <b:PanelHeader>
-                                    <b:Heading size="H3" text="Geographic Extents">
+                                    <b:Heading size="H3" text="Geographic Extents *" addStyleNames="required-field">
                                     <b:Modal closable="true" b:id="modalGeographicExtents" title="Latitude and Longitude values should be entered as decimal degrees, with negative values for South latitudes and West longitudes."/>
                                     <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalGeographicExtents" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                 </b:Heading>
                                 </b:PanelHeader>
                                 <b:PanelBody>
                                     <b:Container width="100%" pull="LEFT">
+                                        <!--
+                                        <b:Row addStyleNames="required-field margin-down-8" >
+                                            <b:Column size="SM_4 MD_6">
+                                                <g:InlineHTML>
+                                                    <span>One of the following is required:<br/></span>
+                                                </g:InlineHTML>
+                                            </b:Column>
+                                        </b:Row>
+                                        <b:Row addStyleNames="ge-section-indent margin-down-8">
+                                            <b:Column size="SM_4 MD_6" >
+                                                <g:InlineHTML >
+                                                    <span>&#x2014; Site Specific Measurement<br/></span>
+                                                </g:InlineHTML>
+                                            </b:Column>
+                                        </b:Row>
+                                        -->
+                                        <b:Row visible="false">
+                                            <b:Column size="SM_4 MD_6">
+                                                <b:FormGroup>
+                                                    <b:FormLabel for="siteLon" text="Longitude (+/- 180º East)"></b:FormLabel>
+                                                    <b:Modal closable="true" b:id="modalSiteSpecificLon" title="12.1 Longitude of sampling site (one station only)  (decimal degrees, negative for Western Hemisphere longitude)."/>
+                                                    <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSiteSpecificLon" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                                    <b:TextBox ui:field="siteLon" allowBlank="true" placeholder="decimal degrees, negative for Western Hemisphere longitude" b:id="siteSpecificLon"></b:TextBox>
+                                                </b:FormGroup>
+                                            </b:Column>
+                                            <b:Column size="SM_4 MD_6">
+                                                <b:FormGroup>
+                                                    <b:FormLabel for="siteLat" text="Latitude (+/- 90º North)"></b:FormLabel>
+                                                    <b:Modal closable="true" b:id="modalSiteSpecificLat" title="12.2 Latitude of sampling site (one station only)  (decimal degrees, negative for Southern  Hemisphere longitude)."/>
+                                                    <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSiteSpecificLat" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                                    <b:TextBox ui:field="siteLat" allowBlank="true" placeholder="decimal degrees, negative for Southern  Hemisphere longitude" b:id="siteSpecificLat"></b:TextBox>
+                                                </b:FormGroup>
+                                            </b:Column>
+                                        </b:Row>
+                                        <b:Row visible="false" >
+                                            <!--
+                                            margin-top: 10px
+                                            margin-left/right: 10%
+                                            margin-bottom: 20px
+                                            border: 1px solid black
+                                            -->
+                                            <g:InlineHTML><hr class="ge-hr"/></g:InlineHTML>
+                                        </b:Row>
+                                        <b:Row addStyleNames="ge-section-indent margin-down-8">
+                                            <b:Column size="SM_4 MD_6"> <!--offset="SM_4 MD_3" -->
+                                                <g:InlineHTML>
+                                                    <span>&#x2014; Geographic Bounds<br/></span>
+                                                </g:InlineHTML>
+                                            </b:Column>
+                                        </b:Row>
                                         <b:Row>
                                             <b:Column offset="SM_4 MD_3" size="SM_4 MD_6">
                                                 <b:FormGroup>
@@ -101,7 +133,7 @@
 <!--                                                    <b:TextBox ui:field="northLat" allowBlank="true" placeholder="North Latitude (-90.000 to 90.000)" b:id="northLat"></b:TextBox>-->
                                                     <b:Modal b:id="modalNorthLat" title="12.5 Northernmost latitude of the sampling (decimal degrees, negative for Southern Hemisphere latitude)" closable="true"/>
                                                     <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalNorthLat" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                                    <b:FormLabel for="northLat" text="Transect Measurement Latitude Northernmost"></b:FormLabel>
+                                                    <b:FormLabel for="northLat" text="Northernmost Latitude (+/- 90º North)"></b:FormLabel>
                                                     <b:TextBox ui:field="northLat" allowBlank="true" placeholder="North Latitude (-90.000 to 90.000)" b:id="northLat"></b:TextBox>
                                                 </b:FormGroup>
                                             </b:Column>
@@ -114,7 +146,7 @@
 <!--                                                    <b:Modal title="9.1 Westernmost longitude of the sampling (decimal degrees, negative for Western Hemisphere longitude)." closable="true" b:id="modalWestLon"/>-->
 <!--                                                    <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalWestLon" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>-->
 <!--                                                    <b:TextBox ui:field="westLon" allowBlank="true" placeholder="West Longitude (-180.000 to 180.000)" b:id="westLon"></b:TextBox>-->
-                                                    <b:FormLabel for="westLon" text="Transect Measurement Longitude Westernmost"></b:FormLabel>
+                                                    <b:FormLabel for="westLon" text="Westernmost Longitude (+/- 180º East)"></b:FormLabel>
                                                     <b:Modal closable="true" b:id="modalWestLon" title="12.3 Westernmost longitude of the sampling (decimal degrees, negative for Western Hemisphere longitude)."/>
                                                     <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalWestLon" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                                     <b:TextBox ui:field="westLon" allowBlank="true" placeholder="West Longitude (-180.000 to 180.000)" b:id="westLon"></b:TextBox>
@@ -127,7 +159,7 @@
 <!--                                                    <b:Modal title="9.2 Easternmost longitude of the sampling (decimal degrees, negative for Western Hemisphere longitude)" closable="true" b:id="modalEastLon"/>-->
 <!--                                                    <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalEastLon" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>-->
 <!--                                                    <b:TextBox ui:field="eastLon" allowBlank="true" placeholder="East Longitude (-180.000 to 180.000)" b:id="eastLon"></b:TextBox>-->
-                                                    <b:FormLabel for="eastLon" text="Transect Measurement Longitude Easternmost"></b:FormLabel>
+                                                    <b:FormLabel for="eastLon" text="Easternmost Longitude (+/- 180º East)"></b:FormLabel>
                                                     <b:Modal closable="true" b:id="modalEastLon" title="12.4 Easternmost longitude of the sampling (decimal degrees, negative for Western Hemisphere longitude)"/>
                                                     <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalEastLon" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                                     <b:TextBox ui:field="eastLon" allowBlank="true" placeholder="East Longitude (-180.000 to 180.000)" b:id="eastLon"></b:TextBox>
@@ -142,7 +174,7 @@
 <!--                                                    <b:Modal title="9.4 Southernmost latitude of the sampling (decimal degrees, negative for Southern Hemisphere latitude)" closable="true" b:id="modalSouthLat"/>-->
 <!--                                                    <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSouthLat" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>-->
 <!--                                                    <b:TextBox ui:field="southLat" allowBlank="true" placeholder="South Latitude (-90.000 to 90.000)" b:id="southLat"></b:TextBox>-->
-                                                    <b:FormLabel for="southLat" text="Transect Measurement Latitude Southernmost"></b:FormLabel>
+                                                    <b:FormLabel for="southLat" text="Southernmost Latitude (+/- 90º North)"></b:FormLabel>
                                                     <b:Modal closable="true" b:id="modalSouthLat" title="12.6 Southernmost latitude of the sampling (decimal degrees, negative for Southern Hemisphere latitude)"/>
                                                     <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSouthLat" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                                     <b:TextBox ui:field="southLat" allowBlank="true" placeholder="South Latitude (-90.000 to 90.000)" b:id="southLat"></b:TextBox>
@@ -156,7 +188,7 @@
                     </b:Row>
                     <!-- GEO END-->
                     <b:Row>
-                        <b:Column size="SM_12 MD_6">
+                        <b:Column size="SM_12 MD_8">
                             <b:FormGroup><!-- OCADS_v7 -->
 <!--                                <b:FormLabel color="#B22222" for="geoNames" text="Geographic Names *"></b:FormLabel>-->
                                 <b:FormLabel for="geoNames" text="Geographic Names"></b:FormLabel>
@@ -165,7 +197,7 @@
                                 <b:TextBox ui:field="geoNames" allowBlank="true" placeholder="Geographic Names" b:id="geoNames"></b:TextBox>
                             </b:FormGroup>
                         </b:Column>
-                        <b:Column size="SM_12 MD_6">
+                        <b:Column size="SM_12 MD_6" visible="false">
                             <b:FormGroup ui:field="organismForm"> <!-- OCADS_v7 -->
                                 <b:FormLabel for="organismLoc" text="Location of Organism Collection (Biological Study Only)"></b:FormLabel>
                                 <b:Modal closable="true" b:id="modalOrganismLoc" title="12 For biological studies, please provide the location of the organism collection here, and use the above bounding box and geographic names for the water collection site."/>
@@ -174,7 +206,7 @@
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
-                    <b:Row>
+                    <b:Row visible="false">
                         <b:Column size="SM_2">
                             <b:Button ui:field="save" type="PRIMARY" text="SAVE TIME &amp; LOCATION"/>
                         </b:Column>

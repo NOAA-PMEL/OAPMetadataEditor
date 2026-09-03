@@ -75,10 +75,13 @@ public class FundingPanel extends Composite implements GetsDirty<Funding> {
     TextBox agencyName;
     @UiField
     TextBox title;
-    @UiField(provided = true)
-    SuggestBox grantNumber;
+//    @UiField(provided = true)
+//    SuggestBox grantNumber;
     @UiField
-    Button showGrantNumberListButton;
+    TextBox grantNumber;
+
+//    @UiField
+//    Button showGrantNumberListButton;
 
     @UiField
     CellTable fundings;
@@ -121,26 +124,26 @@ public class FundingPanel extends Composite implements GetsDirty<Funding> {
     public FundingPanel() {
         ((RestServiceProxy) getFundingService).setResource(getFundingResource);
 
-        grantNumber = new SuggestBox(fundingSuggestOracle);
-        grantNumber.getValueBox().addClickHandler(new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                if ( grantNumber.isSuggestionListShowing()) {
-                    ((SuggestBox.DefaultSuggestionDisplay)grantNumber.getSuggestionDisplay()).hideSuggestions();
-                }
-            }
-        });
-        grantNumber.addSelectionHandler(new SelectionHandler<SuggestOracle.Suggestion>() {
-            @Override
-            public void onSelection(SelectionEvent<SuggestOracle.Suggestion> event) {
-                Object source = event.getSource();
-                SuggestBox grantBox = grantNumber;
-                String grant = grantBox.getText();
-                if ( grant != null && grant.trim().length() > 0 ) {
-                    lookForFundingInfo(grant);
-                }
-            }
-        });
+//        grantNumber = new SuggestBox(fundingSuggestOracle);
+//        grantNumber.getValueBox().addClickHandler(new ClickHandler() {
+//            @Override
+//            public void onClick(ClickEvent event) {
+//                if ( grantNumber.isSuggestionListShowing()) {
+//                    ((SuggestBox.DefaultSuggestionDisplay)grantNumber.getSuggestionDisplay()).hideSuggestions();
+//                }
+//            }
+//        });
+//        grantNumber.addSelectionHandler(new SelectionHandler<SuggestOracle.Suggestion>() {
+//            @Override
+//            public void onSelection(SelectionEvent<SuggestOracle.Suggestion> event) {
+//                Object source = event.getSource();
+//                SuggestBox grantBox = grantNumber;
+//                String grant = grantBox.getText();
+//                if ( grant != null && grant.trim().length() > 0 ) {
+//                    lookForFundingInfo(grant);
+//                }
+//            }
+//        });
 
         initWidget(ourUiBinder.createAndBindUi(this));
 
@@ -396,10 +399,10 @@ public class FundingPanel extends Composite implements GetsDirty<Funding> {
         reset();
     }
 
-    @UiHandler("showGrantNumberListButton")
-    public void setShowGrantNumberListButtonClick(ClickEvent clickEvent) {
-        grantNumber.showSuggestionList();
-    }
+//    @UiHandler("showGrantNumberListButton")
+//    public void setShowGrantNumberListButtonClick(ClickEvent clickEvent) {
+//        grantNumber.showSuggestionList();
+//    }
     @UiHandler("save")
     public void onSave(ClickEvent clickEvent) {
 

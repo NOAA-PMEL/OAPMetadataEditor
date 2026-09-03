@@ -323,8 +323,8 @@ public class Pco2dPanel extends Composite implements GetsDirty<Variable> {
            isDirty(vaporCorrection, original.getVaporCorrection() );
        return isDirty;
     }
-    public boolean isDirty() {
-        if ( common.isDirty() ) {
+    public boolean hasContent() {
+        if ( common.hasContent() ) {
             return true;
         }
         if (freqencyOfStandardization.getText().trim() != null && !freqencyOfStandardization.getText().isEmpty() ) {

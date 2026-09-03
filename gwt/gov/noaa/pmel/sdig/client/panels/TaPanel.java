@@ -301,8 +301,8 @@ public class TaPanel extends Composite implements GetsDirty<Variable> {
             isDirty(titrationType, original.getTitrationType() );
         return isDirty;
     }
-    public boolean isDirty() {
-        if ( common.isDirty() ) {
+    public boolean hasContent() {
+        if ( common.hasContent() ) {
             return true;
         }
         if (standardizationTechnique.getText().trim() != null && !standardizationTechnique.getText().isEmpty() ) {

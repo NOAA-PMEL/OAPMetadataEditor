@@ -7,6 +7,12 @@
     vertical-align: middle;
 }
 
+.border-default {
+    border-color: #ccc;
+}
+.border-error {
+    border-color: #a94442 !important;
+}
 .control-label {
 /*    overflow: hidden;*/
 /*    white-space: nowrap;*/
@@ -20,8 +26,12 @@
     margin-bottom: 5px !important;
 }
 .co2table {
-    margin: 5px;
-    margin-right: 10px !important;
+    margin: 15px;
+    border-width: 2px !important;
+    margin-right: 50px !important;
+}
+.co2table-heading {
+    margin: 0 10px 5px;
 }
 .float_right {
     float: right;
@@ -36,13 +46,54 @@
     padding-left: 0px !important;
     padding-right: 0px !important;
 }
+.expand_common .row {
+    margin-left: -30px !important;
+    margin-right: -30px !important;
+}
 .twentypct {
    width:20%;
 }
 .buttonBar {
    padding-top: 10px;
 }
-
+.added_button {
+    padding-left: 5px;
+}
+.document_location_link {
+    padding-top: 10px;
+    float: right;
+}
+.push-down-20 {
+    margin-top: 15px;
+    font-size: 22px;
+    font-weight: bold;
+    height: 45px !important;
+    color: #3a6aad !important;
+}
+.header-images {
+    padding: 3px;
+}
+.search_box {
+    width: 15%;
+    float: right;
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+}
+/*.search_box td {*/
+/*    align: right;*/
+/*}*/
+.search_button {
+    height: 32px;
+    width: 32px;
+    margin-top: 2px;
+    background-image: url('images/search.png') !important;
+    background-size: cover;
+    background-repeat: no-repeat;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    border-bottom: 1px solid #a0a0a0;
+}
 /*.btn-group-justified > .btn {*/
 /*    width: auto !important;*/
 /*    display: inline-block !important;*/
@@ -51,7 +102,24 @@
 .modal-content, .modal-content blockquote {
     font-size: 1.6rem;
 }
+.no-zoom {
+    height: 100%;
+}
+.required-field {
+    color: #B22222 !important;
+}
 
+.ge-hr {
+    border:1px solid black;
+    margin: 10px 10% 20px 10%;
+}
+
+.margin-down-8 {
+    margin-bottom: 8px;
+}
+.ge-section-indent {
+    margin-left: 5px !important;
+}
 @media (max-width: 767px) {
     /*applied if browser window width is less than or equal to 767px*/
     .metadata-button-group {
@@ -116,6 +184,9 @@
     }
 }
 
+/*.form-control .has-error {
+    border-width: 2px !important;
+}*/
 
 fieldset legend {
    font-size: 110%;
@@ -178,11 +249,11 @@ h1 {
 /*    left: 0px;*/
 /*    !*z-index: 1;*!*/
 /*}*/
-/*.overright {*/
-/*    position: absolute;*/
-/*    top: 0px;*/
-/*    left: 155px;*/
-/*}*/
+.overright {
+    position: absolute;
+    top: 0px;
+    left: 155px;
+}
 .disappear {
     position: relative;
     text-align: right;

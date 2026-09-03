@@ -3,12 +3,22 @@ package oap
 class Document {
 
     public static final String NOT_FOUND = "Not Found"
+    public static enum DOC_SOURCES {
+        OME_XML,
+        OME_XML_ME,
+        OCADS_XML,
+        OCADS_XML_ME,
+        OADS_XML,
+        OADS_XML_ME,
+        SPREADSHEET
+    }
 
     String docType
     String datasetIdentifier
     String lastModified
     transient Long dbId
     transient Long dbVersion
+    String source
 
     List<Platform> platforms
     List<Investigator> investigators
@@ -24,7 +34,11 @@ class Document {
                      ta: Ta,
                      ph: Ph,
                      pco2d: Pco2d,
-                     docType: String]
+                     sst: SST,
+                     ssp: SSP,
+                     sal: Salinity,
+                     docType: String,
+                     source: String]
     static hasMany = [platforms:Platform,
                       investigators: Investigator,
                       variables: Variable,
@@ -43,6 +57,9 @@ class Document {
         ph (cascade: 'all-delete-orphan')
         pco2a (cascade: 'all-delete-orphan')
         pco2d (cascade: 'all-delete-orphan')
+        sst (cascade: 'all-delete-orphan')
+        ssp (cascade: 'all-delete-orphan')
+        sal (cascade: 'all-delete-orphan')
         funding (cascade: 'all-delete-orphan')
     }
     static constraints = {
@@ -58,7 +75,11 @@ class Document {
         ph (nullable: true)
         pco2a (nullable: true)
         pco2d (nullable: true)
+        sst (nullable: true)
+        ssp (nullable: true)
+        sal (nullable: true)
         funding (nullable: true)
+        source (nullable: true, default: "N/A")
     }
 
     def addVariable(Variable v) {
@@ -79,6 +100,15 @@ class Document {
     def addVariable(Pco2d v) {
         pco2d = v
     }
+    def addVariable(SST v) {
+        sst = v
+    }
+    def addVariable(SSP v) {
+        ssp = v
+    }
+    def addVariable(Salinity v) {
+        sal = v
+    }
 
     public boolean isEmpty() {
         return (( dataSubmitter == null ) &&
@@ -89,6 +119,9 @@ class Document {
                 ( ta == null ) &&
                 ( ph == null ) &&
                 ( pco2d == null ) &&
+                ( sst == null ) &&
+                ( ssp == null ) &&
+                ( sal == null ) &&
 
                 ( platforms == null || platforms.isEmpty() ) &&
                 ( investigators == null || investigators.isEmpty()) &&

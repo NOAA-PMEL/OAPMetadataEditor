@@ -28,6 +28,7 @@ Unnamed variables have "Full variable name in addition.
 
 
         -->
+        <b:Form ui:field="form">
             <b:FieldSet>
                 <b:Container width="100%" pull="LEFT">
                     <!-- Keep Drop.
@@ -83,18 +84,27 @@ Unnamed variables have "Full variable name in addition.
                     </b:Row>
 
                     <b:Row>
-                        <b:Column size="SM_12">
+                        <b:Column size="SM_8">
                             <!-- Keep -->
                             <b:FormGroup ui:field="samplingInstrumentForm">
-                                <b:FormLabel for="samplingInstrument" text="Sampling Instrument"></b:FormLabel>
+                                <b:FormLabel for="samplingInstrument" text="Collection Method"></b:FormLabel>
                                 <b:Modal title="" closable="true" ui:field="samplingInstrumentModal" b:id="modalSamplingInstrument"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSamplingInstrument" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                 <b:InputGroup>
-                                    <b:SuggestBox ui:field="samplingInstrument" allowBlank="true" placeholder="Sampling Instrument" b:id="samplingInstrument"></b:SuggestBox>
+                                    <b:SuggestBox ui:field="samplingInstrument" autoSelectEnabled="false" allowBlank="true" placeholder="Collection Method" b:id="samplingInstrument"></b:SuggestBox>
                                     <b:InputGroupButton>
-                                        <b:Button ui:field="showSamplingInstrumentListButton" icon="ANGLE_DOWN" pull="RIGHT" title="Show instrument list"></b:Button>
+                                        <b:Button ui:field="showSamplingInstrumentListButton" tabIndex="-1" icon="ANGLE_DOWN" pull="RIGHT" title="Show instrument list"></b:Button>
                                     </b:InputGroupButton>
                                 </b:InputGroup>
+                            </b:FormGroup>
+                        </b:Column>
+                        <!--<b:Column size="SM_6 MD_3 LG_3"> -->
+                        <b:Column size="SM_4">
+                            <b:FormGroup ui:field="observationTypeForm">
+                                <b:FormLabel for="observationType" text="Observation Type"></b:FormLabel>
+                                <b:Modal title="" closable="true" ui:field="observationTypeModal" b:id="modalObservationType"/>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalObservationType" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <b:SuggestBox ui:field="observationType" allowBlank="true" placeholder="Observation Type" b:id="observationType"></b:SuggestBox>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -128,9 +138,9 @@ Unnamed variables have "Full variable name in addition.
                                 <b:Modal title="" closable="true" ui:field="analyzingInstrumentModal" b:id="modalAnalyzingInstrument"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalAnalyzingInstrument" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                 <b:InputGroup>
-                                    <b:SuggestBox ui:field="analyzingInstrument" allowBlank="true" placeholder="Analyzing Instrument" b:id="analyzingInstrument"></b:SuggestBox>
+                                    <b:SuggestBox ui:field="analyzingInstrument" autoSelectEnabled="false" allowBlank="true" placeholder="Analyzing Instrument" b:id="analyzingInstrument"></b:SuggestBox>
                                     <b:InputGroupButton>
-                                        <b:Button ui:field="showAnalyzingInstrumentListButton" icon="ANGLE_DOWN" pull="RIGHT" title="Show instrument list"></b:Button>
+                                        <b:Button ui:field="showAnalyzingInstrumentListButton" tabIndex="-1" icon="ANGLE_DOWN" pull="RIGHT" title="Show instrument list"></b:Button>
                                     </b:InputGroupButton>
                                 </b:InputGroup>
                             </b:FormGroup>
@@ -157,9 +167,10 @@ Unnamed variables have "Full variable name in addition.
                             </b:FormGroup>
                         </b:Column -->
 
+                    <!--
                     <b:Row>
                         <b:Column size="SM_12 MD_4">
-                            <!--Keep -->
+                            <!-X-Keep -X->
                             <b:FormGroup ui:field="measuredForm">
                                 <b:FormLabel for="measured" text="Measured or Calculated"></b:FormLabel>
                                 <b:Modal title="" closable="true" ui:field="measuredModal" b:id="modalMeasured"/>
@@ -168,7 +179,7 @@ Unnamed variables have "Full variable name in addition.
                             </b:FormGroup>
                         </b:Column>
 
-                        <!-- Keep -->
+                        <!-X- Keep -X->
                         <b:Column size="SM_12 MD_8">
                             <b:FormGroup ui:field="calculationMethodForm">
                                 <b:FormLabel for="calculationMethod" text="Calculation Method and Parameters"></b:FormLabel>
@@ -178,27 +189,28 @@ Unnamed variables have "Full variable name in addition.
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
+                    -->
 
-                    <b:Row>
-                        <b:Column size="SM_12">
-                            <!-- Keep -->
-                            <b:FormGroup ui:field="referenceMethodForm">
-                                <b:FormLabel for="referenceMethod" text="Method Reference (citation)"></b:FormLabel>
-                                <b:Modal title="" closable="true" ui:field="referenceMethodModal" b:id="modalReferenceMethod"/>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalReferenceMethod" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea visibleLines="3" ui:field="referenceMethod" allowBlank="true" placeholder="Method reference (citation)" b:id="referenceMethod"></b:TextArea>
-                            </b:FormGroup>
-                        </b:Column>
-                    </b:Row>
+                    <!-- Keep -X->
+                <b:Row>
+                    <b:Column size="SM_12">
+                        <b:FormGroup ui:field="referenceMethodForm">
+                            <b:FormLabel for="referenceMethod" text="Method Reference (citation)"></b:FormLabel>
+                            <b:Modal title="" closable="true" ui:field="referenceMethodModal" b:id="modalReferenceMethod"/>
+                            <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalReferenceMethod" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                            <b:TextArea visibleLines="3" ui:field="referenceMethod" allowBlank="true" placeholder="Method reference (citation)" b:id="referenceMethod"></b:TextArea>
+                        </b:FormGroup>
+                    </b:Column>
+                </b:Row> -->
 
-                    <b:Row>
-                        <b:Column size="SM_12">
-                            <!-- Keep -->
+            <b:Row>
+                <b:Column size="SM_12">
+                    <!-- Keep -->
                             <b:FormGroup ui:field="detailedInformationForm"> <!-- Analyzing information with citation -->
-                                <b:FormLabel for="detailedInformation" text="Analyzing Information with Citation (SOP etc)"></b:FormLabel>
+                                <b:FormLabel for="detailedInformation" color="#B22222" text="Method Reference with Citation (SOP etc) *"></b:FormLabel>
                                 <b:Modal title="" closable="true" ui:field="detailedInformationModal" b:id="modalDetailedInformation"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalDetailedInformation" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea visibleLines="9" ui:field="detailedInformation" allowBlank="true" placeholder="Analyzing information with citation" b:id="detailedInformation"></b:TextArea>
+                                <b:TextArea visibleLines="9" ui:field="detailedInformation" allowBlank="false" placeholder="Method information with citation" b:id="detailedInformation"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -206,11 +218,24 @@ Unnamed variables have "Full variable name in addition.
                     <b:Row>
                         <b:Column size="SM_12">
                             <!-- Keep -->
-                            <b:FormGroup ui:field="analyzingInformationForm">
-                                <b:FormLabel for="analyzingInformation" text="Analyzing Information with Citation"></b:FormLabel>
+                            <b:FormGroup visible="false" ui:field="analyzingInformationForm">
+                                <!--b:FormLabel for="analyzingInformation" text="Analyzing Information with Citation"></b:FormLabel-->
+                                <b:FormLabel for="analyzingInformation" text="Method Reference with Citation"></b:FormLabel>
                                 <b:Modal title="" closable="true" ui:field="analyzingInformationModal" b:id="modalAnalyzingInformation"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalAnalyzingInformation" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                 <b:TextArea visibleLines="9" ui:field="analyzingInformation" allowBlank="true" placeholder="Analyzing information with citation" b:id="analyzingInformation"></b:TextArea>
+                            </b:FormGroup>
+                        </b:Column>
+                    </b:Row>
+
+                    <b:Row>
+                        <b:Column size="SM_12">
+                            <!-- Keep -->
+                            <b:FormGroup ui:field="sopChangesForm">
+                                <b:FormLabel for="sopChanges" text="Changes to Method or SOP"></b:FormLabel>
+                                <b:Modal title="" closable="true" ui:field="sopChangesModal" b:id="modalSopChanges"/>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSopChanges" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <b:TextArea visibleLines="6" ui:field="sopChanges" allowBlank="true" placeholder="Changes to Method or SOP" b:id="sopChanges"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -251,34 +276,31 @@ Unnamed variables have "Full variable name in addition.
                     </b:Row>
 
                     <b:Row>
-                        <b:Column size="SM_12 LG_3">
+                        <b:Column size="SM_4 LG_3">
                             <!-- Keep -->
                             <b:FormGroup ui:field="uncertaintyForm">
-                                <b:FormLabel for="uncertainty" text="Uncertainty"></b:FormLabel>
+                                <b:FormLabel for="uncertainty" color="#B22222" text="Overall Uncertainty *"></b:FormLabel>
                                 <b:Modal title="" closable="true" ui:field="uncertaintyModal" b:id="modalUncertainty"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalUncertainty" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea visibleLines="2" ui:field="uncertainty" allowBlank="true" placeholder="Uncertainty" b:id="uncertainty"></b:TextArea>
+                                <b:TextBox ui:field="uncertainty" allowBlank="false" placeholder="Uncertainty" b:id="uncertainty"></b:TextBox>
                             </b:FormGroup>
                         </b:Column>
-                        <b:Column size="SM_12 LG_9">
+                        <b:Column size="SM_6 LG_6" visible="false"> <!-- change alllowBlank -->
+                            <!-- Keep -->
+                            <b:FormGroup ui:field="uncertaintyMethodForm">
+                                <b:FormLabel for="uncertaintyMethod" text="How Was Uncertainty Calculated?"></b:FormLabel>
+                                <b:Modal title="" closable="true" ui:field="uncertaintyMethodModal" b:id="modalUncertaintyMethod"/>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalUncertaintyMethod" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <b:TextArea visibleLines="2" ui:field="uncertaintyMethod" allowBlank="true" placeholder="Uncertainty Method" b:id="uncertaintyMethod"></b:TextArea>
+                            </b:FormGroup>
+                        </b:Column>
+                        <b:Column visible="false" size="SM_12 LG_9">
                             <b:FormGroup ui:field="fieldReplicateForm">
                                 <!-- Keep -->
                                 <b:FormLabel for="fieldReplicate" text="Field Replicate Information"></b:FormLabel>
                                 <b:Modal title="" closable="true" ui:field="fieldReplicateModal" b:id="modalFieldReplicate"/>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalFieldReplicate" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                 <b:TextArea visibleLines="2" ui:field="fieldReplicate" allowBlank="true" placeholder="Field replicate information" b:id="fieldReplicate"></b:TextArea>
-                            </b:FormGroup>
-                        </b:Column>
-                    </b:Row>
-
-                    <b:Row>
-                        <b:Column size="SM_12">
-                            <!-- Keep -->
-                            <b:FormGroup ui:field="sopChangesForm">
-                                <b:FormLabel for="sopChanges" text="Changes to Method or SOP"></b:FormLabel>
-                                <b:Modal title="" closable="true" ui:field="sopChangesModal" b:id="modalSopChanges"/>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSopChanges" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea visibleLines="6" ui:field="sopChanges" allowBlank="true" placeholder="Changes to Method or SOP" b:id="sopChanges"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -305,5 +327,6 @@ Unnamed variables have "Full variable name in addition.
                     </b:Row>
                 </b:Container>
             </b:FieldSet>
+        </b:Form>
     </g:HTMLPanel>
 </ui:UiBinder>

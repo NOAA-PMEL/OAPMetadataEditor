@@ -13,6 +13,9 @@ public class DataSubmitterPanel extends PersonPanel {
         heading.setText("Enter the Information for this Data Submitter.");
         showTable = false;
         saveButton.setVisible(false);
+        address1label.setText("Address Line 1 *");
+        address1label.addStyleName("required-field");
+        address1.setAllowBlank(false);
     }
 
 }

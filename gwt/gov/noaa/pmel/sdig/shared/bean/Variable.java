@@ -2,6 +2,7 @@ package gov.noaa.pmel.sdig.shared.bean;
 
 import gov.noaa.pmel.sdig.shared.HasContent;
 import gov.noaa.pmel.sdig.shared.Stringy;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +47,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
     String titrationType;
     String intakeDepth;
     String dryingMethod;
+    String equilibratorClass;
     String equilibratorType;
     String equilibratorVolume;
     String gasFlowRate;
@@ -61,6 +63,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //    String standardGasManufacture;
     String gasDetectorManufacture;
     String gasDetectorModel;
+    String gasDetectorType;
     String gasDectectorResolution;
     String seawaterVolume;
     String temperatureCorrectionMethod;
@@ -129,6 +132,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
             this.titrationType,
             this.intakeDepth,
             this.dryingMethod,
+            this.equilibratorClass,
             this.equilibratorType,
             this.equilibratorVolume,
             this.gasFlowRate,
@@ -144,6 +148,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //            this.standardGasManufacture,
             this.gasDetectorManufacture,
             this.gasDetectorModel,
+            this.gasDetectorType,
             this.gasDectectorResolution,
             this.seawaterVolume,
             this.temperatureCorrectionMethod,
@@ -211,6 +216,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
             String titrationType,
             String intakeDepth,
             String dryingMethod,
+            String equilibratorClass,
             String equilibratorType,
             String equilibratorVolume,
             String gasFlowRate,
@@ -226,6 +232,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //            String standardGasManufacture,
             String gasDetectorManufacture,
             String gasDetectorModel,
+            String gasDetectorType,
             String gasDectectorResolution,
             String seawaterVolume,
             String temperatureCorrectionMethod,
@@ -290,6 +297,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
         this.titrationType = titrationType;
         this.intakeDepth = intakeDepth;
         this.dryingMethod = dryingMethod;
+        this.equilibratorClass = equilibratorClass;
         this.equilibratorType = equilibratorType;
         this.equilibratorVolume = equilibratorVolume;
         this.gasFlowRate = gasFlowRate;
@@ -305,6 +313,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //        this.standardGasManufacture = standardGasManufacture;
         this.gasDetectorManufacture = gasDetectorManufacture;
         this.gasDetectorModel = gasDetectorModel;
+        this.gasDetectorType = gasDetectorType;
         this.gasDectectorResolution = gasDectectorResolution;
         this.seawaterVolume = seawaterVolume;
         this.temperatureCorrectionMethod = temperatureCorrectionMethod;
@@ -379,6 +388,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
         result = 31 * result + (titrationType != null ? titrationType.hashCode() : 0);
         result = 31 * result + (intakeDepth != null ? intakeDepth.hashCode() : 0);
         result = 31 * result + (dryingMethod != null ? dryingMethod.hashCode() : 0);
+        result = 31 * result + (equilibratorClass != null ? equilibratorClass.hashCode() : 0);
         result = 31 * result + (equilibratorType != null ? equilibratorType.hashCode() : 0);
         result = 31 * result + (equilibratorVolume != null ? equilibratorVolume.hashCode() : 0);
         result = 31 * result + (gasFlowRate != null ? gasFlowRate.hashCode() : 0);
@@ -394,6 +404,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //        result = 31 * result + (standardGasManufacture != null ? standardGasManufacture.hashCode() : 0);
         result = 31 * result + (gasDetectorManufacture != null ? gasDetectorManufacture.hashCode() : 0);
         result = 31 * result + (gasDetectorModel != null ? gasDetectorModel.hashCode() : 0);
+        result = 31 * result + (gasDetectorType != null ? gasDetectorType.hashCode() : 0);
         result = 31 * result + (gasDectectorResolution != null ? gasDectectorResolution.hashCode() : 0);
         result = 31 * result + (seawaterVolume != null ? seawaterVolume.hashCode() : 0);
         result = 31 * result + (temperatureCorrectionMethod != null ? temperatureCorrectionMethod.hashCode() : 0);
@@ -472,6 +483,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
                 sCompare(titrationType, v.titrationType) == 0 &&
                 sCompare(intakeDepth, v.intakeDepth) == 0 &&
                 sCompare(dryingMethod, v.dryingMethod) == 0 &&
+                sCompare(equilibratorClass, v.equilibratorClass) == 0 &&
                 sCompare(equilibratorType, v.equilibratorType) == 0 &&
                 sCompare(equilibratorVolume, v.equilibratorVolume) == 0 &&
                 sCompare(gasFlowRate, v.gasFlowRate) == 0 &&
@@ -487,6 +499,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //                sCompare(standardGasManufacture, v.standardGasManufacture) == 0 &&
                 sCompare(gasDetectorManufacture, v.gasDetectorManufacture) == 0 &&
                 sCompare(gasDetectorModel, v.gasDetectorModel) == 0 &&
+                sCompare(gasDetectorType, v.gasDetectorType) == 0 &&
                 sCompare(gasDectectorResolution, v.gasDectectorResolution) == 0 &&
                 sCompare(seawaterVolume, v.seawaterVolume) == 0 &&
                 sCompare(temperatureCorrectionMethod, v.temperatureCorrectionMethod) == 0 &&
@@ -557,6 +570,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
         newv.titrationType = this.titrationType;
         newv.intakeDepth = this.intakeDepth;
         newv.dryingMethod = this.dryingMethod;
+        newv.equilibratorClass = this.equilibratorClass;
         newv.equilibratorType = this.equilibratorType;
         newv.equilibratorVolume = this.equilibratorVolume;
         newv.gasFlowRate = this.gasFlowRate;
@@ -572,6 +586,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //        newv.standardGasManufacture = this.standardGasManufacture;
         newv.gasDetectorManufacture = this.gasDetectorManufacture;
         newv.gasDetectorModel = this.gasDetectorModel;
+        newv.gasDetectorType = this.gasDetectorType;
         newv.gasDectectorResolution = this.gasDectectorResolution;
         newv.seawaterVolume = this.seawaterVolume;
         newv.temperatureCorrectionMethod = this.temperatureCorrectionMethod;
@@ -640,6 +655,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
                     isEmpty(titrationType) &&
                     isEmpty(intakeDepth) &&
                     isEmpty(dryingMethod) &&
+                    isEmpty(equilibratorClass) &&
                     isEmpty(equilibratorType) &&
                     isEmpty(equilibratorVolume) &&
                     isEmpty(gasFlowRate) &&
@@ -655,6 +671,7 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
 //                    isEmpty(standardGasManufacture) &&
                     isEmpty(gasDetectorManufacture) &&
                     isEmpty(gasDetectorModel) &&
+                    isEmpty(gasDetectorType) &&
                     isEmpty(gasDectectorResolution) &&
                     isEmpty(seawaterVolume) &&
                     isEmpty(temperatureCorrectionMethod) &&
@@ -772,6 +789,11 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
         this.dryingMethod = dryingMethod;
     }
 
+    public String getEquilibratorClass() { return equilibratorClass; }
+    public void setEquilibratorClass(String equilibratorClass) {
+        this.equilibratorClass = equilibratorClass;
+    }
+
     public String getEquilibratorType() {
         return equilibratorType;
     }
@@ -833,6 +855,13 @@ public class Variable extends Ordered implements Comparable<Variable>, Cloneable
     }
     public void setGasDetectorModel(String gasDetectorModel) {
         this.gasDetectorModel = gasDetectorModel;
+    }
+
+    public String getGasDetectorType() {
+        return gasDetectorType;
+    }
+    public void setGasDetectorType(String gasDetectorType) {
+        this.gasDetectorType = gasDetectorType;
     }
 
     public String getGasDectectorResolution() {

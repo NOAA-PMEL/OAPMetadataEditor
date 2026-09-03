@@ -6,7 +6,7 @@
         <b:Form ui:field="form">
             <b:FieldSet>
                 <b:Heading ui:field="heading" size="H3" text="Enter the Information for this Person"></b:Heading>
-                <b:Heading color="#B22222" size="H5" text="(*) Denotes a required field."></b:Heading>
+                <b:Heading ui:field="requiredText" color="#B22222" size="H5" text="(*) Denotes a required field."></b:Heading>
                 <b:Container width="100%" pull="LEFT">
                     <b:Row>
                         <b:Column size="SM_12">
@@ -58,7 +58,7 @@
                     <b:Row>
                         <b:Column size="SM_12">
                             <b:FormGroup>
-                                <b:FormLabel for="address1" text="Address Line 1"></b:FormLabel>
+                                <b:FormLabel ui:field="address1label" for="address1" text="Address Line 1 "></b:FormLabel>
                                 <b:TextBox ui:field="address1" allowBlank="true" placeholder="Address First Line" b:id="address1">
                                 </b:TextBox>
                             </b:FormGroup>

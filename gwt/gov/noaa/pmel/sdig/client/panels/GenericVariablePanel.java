@@ -52,6 +52,13 @@ public class GenericVariablePanel extends FormPanel<Variable> {
 
     Variable displayedVariable = null;
 
+    String type = Constants.SECTION_GENERIC;
+    public String getType() { return type; }
+    public void setType(String type) {
+        this.type = type;
+    }
+
+
     // Maybe someday this will be used dynamically
     // currently prevents requiring observation details (in-situ, etc) and Measured/Calculated
     private static boolean strict = false;

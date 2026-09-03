@@ -917,6 +917,19 @@ class OracleController {
         }
         return allInstruments
     }
+    List<NceiSuggestion> allCo2Instruments = new ArrayList<NceiSuggestion>()
+    def getAllCo2Instruments() {
+        synchronized (allCo2Instruments) {
+            if ( allCo2Instruments.isEmpty()) {
+                for (int i = 0; i < co2_instruments.size(); i++) {
+                    NceiSuggestion v = new NceiSuggestion();
+                    v.setSuggestion(co2_instruments.get(i))
+                    allCo2Instruments.add(v)
+                }
+            }
+        }
+        return allCo2Instruments
+    }
     def instruments = [
             "ACOUSTIC DOPPLER CURRENT PROFILER (ADCP)",
             "ALKALINITY TITRATOR",
@@ -1053,6 +1066,84 @@ class OracleController {
         }
         render suggestions as JSON;
     }
+    def sampling() {
+        def queryJSON = request.JSON
+        SuggestQuery vq = new SuggestQuery(queryJSON)
+        String query = vq.getQuery()
+        List<NceiSuggestion> suggestions = new ArrayList<NceiSuggestion>()
+        if (query) {
+            for (int i = 0; i < sampling_methods.size(); i++) {
+                if (sampling_methods.get(i).toLowerCase().contains(query)) {
+                    NceiSuggestion v = new NceiSuggestion();
+                    v.setSuggestion(sampling_methods.get(i))
+                    suggestions.add(v)
+                }
+            }
+        } else {
+            suggestions = getAllSamplers()
+        }
+        render suggestions as JSON;
+    }
+    List<NceiSuggestion> allSamplers = new ArrayList<NceiSuggestion>()
+    def getAllSamplers() {
+        synchronized (allSamplers) {
+            if ( allSamplers.isEmpty()) {
+                for (int i = 0; i < sampling_methods.size(); i++) {
+                    NceiSuggestion v = new NceiSuggestion();
+                    v.setSuggestion(sampling_methods.get(i))
+                    allSamplers.add(v)
+                }
+            }
+        }
+        return allSamplers
+    }
+    def sampling_methods = [
+            "water sampler (e.g. Niskin)",
+            "bucket",
+            "pump"
+    ];
+    def co2_instrument() {
+        def queryJSON = request.JSON
+        SuggestQuery vq = new SuggestQuery(queryJSON)
+        String query = vq.getQuery()
+        List<NceiSuggestion> suggestions = new ArrayList<NceiSuggestion>()
+        if (query) {
+            for (int i = 0; i < co2_instruments.size(); i++) {
+                if (co2_instruments.get(i).toLowerCase().contains(query)) {
+                    NceiSuggestion v = new NceiSuggestion();
+                    v.setSuggestion(co2_instruments.get(i))
+                    suggestions.add(v)
+                }
+            }
+        } else {
+            suggestions = getAllCo2Instruments()
+        }
+        render suggestions as JSON;
+    }
+    def co2_instruments = [
+            "Contros-Kongsberg HydroC CO2 FT",
+            "Moored Autonomous pCO2 monitoring System (MAPCO2™)",
+            "Battelle Seaology pCO2 monitoring System (LiCor NDIR based)",
+            "Pro-OCEANUS Systems: CO2-Pro™",
+            "Pro-OCEANUS Systems: CO2-Pro CV™",
+            "Pro-OCEANUS Systems: CO2-PRO AtmosphereTM",
+            "Pro-OCEANUS Systems: Mini CO2TM",
+            "General Oceanics GO pCO2 system",
+            "Apollo Scitech inc. pCO2 system (AS-P2)",
+            "Sunburst Sensors SAMI-CO2",
+            "Sunburst Sensors Superco2 system",
+            "Sunburst Sensors AFT-CO2",
+            "Kimoto Air-Marine CO2 Automatic Monitoring System",
+            "Kimoto Portable carbon dioxide analyzer",
+            "CONTROS HydroC CO2 Sensor",
+            "SubCtech OceanPack System",
+            "Picarro CO2 System",
+            "Marianda Company SUNDANS system",
+            "Turner Designs C-sense™ in situ pCO2 Sensor",
+            "Pro-OCEANUS CO2-Pro",
+            "VeGAS pCO2",
+            "flask equilibrator coupled to GC or NDIR"
+    ];
     def ncei_observationTypes = [
             "Surface underway",
             "Surface (discrete samples)",
@@ -1073,15 +1164,24 @@ class OracleController {
     def getAllObservations() {
         synchronized (allObservations) {
             if ( allObservations.isEmpty()) {
-                for (int i = 0; i < ncei_observationTypes.size(); i++) {
+                for (int i = 0; i < SOCAT_observationTypes.size(); i++) {
                     NceiSuggestion v = new NceiSuggestion();
-                    v.setSuggestion(ncei_observationTypes.get(i))
+                    v.setSuggestion(SOCAT_observationTypes.get(i))
                     allObservations.add(v)
                 }
             }
         }
         return allObservations
     }
+    def SOCAT_observationTypes = [
+            "Surface underway",
+            "Surface (discrete samples)",
+            "Profile (CTD continuous)",
+            "Profile (discrete samples)",
+//            "Profile (undulating, gliders, etc.)",
+            "Time-series" // ,
+//            "Time-series (profile)",
+            ];
     def observationTypes = [
             "ATLAS",
             "BENTHIC STUDY",
@@ -1160,10 +1260,10 @@ class OracleController {
         String query = vq.getQuery()
         List<NceiSuggestion> suggestions = new ArrayList<NceiSuggestion>()
         if (query) {
-            for (int i = 0; i < ncei_observationTypes.size(); i++) {
-                if (ncei_observationTypes.get(i).toLowerCase().contains(query)) {
+            for (int i = 0; i < SOCAT_observationTypes.size(); i++) {
+                if (SOCAT_observationTypes.get(i).toLowerCase().contains(query)) {
                     NceiSuggestion v = new NceiSuggestion();
-                    v.setSuggestion(ncei_observationTypes.get(i))
+                    v.setSuggestion(SOCAT_observationTypes.get(i))
                     suggestions.add(v)
                 }
             }

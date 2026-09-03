@@ -1,11 +1,12 @@
 package gov.noaa.pmel.sdig.client.panels;
 
 import com.google.gwt.core.client.GWT;
-import com.google.gwt.event.dom.client.ClickEvent;
+import com.google.gwt.event.dom.client.*;
 import com.google.gwt.event.shared.EventBus;
 import com.google.gwt.uibinder.client.UiBinder;
 import com.google.gwt.uibinder.client.UiField;
 import com.google.gwt.uibinder.client.UiHandler;
+import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.ui.HTMLPanel;
 import gov.noaa.pmel.sdig.client.ClientFactory;
 import gov.noaa.pmel.sdig.client.Constants;
@@ -43,6 +44,9 @@ public class CitationPanel extends FormPanel<Citation> implements GetsDirty<Cita
     TextArea researchProjects;
     @UiField
     TextBox expocode;
+    public TextBox getExpoBox() {
+        return expocode;
+    }
     @UiField
     TextBox cruiseId;
     @UiField
@@ -99,6 +103,25 @@ public class CitationPanel extends FormPanel<Citation> implements GetsDirty<Cita
         idValues.add("WMO");
         cruiseIdType.init("Select ID Type ", idNames, idValues);
 
+        expocode.addBlurHandler(new BlurHandler() {
+            @Override
+            public void onBlur(BlurEvent event) {
+                GWT.log("Blur event " + event);
+                if (expocode.getText().trim().length() > 0) {
+                    String raw = expocode.getText().trim();
+                    String fixedUpBad = raw.replaceAll("//s;,", " ");
+                    String upperString = fixedUpBad.trim().toUpperCase();
+                    String datasetId = OAPMetadataEditor.getDatasetId();
+                    if ( datasetId != null && !datasetId.isEmpty() && !upperString.equals(datasetId)) {
+                        GWT.log("Dataset ID is set to " + OAPMetadataEditor.getDatasetId());
+                        GWT.log("Changing datasetID to: "+ upperString);
+                        Window.alert("Changing datasetID to: "+ upperString);
+                    }
+                    OAPMetadataEditor.setDatasetId(upperString);
+                    expocode.setText(upperString);
+                }
+            }
+        });
 //        if (OAPMetadataEditor.getIsSocatParam()) {
 //            // researchProjects -> Name of sampling site or title of related research project
 //            // No.
@@ -125,7 +148,8 @@ public class CitationPanel extends FormPanel<Citation> implements GetsDirty<Cita
 //        citation.setPurpose(purpose.getText().trim());
         citation.setResearchProjects(researchProjects.getText().trim());
         citation.setTitle(title.getText().trim());
-        citation.setExpocode(expocode.getText().trim());
+        citation.setExpocode(expocode.getText().trim().toUpperCase());
+        expocode.setText(citation.getExpocode()); // make sure it's uppercase
         String cruiseText = cruiseId.getText().trim();
         String[] cruises = cruiseText.split(" ");
         String idType = cruiseIdType.getValue();
@@ -234,13 +258,19 @@ public class CitationPanel extends FormPanel<Citation> implements GetsDirty<Cita
              ! citation.getResearchProjects().trim().equals("null")) { // XXX TODO: workaround for oads xml issue
             researchProjects.setText(citation.getResearchProjects());
         }
-        if ( citation.getExpocode() != null ) {
-            expocode.setText(citation.getExpocode());
+        if ( citation.getExpocode() != null && ! citation.getExpocode().isEmpty() ) {
+            String citationExpocode = citation.getExpocode();
+            String fixedUp = OAPMetadataEditor.cleanupString(citationExpocode);
+            if ( ! fixedUp.equals(OAPMetadataEditor.getDatasetId())) {
+                Window.alert("Changing document ID from "  + OAPMetadataEditor.getDatasetId() + " to " + citationExpocode );
+            }
+            OAPMetadataEditor.setDatasetId(fixedUp);
+            expocode.setText(fixedUp);
         }
         if ( citation.getCruiseId() != null ) {
             String cruiseText = "";
             String cruiseInfo = citation.getCruiseId();
-            String[] cruises = cruiseInfo.split(" ");
+            String[] cruises = cruiseInfo.split("[\\s+;,]");
             for (String cruise : cruises) {
                 if (cruise.trim().isEmpty()) { continue; }
                 int idx = cruiseInfo.indexOf(':');

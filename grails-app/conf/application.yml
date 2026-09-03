@@ -114,16 +114,44 @@ dataSource:
 
 # ./gradlew -Dgrails.env=[environment] assemble
 environments:
-    devcreate:
+    socatTestCreate:
         dataSource:
             dbCreate: create
-            url: jdbc:mysql://localhost:3306/socat_me?useUnicode=true&characterEncoding=UTF-8
+            url: jdbc:mysql://localhost:3306/socat_test?useUnicode=true&characterEncoding=UTF-8
             driverClassName: "com.mysql.cj.jdbc.Driver"
             dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-            username: oapweb
-            password: webster
-            logSql: true
-            formatSql: true
+            username: scientist
+            password: qc4socat3
+            logSql: false
+            formatSql: false
+            properties:
+                jmxEnabled: true
+                initialSize: 5
+                maxActive: 50
+                minIdle: 5
+                maxIdle: 25
+                maxWait: 10000
+                maxAge: 600000
+                timeBetweenEvictionRunsMillis: 5000
+                minEvictableIdleTimeMillis: 60000
+                validationQuery: SELECT 1
+                validationQueryTimeout: 3
+                validationInterval: 15000
+                testOnBorrow: true
+                testWhileIdle: true
+                testOnReturn: false
+                jdbcInterceptors: ConnectionState
+                defaultTransactionIsolation: 2 # TRANSACTION_READ_COMMITTED
+    socatTestPreserve:
+        dataSource:
+            dbCreate: validate
+            url: jdbc:mysql://localhost:3306/socat_test?useUnicode=true&characterEncoding=UTF-8
+            driverClassName: "com.mysql.cj.jdbc.Driver"
+            dialect: org.hibernate.dialect.MySQL5InnoDBDialect
+            username: scientist
+            password: qc4socat3
+            logSql: false
+            formatSql: false
             properties:
                 jmxEnabled: true
                 initialSize: 5
@@ -148,8 +176,8 @@ environments:
             url: jdbc:mysql://localhost:63306/socat_me?useUnicode=true&characterEncoding=UTF-8
             driverClassName: "com.mysql.cj.jdbc.Driver"
             dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-            username: oapweb
-            password: webster
+            username: scientist
+            password: qc4socat3
             logSql: true
             formatSql: true
             properties:
@@ -177,8 +205,8 @@ environments:
             url: jdbc:mysql://localhost:63306/socat_me?useUnicode=true&characterEncoding=UTF-8
             driverClassName: "com.mysql.cj.jdbc.Driver"
             dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-            username: oapweb
-            password: webster
+            username: scientist
+            password: qc4socat3
             logSql: false
             formatSql: false
             properties:
@@ -285,6 +313,58 @@ environments:
                 testOnReturn: false
                 jdbcInterceptors: ConnectionState
                 defaultTransactionIsolation: 2 # TRANSACTION_READ_COMMITTED
+    socat_buckeye_test:
+        dataSource:
+            dbCreate: create
+            url: jdbc:mysql://localhost:63306/socat_test?useUnicode=true&characterEncoding=UTF-8
+            driverClassName: "com.mysql.cj.jdbc.Driver"
+            dialect: org.hibernate.dialect.MySQL5InnoDBDialect
+            username: scientist
+            password: qc4socat3
+            properties:
+                jmxEnabled: true
+                initialSize: 5
+                maxActive: 50
+                minIdle: 5
+                maxIdle: 25
+                maxWait: 10000
+                maxAge: 600000
+                timeBetweenEvictionRunsMillis: 5000
+                minEvictableIdleTimeMillis: 60000
+                validationQuery: SELECT 1
+                validationQueryTimeout: 3
+                validationInterval: 15000
+                testOnBorrow: true
+                testWhileIdle: true
+                testOnReturn: false
+                jdbcInterceptors: ConnectionState
+                defaultTransactionIsolation: 2 # TRANSACTION_READ_COMMITTED
+    socat_buckeye_test_preserve:
+        dataSource:
+            dbCreate: validate
+            url: jdbc:mysql://localhost:63306/socat_test?useUnicode=true&characterEncoding=UTF-8
+            driverClassName: "com.mysql.cj.jdbc.Driver"
+            dialect: org.hibernate.dialect.MySQL5InnoDBDialect
+            username: scientist
+            password: qc4socat3
+            properties:
+                jmxEnabled: true
+                initialSize: 5
+                maxActive: 50
+                minIdle: 5
+                maxIdle: 25
+                maxWait: 10000
+                maxAge: 600000
+                timeBetweenEvictionRunsMillis: 5000
+                minEvictableIdleTimeMillis: 60000
+                validationQuery: SELECT 1
+                validationQueryTimeout: 3
+                validationInterval: 15000
+                testOnBorrow: true
+                testWhileIdle: true
+                testOnReturn: false
+                jdbcInterceptors: ConnectionState
+                defaultTransactionIsolation: 2 # TRANSACTION_READ_COMMITTED
     socat_buckeye:
         dataSource:
             dbCreate: create
@@ -311,10 +391,10 @@ environments:
                 testOnReturn: false
                 jdbcInterceptors: ConnectionState
                 defaultTransactionIsolation: 2 # TRANSACTION_READ_COMMITTED
-    socat_preserve:
+    socat_buckeye_preserve:
         dataSource:
             dbCreate: validate
-            url: jdbc:mysql://localhost:3306/socat_me?useUnicode=true&characterEncoding=UTF-8
+            url: jdbc:mysql://localhost:63306/socat_me?useUnicode=true&characterEncoding=UTF-8
             driverClassName: "com.mysql.cj.jdbc.Driver"
             dialect: org.hibernate.dialect.MySQL5InnoDBDialect
             username: scientist
@@ -340,7 +420,7 @@ environments:
     procreate:
         dataSource:
             dbCreate: create
-            url: jdbc:mysql://localhost:3306/socat__me?useUnicode=true&characterEncoding=UTF-8
+            url: jdbc:mysql://localhost:3306/socat_me?useUnicode=true&characterEncoding=UTF-8
             driverClassName: "com.mysql.cj.jdbc.Driver"
             dialect: org.hibernate.dialect.MySQL5InnoDBDialect
             username: scientist

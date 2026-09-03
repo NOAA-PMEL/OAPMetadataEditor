@@ -8,7 +8,7 @@ CMPNTDIR="./src/main/webapp"
 JAVAOPS="-Xmx1024M -Xms1024M"
 COMPILE_REPORT="-compileReport"
 GWTOPTIONS="-strict $COMPILE_REPORT"
-OPTIMIZE="-optimize 9"
+OPTIMIZE="-optimize 9 -localWorkers 6"
 # STYLE="-style DETAILED"
 MODULE=gov.noaa.pmel.sdig.OAPMetadataEditor
 

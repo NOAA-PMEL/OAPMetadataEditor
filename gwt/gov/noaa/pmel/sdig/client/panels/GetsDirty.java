@@ -27,7 +27,9 @@ public interface GetsDirty<T extends Stringy> {
         return isDirty;
     }
 
+    boolean hasContent();
+
     boolean isDirty(T original);
 
-    default boolean isDirty() { return isDirty(null); }
+    default boolean isDirty() { return hasContent(); }
 }

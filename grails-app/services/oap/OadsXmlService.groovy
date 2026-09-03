@@ -96,7 +96,7 @@ class OadsXmlService {
             Funding f = new Funding()
             f.setAgencyName(funding.agency)
             f.setGrantTitle(funding.title)
-            f.setGrantNumber(funding.identifier.value)
+            f.setGrantNumber(funding.identifier)
             fundingList.add(f)
         }
         mdDoc.setFunding(fundingList)
@@ -106,8 +106,11 @@ class OadsXmlService {
             Platform platform = new Platform()
             platform.setName(p.name)
             platform.setOwner(p.owner)
-            platform.setPlatformId(p.identifier.value)
-            platform.setPlatformIdType(p.identifier.type)
+            if ( p.identifier ) {
+                platform.setPlatformId(p.identifier.value)
+                if ( p.identifier.type )
+                    platform.setPlatformIdType(p.identifier.type.value())
+            }
             platform.setPlatformType(p.type)
             platform.setCountry(p.country)
             mdDoc.addToPlatforms(platform)
@@ -305,6 +308,7 @@ class OadsXmlService {
 
         if (co2aVar.equilibrator) {
             EquilibratorType eq = co2aVar.equilibrator
+            variable.setEquilibratorClass(eq.clazz)
             variable.setEquilibratorType(eq.type)
             variable.setEquilibratorVolume(eq.volume)
             variable.setVented(eq.vented)
@@ -363,6 +367,7 @@ class OadsXmlService {
     private GenericVariable fillVariableCo2(Co2Base co2Var, GenericVariable co2x) {
         co2x = fillVariableGeneric(co2Var, co2x)
         if (co2Var.gasDetector) {
+            co2x.setGasDetectorType(co2Var.gasDetector.type)
             co2x.setGasDetectorManufacture(co2Var.gasDetector.manufacturer)
             co2x.setGasDetectorModel(co2Var.gasDetector.model)
             co2x.setGasDectectorResolution(co2Var.gasDetector.resolution)
@@ -425,7 +430,8 @@ class OadsXmlService {
         String detailedInfo = samplingInfo ? samplingInfo + "\n" : ""
         detailedInfo = detailedInfo + analizingInfo ? analizingInfo : ""
         v.setDetailedInformation( detailedInfo )
-        v.setFieldReplicate(source.getFieldReplicateHandling())
+        // Not included in SOCAT continuous surface sampling
+//        v.setFieldReplicate(source.getFieldReplicateHandling())
 
         // TODO this is in two different parent elements in the example <standard> and <standardization>
         if ( source instanceof StandardizedVariable ) {
@@ -509,9 +515,10 @@ class OadsXmlService {
         human.setEmail(contactInfo.email)
         def ids = p.identifier
         if (ids && !ids.isEmpty()) {
-            TypedIdentifierType id = ids.get(0)
+            PersonIdentifierType id = ids.get(0)
             human.setRid(id.value)
-            human.setIdType(id.type)
+            if (id.type)
+                human.setIdType(id.type.value())
         }
         return human
     }
@@ -669,14 +676,24 @@ class OadsXmlService {
 
         TimeAndLocation timeAndLocation = doc.getTimeAndLocation()
         if ( timeAndLocation ) {
+            log.debug("processing timeAndLocation: " + timeAndLocation)
             if ( timeAndLocation.isSiteLocation()) {
-                metadata.spatialExtents(GeospatialExtentsType.builder()
-                                .location(SpatialLocationType.builder()
-                                          .latitude(new BigDecimal(timeAndLocation.getSiteSpecificLat()))
-                                          .longitude(new BigDecimal(timeAndLocation.getSiteSpecificLon()))
-                                          .build()).build())
+                try {
+                    metadata.spatialExtents(GeospatialExtentsType.builder()
+                            .location(SpatialLocationType.builder()
+                                    .latitude(timeAndLocation.getSiteSpecificLat() ?
+                                              new BigDecimal(timeAndLocation.getSiteSpecificLat()) :
+                                              null)
+                                    .longitude(timeAndLocation.getSiteSpecificLon() ?
+                                               new BigDecimal(timeAndLocation.getSiteSpecificLon()) :
+                                               null)
+                                    .build()).build())
+                } catch (NumberFormatException nfx) {
+                    log.info("Exception processing site location : " + nfx)
+                }
             } else {
-                metadata.spatialExtents(GeospatialExtentsType.builder()
+                try {
+                    metadata.spatialExtents(GeospatialExtentsType.builder()
                                 .bounds(SpatialExtentsType.builder()
                                     .easternBounds(timeAndLocation.getEastLon() != null ?
                                             new BigDecimal(timeAndLocation.getEastLon()) : null )
@@ -687,12 +704,18 @@ class OadsXmlService {
                                     .westernBounds(timeAndLocation.getWestLon() != null ?
                                             new BigDecimal(timeAndLocation.getWestLon()) : null )
                                     .build()).build())
+                } catch (NumberFormatException nfx) {
+                    log.info("Exception processing geospatial bounds : " + nfx)
+                }
             }
-            metadata.temporalExtents(TemporalExtentsType.builder()
+            try {
+                metadata.temporalExtents(TemporalExtentsType.builder()
                         .startDate(TimeUtils.parseUTCdate(timeAndLocation.getStartDate()))
                         .endDate(TimeUtils.parseUTCdate(timeAndLocation.getEndDate()))
-                        .build()
-            )
+                        .build())
+            } catch (Exception ex) {
+                log.info("Exception processing temporal extents: " + ex)
+            }
             metadata.spatialReference(timeAndLocation.getSpatialRef())
 
             String regions = timeAndLocation.getGeoNames()
@@ -717,7 +740,8 @@ class OadsXmlService {
                     metadata.addFunding(FundingSourceType.builder()
                             .agency(funding.getAgencyName())
                             .title(funding.getGrantTitle())
-                            .identifier(TypedIdentifierType.builder().value(funding.getGrantNumber()).build())
+//                            .identifier(TypedIdentifierType.builder().value(funding.getGrantNumber()).build())
+                            .identifier(funding.getGrantNumber())
                             .build()
                     )
                 }
@@ -729,11 +753,20 @@ class OadsXmlService {
         if ( platforms ) {
             for (int i = 0; i < platforms.size(); i++) {
                 Platform p = platforms.get(i)
+                PlatformIdentifierTypes idType
+                String platformIdType = p.getPlatformIdType()
+                if ( ! StringUtils.emptyOrNull(platformIdType)) {
+                    try {
+                        idType = PlatformIdentifierTypes.fromValue(platformIdType)
+                    } catch (Exception ex) {
+                        log.warn("bad platform id type:" + platformIdType)
+                    }
+                }
                 PlatformType.PlatformTypeBuilder platform = PlatformType.builder()
                     .name(p.getName())
-                    .identifier(TypedIdentifierType.builder()
+                    .identifier(PlatformIdentifierType.builder()
                                 .value(p.getPlatformId())
-                                .type(p.getPlatformIdType())
+                                .type(idType)
                                 .build())
                     .type(p.getPlatformType())
                     .owner(p.getOwner())
@@ -872,6 +905,7 @@ class OadsXmlService {
                 .co2GasDryingMethod(v.getDryingMethod())
 
         EquilibratorType equ = EquilibratorType.builder()
+                                .clazz(v.getEquilibratorClass())
                                 .type(v.getEquilibratorType())
                                 .volume(v.getEquilibratorVolume())
                                 .vented(v.getVented())
@@ -922,6 +956,7 @@ class OadsXmlService {
         pCO2A: Uncertainty of the gas detector
         */
         GasDetectorType gdt = GasDetectorType.builder()
+                .type(v.getGasDetectorType())
                 .manufacturer(v.getGasDetectorManufacture())
                 .model(v.getGasDetectorModel())
                 .resolution(v.getGasDectectorResolution())
@@ -996,7 +1031,8 @@ class OadsXmlService {
             .samplingInstrument(v.getSamplingInstrument())
             .analyzingInstrument(v.getAnalyzingInstrument())
             .detailedAnalyzingInfo(v.getDetailedInformation())
-            .fieldReplicateHandling(v.getFieldReplicate())
+            // Not included in SOCAT continuous surface sampling
+//            .fieldReplicateHandling(v.getFieldReplicate())
 
 
         if (v.getCalculationMethod())
@@ -1081,7 +1117,13 @@ class OadsXmlService {
             .build()
         )
         if ( p.getRid()) {
-            person.addIdentifier(TypedIdentifierType.builder().value(p.getRid()).type(p.getIdType()).build())
+            try {
+                PersonIdentifierTypes idType = PersonIdentifierTypes.fromValue(p.getIdType())
+                person.addIdentifier(PersonIdentifierType.builder().value(p.getRid()).type(idType).build())
+            } catch (Exception iax) {
+                System.out.println("Exception processing RID for " + p.getLastName() + " - " + p.getRid() + ":" + p.getIdType() + " : " + iax.getMessage())
+                iax.printStackTrace()
+            }
         }
         return person.build()
     }

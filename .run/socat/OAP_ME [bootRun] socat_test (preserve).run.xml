@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="OAPMetadataEditor [bootRun] socat" type="GradleRunConfiguration" factoryName="Gradle">
+  <configuration default="false" name="OAP_ME [bootRun] socat_test (preserve)" type="GradleRunConfiguration" factoryName="Gradle">
     <ExternalSystemSettings>
       <option name="env">
         <map>
@@ -9,7 +9,7 @@
       <option name="executionName" />
       <option name="externalProjectPath" value="$PROJECT_DIR$" />
       <option name="externalSystemIdString" value="GRADLE" />
-      <option name="scriptParameters" value="-Dmy.argument.property=arg -Dgrails.env=socat --stacktrace" />
+      <option name="scriptParameters" value="-Dmy.argument.property=arg -Dgrails.env=socat_buckeye_test_preserve --stacktrace" />
       <option name="taskDescriptions">
         <list />
       </option>

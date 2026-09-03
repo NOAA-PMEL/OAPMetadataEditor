@@ -23,12 +23,16 @@ import org.gwtbootstrap3.extras.notify.client.constants.NotifyType;
 import org.gwtbootstrap3.extras.notify.client.ui.Notify;
 import org.gwtbootstrap3.extras.notify.client.ui.NotifySettings;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
  * Created by rhs on 3/6/17.
  */
 public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements GetsDirty<TimeAndLocation> {
+
+    @UiField
+    Panel geoExtentsPanel;
 
     @UiField
     DatePicker startDate;
@@ -54,12 +58,11 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
     @UiField
     Button save;
 
-
     // new fields for 14.3.1
     @UiField
-    TextBox siteSpecificLon;
+    TextBox siteLon;
     @UiField
-    TextBox siteSpecificLat;
+    TextBox siteLat;
 //    @UiField
 //    Modal siteSpecificLonPopover;
 //    @UiField
@@ -110,6 +113,7 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
     private static TimeAndLocationUiBinder ourUiBinder = GWT.create(TimeAndLocationUiBinder.class);
 
     public TimeAndLocationPanel() {
+//        super(Constants.SECTION_TIMEANDLOCATION);
         initWidget(ourUiBinder.createAndBindUi(this));
 //        GWT.log("gwt.T&LPanel isSocat = " + isSocat);
 //        OAPMetadataEditor.debugLog("debug.T&LPanel isSocat = " + isSocat );
@@ -222,10 +226,10 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
         }
         if ( timeAndLocation.isSiteLocation()) {
             if (timeAndLocation.getSiteSpecificLat() != null) {
-                siteSpecificLat.setText(timeAndLocation.getSiteSpecificLat());
+                siteLat.setText(timeAndLocation.getSiteSpecificLat());
             }
             if (timeAndLocation.getSiteSpecificLon() != null) {
-                siteSpecificLon.setText(timeAndLocation.getSiteSpecificLon());
+                siteLon.setText(timeAndLocation.getSiteSpecificLon());
             }
         } else {
             if (timeAndLocation.getNorthLat() != null) {
@@ -251,10 +255,10 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
             organismLoc.setText(timeAndLocation.getOrganismLoc());
         }
         if (timeAndLocation.getSiteSpecificLon() != null) {
-            siteSpecificLon.setText(timeAndLocation.getSiteSpecificLon());
+            siteLon.setText(timeAndLocation.getSiteSpecificLon());
         }
         if (timeAndLocation.getSiteSpecificLat() != null) {
-            siteSpecificLat.setText(timeAndLocation.getSiteSpecificLat());
+            siteLat.setText(timeAndLocation.getSiteSpecificLat());
         }
     }
 
@@ -283,9 +287,9 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
 //        }
 
 //        timeAndLocation.setSpatialRef(spatialRef.getText().trim());
-        if ( timeAndLocation.isSiteLocation() || ! siteSpecificLon.getText().isEmpty()) {
-            timeAndLocation.setSiteSpecificLon(siteSpecificLon.getText().trim());
-            timeAndLocation.setSiteSpecificLat(siteSpecificLat.getText().trim());
+        if ( timeAndLocation.isSiteLocation() || ! siteLon.getText().isEmpty()) {
+            timeAndLocation.setSiteSpecificLon(siteLon.getText().trim());
+            timeAndLocation.setSiteSpecificLat(siteLat.getText().trim());
             timeAndLocation.setSiteLocation(true);
         } else {
             timeAndLocation.setNorthLat(northLat.getText().trim());
@@ -337,8 +341,8 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
                 || isDirty(southLat, original.getSouthLat())
 //                || isDirty(spatialRef, original.getSpatialRef())
                 || isDirty(westLon, original.getWestLon())
-                || isDirty(siteSpecificLon, original.getSiteSpecificLon())
-                || isDirty(siteSpecificLat, original.getSiteSpecificLat());
+                || isDirty(siteLon, original.getSiteSpecificLon())
+                || isDirty(siteLat, original.getSiteSpecificLat());
 
         return isDirty;
     }
@@ -419,10 +423,10 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
         if (westLon.getText().trim() != null && !westLon.getText().isEmpty()) {
             hasContent = true;
         }
-        if (siteSpecificLon.getText().trim() != null && !siteSpecificLon.getText().isEmpty()) {
+        if (siteLon.getText().trim() != null && !siteLon.getText().isEmpty()) {
             hasContent = true;
         }
-        if (siteSpecificLat.getText().trim() != null && !siteSpecificLat.getText().isEmpty()) {
+        if (siteLat.getText().trim() != null && !siteLat.getText().isEmpty()) {
             hasContent = true;
         }
 
@@ -486,15 +490,63 @@ public class TimeAndLocationPanel extends FormPanel<TimeAndLocation> implements 
         }
     }
 
+    boolean isValid() {
+        String valid = String.valueOf(form.validate(true));
+        return ! (valid.equals("false") || valid.equals("0"));
+    }
     public boolean valid() {
-        String valid = String.valueOf(form.validate());
-        if (valid.equals("false") ||
-                valid.equals("0")) {
-            return false;
+        boolean valid = isValid();
+        valid = validateForm() && valid;
+        return valid;
+    }
+    public boolean validateForm() {
+        boolean formValid = true;
+        try {
+            boolean datesValid = startDate.getValue() != null && endDate.getValue() != null;
+            BigDecimal siteLatValue = getLatitudeValue(siteLat.getText());  // XXX needs to be better - see method comment
+            BigDecimal siteLonValue = getLongitudeValue(siteLon.getText());  // XXX needs to be better - see method comment
+            boolean siteValid = siteLatValue != null && siteLonValue != null;
+            BigDecimal northLatValue = getLatitudeValue(northLat.getText());  // XXX needs to be better - see method comment
+            BigDecimal southLatValue = getLatitudeValue(southLat.getText());  // XXX needs to be better - see method comment
+            BigDecimal westLonValue = getLongitudeValue(westLon.getText());  // XXX needs to be better - see method comment
+            BigDecimal eastLonValue = getLongitudeValue(eastLon.getText());  // XXX needs to be better - see method comment
+            boolean boundsValid = northLatValue != null && southLatValue != null && westLonValue != null && eastLonValue != null;
+            formValid = formValid && ( siteValid || boundsValid );
+            setBorderColor(geoExtentsPanel, (siteValid || boundsValid));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            formValid = false;
+        }
+        return formValid;
+    }
+
+    private void setBorderColor(Panel panel, boolean isValid) {
+        if ( isValid ) {
+            panel.removeStyleName("border-error");
         } else {
-            return true;
+            panel.addStyleName("border-error");
         }
     }
+
+    static BigDecimal getLatitudeValue(String lat) { // XXX needs to be better (deal with N/S, degrees,minutes,seconds, etc.)
+        BigDecimal latval = null;
+        try {
+            latval = new BigDecimal(lat);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return latval;
+    }
+    static BigDecimal getLongitudeValue(String lon) { // XXX needs to be better (deal with E/W, degrees,minutes,seconds, 0-360, etc.)
+        BigDecimal lonval = null;
+        try {
+            lonval = new BigDecimal(lon);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return lonval;
+    }
+
 //    public void setIsSocat(boolean socat) {
 //        OAPMetadataEditor.debugLog("TimeAndLocation.setIsSocat(" + socat + ")");
 //        isSocat = socat;

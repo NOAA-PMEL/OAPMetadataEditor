@@ -13,6 +13,8 @@ import com.google.gwt.dom.client.Element;
 import com.google.gwt.dom.client.Style;
 import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
+import com.google.gwt.event.logical.shared.ValueChangeEvent;
+import com.google.gwt.event.logical.shared.ValueChangeHandler;
 import com.google.gwt.safehtml.shared.SafeHtmlUtils;
 import com.google.gwt.uibinder.client.UiBinder;
 import com.google.gwt.uibinder.client.UiField;
@@ -22,6 +24,7 @@ import com.google.gwt.user.cellview.client.AbstractHeaderOrFooterBuilder;
 import com.google.gwt.user.cellview.client.Header;
 import com.google.gwt.user.client.ui.Composite;
 import com.google.gwt.user.client.ui.HTMLPanel;
+import com.google.gwt.user.client.ui.ScrollPanel;
 import com.google.gwt.user.client.ui.Widget;
 import com.google.gwt.view.client.ListDataProvider;
 import gov.noaa.pmel.sdig.client.Constants;
@@ -66,6 +69,9 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
     @UiField
     CellTable<Variable> variablesTable;
 
+    @UiField
+    HTMLPanel table_heading;
+
 //    @UiField
 //    Pagination variablePagination;
 
@@ -94,6 +100,10 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
     // 031 Drying method for CO2 gas
     @UiField
     TextBox dryingMethod;
+
+    // 033 Equilibrator class
+    @UiField
+    ButtonDropDown equilibratorClass;
 
     // 033 Equilibrator type
     @UiField
@@ -153,6 +163,10 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
     // 046 Model of the gas detector
     @UiField
     TextBox gasDetectorModel;
+
+    // 046 Model of the gas detector
+    @UiField
+    ButtonDropDown gasDetectorType;
 
     // 049 Resolution of the gas detector
     @UiField
@@ -283,6 +297,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         initWidget(ourUiBinder.createAndBindUi(this));
         Widget thisWidget = this.asWidget();
         HTMLPanel panel = (HTMLPanel) this.getWidget();
+//        ScrollPanel s_panel = (ScrollPanel) panel.getWidget(0);
         Form form = (Form)panel.getWidget(0);
         FieldSet fieldSet = (FieldSet) form.getWidget(2);
         Container container = (Container) fieldSet.getWidget(0);
@@ -305,9 +320,9 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //        common.manipulationMethodModal.setTitle("25.4 In perturbation experiments, seawater carbonate chemistry can be manipulated by different techniques, such as bubbling CO2, adding acids or bases, etc.");
 //        common.observationDetailModal.setTitle("25.3 Whether the variable belong to an in-situ observed variable, or a manipulation condition variable, or a response variable in a biological experimental study");
         // #OADSHELP
-        common.measuredModal.setTitle("25.6 Whether the variable is measured in-situ, or calculated from other variables");
+//        common.measuredModal.setTitle("25.6 Whether the variable is measured in-situ, or calculated from other variables");
         // #OADSHELP
-        common.calculationMethodModal.setTitle("25.7 Variables can be calculated using different sets of constants or different software.");
+//        common.calculationMethodModal.setTitle("25.7 Variables can be calculated using different sets of constants or different software.");
         // #OADSHELP
         common.samplingInstrumentModal.setTitle("25.8 Instrument that is used to collect water samples, or deploy sensors, etc. For example, a Niskin bottle, pump, CTD, etc is a sampling instrument.");
 
@@ -332,7 +347,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         common.researcherNameModal.setTitle("25.23.1 The name of the PI, whose research team measured or derived this parameter.");
         common.researcherInstitutionModal.setTitle("25.23.2 The institution of the PI, whose research team measured or derived this parameter.");
 //        common.fullVariableNameModal.setTitle("Full variable name.");
-        common.referenceMethodModal.setTitle("24.33 Citation for the fCO2 method.");
+//        common.referenceMethodModal.setTitle("24.33 Citation for the fCO2 method.");
 //        common.unitsModal.setTitle("25.5 Units of the variable, e.g., μatm.");
 
         // Data quality flag scheme
@@ -370,6 +385,19 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         ventedNames.add("Not Vented ");
         ventedValues.add("false");
         vented.init("Select Vented or Not ", ventedNames, ventedValues);
+
+        List<String> equilibratorClassNames = new ArrayList<>(Arrays.asList("Direct Air-Water Equilibrator", "Membrane-based Equilibrator", "Other"));
+        List<String> equilibratorClassValues= new ArrayList<>(Arrays.asList("Direct Air-Water Equilibrator", "Membrane-based Equilibrator", "Other"));
+        equilibratorClass.init("Equilibrator Class", equilibratorClassNames, equilibratorClassValues);
+        List<String> gasSensorTypeNames = new ArrayList<>(Arrays.asList("CRDS", "NDIR", "OF-CEAS", "Other"));
+        List<String> gasSensorTypeValues= new ArrayList<>(Arrays.asList("CRDS", "NDIR", "OF-CEAS", "Other"));
+        gasDetectorType.init("Detector Type", gasSensorTypeNames, gasSensorTypeValues);
+        gasDetectorType.addHandler(new ValueChangeHandler() {
+            @Override
+            public void onValueChange(ValueChangeEvent event) {
+                GWT.log("ValueChangeHandler onValueChange:" + event.getValue());
+            }
+        }, ValueChangeEvent.getType());
 
 //        List<String> co2varTypeNames = VarType.names();
 //        com.google.gwt.user.cellview.client.Column <Variable, String> varTypeColumn =
@@ -576,77 +604,17 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         return pieces.toArray(new String[pieces.size()]);
     }
 
-    //    public void setCO2variables(List<Variable> variables) {
-//        common.fullVariableName.clear();
-//        if ( variables == null || variables.size() == 0) {
-//            return;
-//        }
-//        String comma = "";
-//        StringBuilder bldr = new StringBuilder();
-//        for (Variable v : variables) {
-//            String abbrev = v.getAbbreviation().toLowerCase();
-//            String vtype = v.getVariableType();
-//            if ( vtype != null && vtype.contains("AquGasConc")) {
-//                bldr.append(comma).append(abbrev);
-//                comma = ", ";
-//            }
-//        }
-//        common.fullVariableName.setText(bldr.toString());
-//    }
-//        co2.setStandardizationTechnique(standardizationTechnique.getText());
-//        co2.setFreqencyOfStandardization(freqencyOfStandardization.getText());
-//        co2.setPco2Temperature(pco2Temperature.getText());
-//        co2.setGasConcentration(standardGasConcentration0.getText());
-//        co2.setDryingMethod(dryingMethod.getText());
-//        co2.setEquilibratorType(equilibratorType.getText());
-//        co2.setEquilibratorVolume(equilibratorVolume.getText());
-//        co2.setGasFlowRate(gasFlowRate.getText());
-//        co2.setEquilibratorPressureMeasureMethod(equilibratorPressureMeasureMethod.getText());
-//        co2.setPressureMeasurementCalibrationMethod(equilibratorPressureSensorCalibrationMethod.getText());
-//        co2.setEquilibratorTemperatureMeasureMethod(equilibratorTemperatureMeasureMethod.getText());
-//        co2.setTemperatureMeasurementCalibrationMethod(equilibratorTemperatureSensorCalibrationMethod.getText());
-//        co2.setUncertaintyOfTemperature(equilibratorTemperatureMeasureUncertainty.getText());
-//        co2.setStandardGasManufacture(standardGasManufacture0.getText());
-//        co2.setTraceabilityOfStdGas(standardGasTraceability.getText());
-//        co2.setGasDetectorManufacture(gasDetectorManufacture.getText());
-//        co2.setGasDetectorModel(gasDetectorModel.getText());
-//        co2.setGasDectectorResolution(gasDectectorResolution.getText());
-//        co2.setTemperatureCorrectionMethod(temperatureCorrectionMethod.getText());
-//        co2.setStandardGasUncertainties(standardGasUncertainty0.getText());
-//        co2.setGasDectectorUncertainty(gasDectectorUncertainty.getText());
-//        co2.setVented(vented.getText());
-//        co2.setFlowRate(flowRate.getText());
-//        co2.setVaporCorrection(vaporCorrection.getText());
     public List<Variable> getCO2variables() {
         GWT.log("co2panel:getCO2variables");
         List<Variable> co2vars = new ArrayList<>();
         Variable co2common = common.getCommonVariable();
-//        for (Variable co2 : variableData.getList()) {
-            // fill in from common panel
-        // common fields already filled in by C02CommonPanel
-//            co2.setObservationType(displayed.getObservationType());
-//            co2.setSamplingInstrument(displayed.getSamplingInstrument());
-//            co2.setAnalyzingInstrument(displayed.getAnalyzingInstrument());
-//            co2.setMeasured(displayed.getMeasured());
-//            co2.setCalculationMethod(displayed.getCalculationMethod());
-//            co2.setReferenceMethod(displayed.getReferenceMethod());
-//            co2.setDetailedInformation(displayed.getDetailedInformation());
-//            co2.setUncertainty(displayed.getUncertainty());
-//            co2.setQcApplied(displayed.getQcApplied());
-//            co2.setResearcherName(displayed.getResearcherName());
-//            co2.setResearcherInstitution(displayed.getResearcherInstitution());
-//            // socat missing
-//            co2.setIntakeLocation(displayed.getIntakeLocation());
-//            co2.setIntakeDepth(displayed.getIntakeDepth());
-//            co2.setQcVariableName(displayed.getQcVariableName());
-//            co2.setQcSchemeName(displayed.getQcSchemeName());
-//            co2.setSopChanges(displayed.getSopChanges());
             // fill in from fields
             co2common.setStandardizationTechnique(standardizationTechnique.getText());
             co2common.setFreqencyOfStandardization(freqencyOfStandardization.getText());
             co2common.setPco2Temperature(pco2Temperature.getText());
 //            co2common.setGasConcentration(standardGasConcentration0.getText());
             co2common.setDryingMethod(dryingMethod.getText());
+            co2common.setEquilibratorClass(equilibratorClass.getValue());
             co2common.setEquilibratorType(equilibratorType.getText());
             co2common.setEquilibratorVolume(equilibratorVolume.getText());
             co2common.setGasFlowRate(gasFlowRate.getText());
@@ -655,6 +623,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //            co2common.setStandardGasManufacture(standardGasManufacture0.getText());
             co2common.setGasDetectorManufacture(gasDetectorManufacture.getText());
             co2common.setGasDetectorModel(gasDetectorModel.getText());
+            co2common.setGasDetectorType(gasDetectorType.getValue());
             co2common.setGasDectectorResolution(gasDectectorResolution.getText());
             co2common.setTemperatureCorrectionMethod(temperatureCorrectionMethod.getText());
 //            co2common.setStandardGasUncertainties(standardGasUncertainty0.getText());
@@ -675,7 +644,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //        }
         List<Variable> dataList = variableData.getList();
         if ( dataList.isEmpty() ) {
-            OAPMetadataEditor.warn("You must define at least one CO2 variable.");
+//            OAPMetadataEditor.warn("You must define at least one CO2 variable.");
             co2common.setAbbreviation(CO2_COMMON);
             co2common.setFullVariableName(CO2_COMMON);
             co2common.setUnits("");
@@ -695,19 +664,19 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 
     private List<StandardGas> getStandardGases() {
         List<StandardGas> stdGases = new ArrayList<>();
-        StandardGas std = new StandardGas(standardGasManufacture0.getText().trim(),
-                                          standardGasConcentration0.getText().trim(),
-                                          standardGasUncertainty0.getText().trim(),
-                                          standardGasTraceability0.getText().trim());
+        StandardGas std = new StandardGas(standardGasManufacture0.getText(),
+                                          standardGasConcentration0.getText(),
+                                          standardGasUncertainty0.getText(),
+                                          standardGasTraceability0.getText());
         if ( std.hasContent()) {
             stdGases.add(std);
         }
         for (Row row : addedRows ) {
             String rowId = row.getId();
-            std = new StandardGas(stdGasManufTextBoxes.get(rowId).getText().trim(),
-                                  stdGasConcTextBoxes.get(rowId).getText().trim(),
-                                  stdGasUncTextBoxes.get(rowId).getText().trim(),
-                                  stdGasTraceTextBoxes.get(rowId).getText().trim());
+            std = new StandardGas(stdGasManufTextBoxes.get(rowId).getText(),
+                                  stdGasConcTextBoxes.get(rowId).getText(),
+                                  stdGasUncTextBoxes.get(rowId).getText(),
+                                  stdGasTraceTextBoxes.get(rowId).getText());
             if ( std.hasContent()) {
                 stdGases.add(std);
             }
@@ -723,6 +692,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         co2.setPco2Temperature(pco2Temperature.getText());
 //        co2.setGasConcentration(standardGasConcentration0.getText());
         co2.setDryingMethod(dryingMethod.getText());
+        co2.setEquilibratorClass(equilibratorClass.getValue());
         co2.setEquilibratorType(equilibratorType.getText());
         co2.setEquilibratorVolume(equilibratorVolume.getText());
         co2.setGasFlowRate(gasFlowRate.getText());
@@ -735,6 +705,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //        co2.setTraceabilityOfStdGas(standardGasTraceability.getText());
         co2.setGasDetectorManufacture(gasDetectorManufacture.getText());
         co2.setGasDetectorModel(gasDetectorModel.getText());
+        co2.setGasDetectorType(gasDetectorType.getValue());
         co2.setGasDectectorResolution(gasDectectorResolution.getText());
         co2.setTemperatureCorrectionMethod(temperatureCorrectionMethod.getText());
 //        co2.setStandardGasUncertainties(standardGasUncertainty0.getText());
@@ -754,6 +725,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //        pco2a.setGasConcentration(standardGasConcentration0.getText());
 //        pco2a.setIntakeDepth(intakeDepth.getText());
         pco2a.setDryingMethod(dryingMethod.getText());
+        pco2a.setEquilibratorClass(equilibratorClass.getValue());
         pco2a.setEquilibratorType(equilibratorType.getText());
         pco2a.setEquilibratorVolume(equilibratorVolume.getText());
         pco2a.setGasFlowRate(gasFlowRate.getText());
@@ -764,6 +736,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //        pco2a.setStandardGasManufacture(standardGasManufacture0.getText());
         pco2a.setGasDetectorManufacture(gasDetectorManufacture.getText());
         pco2a.setGasDetectorModel(gasDetectorModel.getText());
+        pco2a.setGasDetectorType(gasDetectorType.getValue());
         pco2a.setGasDectectorResolution(gasDectectorResolution.getText());
         pco2a.setTemperatureCorrectionMethod(temperatureCorrectionMethod.getText());
 //        pco2a.setStandardGasUncertainties(standardGasUncertainty0.getText());
@@ -806,6 +779,10 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
             dryingMethod.setText(co2common.getDryingMethod());
         }
 
+        if ( co2common.getEquilibratorClass() != null ) {
+            equilibratorClass.setSelected(co2common.getEquilibratorClass());
+        }
+
         if ( co2common.getEquilibratorType() != null ) {
             equilibratorType.setText(co2common.getEquilibratorType());
         }
@@ -840,6 +817,10 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 
         if ( co2common.getGasDetectorModel() != null ) {
             gasDetectorModel.setText(co2common.getGasDetectorModel());
+        }
+
+        if ( co2common.getGasDetectorType() != null ) {
+            gasDetectorType.setSelected(co2common.getGasDetectorType());
         }
 
         if ( co2common.getGasDectectorResolution() != null ) {
@@ -908,7 +889,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
             String valid = String.valueOf( form.validate());
             String warning = Constants.NOT_COMPLETE;
             NotifyType type = NotifyType.WARNING;
-            if ( isDirty() && common.measured.getValue() == null  ) {
+            if ( isDirty() ) { // && common.measured.getValue() == null  ) {
                 valid = "false";
                 warning = Constants.MEASURED;
                 type = NotifyType.DANGER;
@@ -951,6 +932,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //            isDirty(standardGasConcentration0, original.getGasConcentration() ) ||
 //            isDirty(intakeDepth, original.getIntakeDepth() ) ||
             isDirty(dryingMethod, original.getDryingMethod() ) ||
+            isDirty(equilibratorClass.getValue(), original.getEquilibratorClass() ) ||
             isDirty(equilibratorType, original.getEquilibratorType() ) ||
             isDirty(equilibratorVolume, original.getEquilibratorVolume() ) ||
             isDirty(gasFlowRate, original.getGasFlowRate() ) ||
@@ -960,6 +942,7 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
 //            isDirty(standardGasManufacture0, original.getStandardGasManufacture() ) ||
             isDirty(gasDetectorManufacture, original.getGasDetectorManufacture() ) ||
             isDirty(gasDetectorModel, original.getGasDetectorModel() ) ||
+            isDirty(gasDetectorType.getValue(), original.getGasDetectorType() ) ||
             isDirty(gasDectectorResolution, original.getGasDectectorResolution() ) ||
             isDirty(temperatureCorrectionMethod, original.getTemperatureCorrectionMethod() ) ||
 //            isDirty(standardGasUncertainty0, original.getStandardGasUncertainties() ) ||
@@ -988,74 +971,80 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         return false;
     }
 
-    public boolean isDirty() {
-        if ( common.isDirty() ) {
+    public boolean hasContent() {
+        if ( common.hasContent() ) {
             return true;
         }
-        if (standardizationTechnique.getText().trim() != null && !standardizationTechnique.getText().isEmpty() ) {
+        if (standardizationTechnique.getText() != null && !standardizationTechnique.getText().isEmpty() ) {
             return true;
         }
-        if (freqencyOfStandardization.getText().trim() != null && !freqencyOfStandardization.getText().isEmpty() ) {
+        if (freqencyOfStandardization.getText() != null && !freqencyOfStandardization.getText().isEmpty() ) {
             return true;
         }
-        if (pco2Temperature.getText().trim() != null && !pco2Temperature.getText().isEmpty() ) {
+        if (pco2Temperature.getText() != null && !pco2Temperature.getText().isEmpty() ) {
             return true;
         }
-        if (standardGasConcentration0.getText().trim() != null && !standardGasConcentration0.getText().isEmpty() ) {
+        if (standardGasConcentration0.getText() != null && !standardGasConcentration0.getText().isEmpty() ) {
             return true;
         }
-//        if (intakeDepth.getText().trim() != null && !intakeDepth.getText().isEmpty() ) {
+//        if (intakeDepth.getText() != null && !intakeDepth.getText().isEmpty() ) {
 //            return true;
 //        }
-        if (dryingMethod.getText().trim() != null && !dryingMethod.getText().isEmpty() ) {
+        if (dryingMethod.getText() != null && !dryingMethod.getText().isEmpty() ) {
             return true;
         }
-        if (equilibratorType.getText().trim() != null && !equilibratorType.getText().isEmpty() ) {
+        if (equilibratorClass.getValue() != null && !equilibratorClass.getValue().isEmpty() ) {
             return true;
         }
-        if (equilibratorVolume.getText().trim() != null && !equilibratorVolume.getText().isEmpty() ) {
+        if (equilibratorType.getText() != null && !equilibratorType.getText().isEmpty() ) {
             return true;
         }
-        if (gasFlowRate.getText().trim() != null && !gasFlowRate.getText().isEmpty() ) {
+        if (equilibratorVolume.getText() != null && !equilibratorVolume.getText().isEmpty() ) {
             return true;
         }
-        if (equilibratorPressureMeasureMethod.getText().trim() != null && !equilibratorPressureMeasureMethod.getText().isEmpty() ) {
+        if (gasFlowRate.getText() != null && !gasFlowRate.getText().isEmpty() ) {
             return true;
         }
-        if (equilibratorTemperatureMeasureMethod.getText().trim() != null && !equilibratorTemperatureMeasureMethod.getText().isEmpty() ) {
+        if (equilibratorPressureMeasureMethod.getText() != null && !equilibratorPressureMeasureMethod.getText().isEmpty() ) {
             return true;
         }
-//        if (intakeLocation.getText().trim() != null && !intakeLocation.getText().isEmpty() ) {
+        if (equilibratorTemperatureMeasureMethod.getText() != null && !equilibratorTemperatureMeasureMethod.getText().isEmpty() ) {
+            return true;
+        }
+//        if (intakeLocation.getText() != null && !intakeLocation.getText().isEmpty() ) {
 //            return true;
 //        }
-        if (standardGasManufacture0.getText().trim() != null && !standardGasManufacture0.getText().isEmpty() ) {
+        if (standardGasManufacture0.getText() != null && !standardGasManufacture0.getText().isEmpty() ) {
             return true;
         }
-        if (gasDetectorManufacture.getText().trim() != null && !gasDetectorManufacture.getText().isEmpty() ) {
+        if (gasDetectorManufacture.getText() != null && !gasDetectorManufacture.getText().isEmpty() ) {
             return true;
         }
-        if (gasDetectorModel.getText().trim() != null && !gasDetectorModel.getText().isEmpty() ) {
+        if (gasDetectorModel.getText() != null && !gasDetectorModel.getText().isEmpty() ) {
             return true;
         }
-        if (gasDectectorResolution.getText().trim() != null && !gasDectectorResolution.getText().isEmpty() ) {
+        if (gasDetectorType.getValue() != null && !gasDetectorType.getValue().isEmpty() ) {
             return true;
         }
-        if (temperatureCorrectionMethod.getText().trim() != null && !temperatureCorrectionMethod.getText().isEmpty() ) {
+        if (gasDectectorResolution.getText() != null && !gasDectectorResolution.getText().isEmpty() ) {
             return true;
         }
-        if (standardGasUncertainty0.getText().trim() != null && !standardGasUncertainty0.getText().isEmpty() ) {
+        if (temperatureCorrectionMethod.getText() != null && !temperatureCorrectionMethod.getText().isEmpty() ) {
             return true;
         }
-        if (gasDectectorUncertainty.getText().trim() != null && !gasDectectorUncertainty.getText().isEmpty() ) {
+        if (standardGasUncertainty0.getText() != null && !standardGasUncertainty0.getText().isEmpty() ) {
+            return true;
+        }
+        if (gasDectectorUncertainty.getText() != null && !gasDectectorUncertainty.getText().isEmpty() ) {
             return true;
         }
         if (vented.getValue() != null && !vented.getValue().isEmpty() ) {
             return true;
         }
-        if (flowRate.getText().trim() != null && !flowRate.getText().isEmpty() ) {
+        if (flowRate.getText() != null && !flowRate.getText().isEmpty() ) {
             return true;
         }
-        if (vaporCorrection.getText().trim() != null && !vaporCorrection.getText().isEmpty() ) {
+        if (vaporCorrection.getText() != null && !vaporCorrection.getText().isEmpty() ) {
             return true;
         }
         return false;
@@ -1064,7 +1053,9 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         form.reset();
         vented.reset();
         common.reset();
-        common.qcApplied.reset();
+        equilibratorClass.reset();
+        gasDetectorType.reset();
+        vented.reset();
         clearVariables();
         clearStdGases();
         setDefaults();
@@ -1073,13 +1064,17 @@ public class Co2Panel extends Composite implements GetsDirty<Variable> {
         variableData.getList().clear();
     }
     public boolean valid() {
-        String valid = String.valueOf(form.validate());
-        if (valid.equals("false") ||
-                valid.equals("0")) {
-            return false;
+        String commonString = String.valueOf(common.form.validate());
+        boolean commonValid = !(commonString.equals("false") || commonString.equals("0"));
+        String thisString = String.valueOf(form.validate());
+        boolean thisValid = !(thisString.equals("false") || thisString.equals("0"));
+        boolean hasVariables = !variableData.getList().isEmpty();
+        if (!hasVariables) {
+            variablesTable.addStyleName("border-error");
         } else {
-            return true;
+            variablesTable.removeStyleName("border-error");
         }
+        return  hasVariables && commonValid && thisValid;
     }
 
     @UiHandler("addStdGasButton")

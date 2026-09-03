@@ -33,6 +33,7 @@ class GenericVariable {
     String titrationType
     String intakeDepth
     String dryingMethod
+    String equilibratorClass
     String equilibratorType
     String equilibratorVolume
     String gasFlowRate
@@ -48,6 +49,7 @@ class GenericVariable {
 //    String standardGasManufacture
     String gasDetectorManufacture
     String gasDetectorModel
+    String gasDetectorType
     String gasDectectorResolution
     String seawaterVolume
     String temperatureCorrectionMethod
@@ -116,6 +118,7 @@ class GenericVariable {
         titrationType (nullable: true, type: 'text')
         intakeDepth (nullable: true)
         dryingMethod (nullable: true, type: 'text')
+        equilibratorClass (nullable: true)
         equilibratorType (nullable: true)
         equilibratorVolume (nullable: true)
         gasFlowRate (nullable: true)
@@ -131,6 +134,7 @@ class GenericVariable {
 //        standardGasManufacture (nullable: true)
         gasDetectorManufacture (nullable: true)
         gasDetectorModel (nullable: true)
+        gasDetectorType (nullable: true)
         gasDectectorResolution (nullable: true)
         seawaterVolume (nullable: true)
         temperatureCorrectionMethod (nullable: true, type: 'text')

@@ -11,18 +11,14 @@ import com.google.gwt.event.shared.EventBus;
 import com.google.gwt.json.client.JSONParser;
 import com.google.gwt.json.client.JSONValue;
 import com.google.gwt.user.client.Window;
-import com.google.gwt.user.client.ui.HTML;
-import com.google.gwt.user.client.ui.RootPanel;
-import com.google.gwt.user.client.ui.UIObject;
-import com.google.gwt.user.client.ui.Widget;
-import gov.noaa.pmel.sdig.client.event.NavLink;
-import gov.noaa.pmel.sdig.client.event.NavLinkHandler;
-import gov.noaa.pmel.sdig.client.event.SectionSave;
-import gov.noaa.pmel.sdig.client.event.SectionSaveHandler;
+import com.google.gwt.user.client.ui.*;
+import gov.noaa.pmel.sdig.client.event.*;
 import gov.noaa.pmel.sdig.client.panels.*;
 import gov.noaa.pmel.sdig.shared.bean.*;
 import org.fusesource.restygwt.client.*;
 import org.gwtbootstrap3.client.ui.*;
+import org.gwtbootstrap3.client.ui.Button;
+import org.gwtbootstrap3.client.ui.TextBox;
 import org.gwtbootstrap3.client.ui.base.form.AbstractForm;
 import org.gwtbootstrap3.client.ui.constants.ButtonType;
 import org.gwtbootstrap3.client.ui.constants.HeadingSize;
@@ -31,9 +27,7 @@ import org.gwtbootstrap3.extras.notify.client.constants.NotifyType;
 import org.gwtbootstrap3.extras.notify.client.ui.Notify;
 import org.gwtbootstrap3.extras.notify.client.ui.NotifySettings;
 
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
+import javax.ws.rs.*;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -62,6 +56,13 @@ public class OAPMetadataEditor implements EntryPoint {
     public interface DocumentCodec extends JsonEncoderDecoder<Document> {
     }
 
+    public interface CheckDocumentService extends RestService {
+//        @HEAD
+        @GET
+        @Path("{id}")
+        public void checkDocument(@PathParam("id") String datasetId, TextCallback textCallback);
+    }
+
     public interface GetDocumentService extends RestService {
         @Path("{id}")
         public void get(@PathParam("id") String id, TextCallback textCallback);
@@ -71,13 +72,26 @@ public class OAPMetadataEditor implements EntryPoint {
 
     public static void debugLog(String msg) {
         if (DEBUG) {
-            logToConsole(msg);
+            logToConsole("D: " + msg);
         }
     }
 
     public static native void logToConsole(String msg) /*-{
         console.log(msg);
     }-*/;
+
+    private static native void pushState(String url) /*-{
+        console.log("Changing url to: " + url)
+        var state = {};
+        state["name"] = "Metadata Editor";
+        state["title"] = "SOCAT Metadata Editor";
+        state["url"] = url;
+        $wnd.history.pushState(state, "", url);
+    }-*/;
+
+    public static boolean emptyOrNull(String str) {
+        return ( str == null || str.trim().length() == 0);
+    }
 
     /**
      * The message displayed to the user when the server cannot be reached or
@@ -95,6 +109,9 @@ public class OAPMetadataEditor implements EntryPoint {
     Resource getDocumentResource = new Resource(Constants.getDocument);
     GetDocumentService getDocumentService = GWT.create(GetDocumentService.class);
 
+    Resource checkDocumentResource = new Resource(Constants.checkDocument);
+    CheckDocumentService checkDocumentService = GWT.create(CheckDocumentService.class);
+
     DocumentCodec codec = GWT.create(DocumentCodec.class);
 
     ClientFactory clientFactory = GWT.create(ClientFactory.class);
@@ -107,8 +124,11 @@ public class OAPMetadataEditor implements EntryPoint {
     String _requestedDocumentId = null;
     String _datasetId = null;
     String _docType = Document.TYPE_SOCAT; // XXX Should be configurable, somehow.
+    String _docSource = null;
     Long _documentDbId = null;
     Long _documentDbVersion = null;
+
+    Map<String, Composite> panelsMap = new HashMap();
 
     //    Person dataSubmitter = null;
     DataSubmitterPanel submitterPanel = new DataSubmitterPanel();
@@ -124,6 +144,10 @@ public class OAPMetadataEditor implements EntryPoint {
 //    Funding funding = null;
 
     PlatformPanel platformPanel = new PlatformPanel();
+
+    SSTPanel sstPanel = new SSTPanel();
+    SalinityPanel salPanel = new SalinityPanel();
+    SSPPanel sspPanel = new SSPPanel();
 
     Co2Panel co2Panel = new Co2Panel();
 
@@ -155,19 +179,55 @@ public class OAPMetadataEditor implements EntryPoint {
     final DashboardLayout topLayout = new DashboardLayout();
 
     private static OAPMetadataEditor instance;
+
+    OAPMetadataEditor() {
+        panelsMap.put(Constants.SECTION_SUBMITTER, submitterPanel);
+        panelsMap.put(Constants.SECTION_INVESTIGATOR, investigatorPanel);
+        panelsMap.put(Constants.SECTION_CITATION, citationPanel);
+        panelsMap.put(Constants.SECTION_TIMEANDLOCATION, timeAndLocationPanel);
+        panelsMap.put(Constants.SECTION_FUNDING, fundingPanel);
+        panelsMap.put(Constants.SECTION_PLATFORMS, platformPanel);
+        panelsMap.put(Constants.SECTION_SST, sstPanel);
+        panelsMap.put(Constants.SECTION_SSP, sspPanel);
+        panelsMap.put(Constants.SECTION_SALINITY, salPanel);
+        panelsMap.put(Constants.SECTION_CO2, co2Panel);
+        panelsMap.put(Constants.SECTION_DIC, dicPanel);
+        panelsMap.put(Constants.SECTION_TA, taPanel);
+        panelsMap.put(Constants.SECTION_PH, phPanel);
+        panelsMap.put(Constants.SECTION_PCO2A, pco2aPanel);
+        panelsMap.put(Constants.SECTION_PCO2D, pco2dPanel);
+        panelsMap.put(Constants.SECTION_GENERIC, genericVariablePanel);
+    }
+
+    public static OAPMetadataEditor getInstance() {
+        if ( instance == null) {
+            GWT.log("Request for OAPMetadataEditor instance is null!");
+        }
+        return instance;
+    }
+    public static String getDatasetId() {
+        return getInstance()._datasetId;
+    }
+    public static void setDatasetId(String datasetId) {
+        GWT.log("OAP_ME Setting datasetId to: " + datasetId);
+        getInstance()._datasetId = datasetId;
+    }
     /**
      * This is the entry point method.
      */
     public void onModuleLoad() {
 
+        logToConsole("on module load");
         instance = this;
 
         RootPanel.get("load").getElement().setInnerHTML("");
         RootPanel.get().add(topLayout);
         topLayout.addUploadSuccess(completeHandler);
         topLayout.addUploadSubmitHandler(submitHandler);
-        topLayout.setMain(submitterPanel);
-        topLayout.setActive(Constants.SECTION_SUBMITTER);
+        if ( topLayout.getCurrentActiveSection() == null ) {
+            topLayout.setMain(citationPanel); // submitterPanel);
+            topLayout.setActive(Constants.SECTION_CITATION); // SECTION_SUBMITTER);
+        }
         modalBody.add(save);
         modal.add(modalHeader);
         modal.add(modalBody);
@@ -185,7 +245,7 @@ public class OAPMetadataEditor implements EntryPoint {
                         HTML message = new HTML("Are you sure?");
                         String heading = "CLEAR ALL DATA:";
                         if (currentDocumentIsDirty() && !saved) {
-                            message = new HTML("You appear to have made changes but have not saved them to your local disk." +
+                            message = new HTML("You appear to have made changes but have not saved them." +
                                     "<br><strong>Click OK to reset the form and LOSE ALL YOUR DATA.</strong>" +
                                     "<br>Click Cancel to go back to what you were doing.");
                             heading = "WARNING!";
@@ -214,6 +274,12 @@ public class OAPMetadataEditor implements EntryPoint {
                             ok.addClickHandler(new ClickHandler() {
                                 @Override
                                 public void onClick(ClickEvent event) {
+                                    String query = Window.Location.getQueryString();
+                                    if (query != null && query.indexOf("id") > 0) {
+                                        String href = Window.Location.getHref();
+                                        String baseUrl = href.substring(0, href.indexOf("?"));
+                                        pushState(baseUrl);
+                                    }
                                     startOver(true);
                                     sure.hide();
                                 }
@@ -245,83 +311,95 @@ public class OAPMetadataEditor implements EntryPoint {
 //                }
             }
         });
+        eventBus.addHandler(Search.TYPE, new SearchHandler() {
+            @Override
+            public void onSearch(Search event) {
+                logToConsole("search:"+event.getType()+":"+event.getFromSection());
+                TextBox textBox = (TextBox)event.getSource();
+                logToConsole("textBox: " + textBox.toString());
+                String text = textBox.getText().toUpperCase();
+                searchFor(text, event.getFromSection());
+            }
+        });
         eventBus.addHandler(NavLink.TYPE, new NavLinkHandler() {
             @Override
             public void onNavLink(NavLink event) {
                 AnchorListItem link = (AnchorListItem) event.getSource();
                 debugLog("NavLinkEvent:"+link);
+                String section = link.getText();
+                topLayout.setActive(section, panelsMap.get(section));
                 if (link.getText().equals(Constants.SECTION_INVESTIGATOR)) {
-                    topLayout.setMain(investigatorPanel);
-                    topLayout.setActive(Constants.SECTION_INVESTIGATOR);
+//                    topLayout.setMain(investigatorPanel);
+//                    topLayout.setActive(Constants.SECTION_INVESTIGATOR);
                     if (investigatorPanel.getInvestigators().size() > 0) {
                         investigatorPanel.setTableVisible(true);
                     }
-                } else if (link.getText().equals(Constants.SECTION_SUBMITTER)) {
+//                } else if (link.getText().equals(Constants.SECTION_SUBMITTER)) {
 //                    if ( dataSubmitter != null ) {
 //                        submitterPanel.show(dataSubmitter);
 //                    }
-                    topLayout.setMain(submitterPanel);
-                    topLayout.setActive(Constants.SECTION_SUBMITTER);
-                } else if (link.getText().equals(Constants.SECTION_CITATION)) {
-//                    if ( citation != null ) {
-//                        citationPanel.show(citation);
-//                    }
-                    topLayout.setMain(citationPanel);
-                    topLayout.setActive(Constants.SECTION_CITATION);
-                } else if (link.getText().equals(Constants.SECTION_TIMEANDLOCATION)) {
-//                    if ( timeAndLocation != null ) {
-//                        timeAndLocationPanel.show(timeAndLocation);
-//                    }
-                    topLayout.setMain(timeAndLocationPanel);
-                    topLayout.setActive(Constants.SECTION_TIMEANDLOCATION);
+//                    topLayout.setMain(submitterPanel);
+//                    topLayout.setActive(Constants.SECTION_SUBMITTER);
+//                } else if (link.getText().equals(Constants.SECTION_CITATION)) {
+////                    if ( citation != null ) {
+////                        citationPanel.show(citation);
+////                    }
+//                    topLayout.setMain(citationPanel);
+//                    topLayout.setActive(Constants.SECTION_CITATION);
+//                } else if (link.getText().equals(Constants.SECTION_TIMEANDLOCATION)) {
+////                    if ( timeAndLocation != null ) {
+////                        timeAndLocationPanel.show(timeAndLocation);
+////                    }
+//                    topLayout.setMain(timeAndLocationPanel);
+//                    topLayout.setActive(Constants.SECTION_TIMEANDLOCATION);
                 } else if (link.getText().equals(Constants.SECTION_FUNDING)) {
-                    topLayout.setMain(fundingPanel);
-                    topLayout.setActive(Constants.SECTION_FUNDING);
+//                    topLayout.setMain(fundingPanel);
+//                    topLayout.setActive(Constants.SECTION_FUNDING);
                     if (fundingPanel.getFundings().size() > 0) {
                         fundingPanel.setTableVisible(true);
                     }
                 } else if (link.getText().equals(Constants.SECTION_PLATFORMS)) {
-                    topLayout.setMain(platformPanel);
-                    topLayout.setActive(Constants.SECTION_PLATFORMS);
+//                    topLayout.setMain(platformPanel);
+//                    topLayout.setActive(Constants.SECTION_PLATFORMS);
                     if (platformPanel.getPlatforms().size() > 0) {
                         platformPanel.setTableVisible(true);
                     }
-                } else if (link.getText().equals(Constants.SECTION_CO2)) {
-                    topLayout.setMain(co2Panel);
-                    topLayout.setActive(Constants.SECTION_CO2);
-                } else if (link.getText().equals(Constants.SECTION_DIC)) {
-                    topLayout.setMain(dicPanel);
-                    topLayout.setActive(Constants.SECTION_DIC);
-//                    if (dic != null) {
-//                        dicPanel.show(dic);
-//                    }
-                } else if (link.getText().equals(Constants.SECTION_TA)) {
-                    topLayout.setMain(taPanel);
-                    topLayout.setActive(Constants.SECTION_TA);
-//                    if (ta != null) {
-//                        taPanel.show(ta);
-//                    }
-                } else if (link.getText().equals(Constants.SECTION_PH)) {
-                    topLayout.setMain(phPanel);
-                    topLayout.setActive(Constants.SECTION_PH);
-//                    if (ph != null) {
-//                        phPanel.show(ph);
-//                    }
-                } else if (link.getText().equals(Constants.SECTION_PCO2A)) {
-                    topLayout.setMain(pco2aPanel);
-                    topLayout.setActive(Constants.SECTION_PCO2A);
-//                    if ( pco2a != null ) {
-//                        pco2aPanel.show(pco2a);
-//                    }
-                } else if (link.getText().equals(Constants.SECTION_PCO2D)) {
-                    topLayout.setMain(pco2dPanel);
-                    topLayout.setActive(Constants.SECTION_PCO2D);
-//                    if ( pco2d != null) {
-//                        pco2dPanel.show(pco2d);
-//                    }
+//                } else if (link.getText().equals(Constants.SECTION_CO2)) {
+//                    topLayout.setMain(co2Panel);
+//                    topLayout.setActive(Constants.SECTION_CO2);
+//                } else if (link.getText().equals(Constants.SECTION_DIC)) {
+//                    topLayout.setMain(dicPanel);
+//                    topLayout.setActive(Constants.SECTION_DIC);
+////                    if (dic != null) {
+////                        dicPanel.show(dic);
+////                    }
+//                } else if (link.getText().equals(Constants.SECTION_TA)) {
+//                    topLayout.setMain(taPanel);
+//                    topLayout.setActive(Constants.SECTION_TA);
+////                    if (ta != null) {
+////                        taPanel.show(ta);
+////                    }
+//                } else if (link.getText().equals(Constants.SECTION_PH)) {
+//                    topLayout.setMain(phPanel);
+//                    topLayout.setActive(Constants.SECTION_PH);
+////                    if (ph != null) {
+////                        phPanel.show(ph);
+////                    }
+//                } else if (link.getText().equals(Constants.SECTION_PCO2A)) {
+//                    topLayout.setMain(pco2aPanel);
+//                    topLayout.setActive(Constants.SECTION_PCO2A);
+////                    if ( pco2a != null ) {
+////                        pco2aPanel.show(pco2a);
+////                    }
+//                } else if (link.getText().equals(Constants.SECTION_PCO2D)) {
+//                    topLayout.setMain(pco2dPanel);
+//                    topLayout.setActive(Constants.SECTION_PCO2D);
+////                    if ( pco2d != null) {
+////                        pco2dPanel.show(pco2d);
+////                    }
                 } else if (link.getText().equals(Constants.SECTION_GENERIC)) {
-                    topLayout.setMain(genericVariablePanel);
-                    topLayout.setActive(Constants.SECTION_GENERIC);
+//                    topLayout.setMain(genericVariablePanel);
+//                    topLayout.setActive(Constants.SECTION_GENERIC);
                     if (genericVariablePanel.getVariables().size() > 0) {
                         genericVariablePanel.setTableVisible(true);
                     }
@@ -331,6 +409,8 @@ public class OAPMetadataEditor implements EntryPoint {
         ((RestServiceProxy) saveDocumentService).setResource(saveDocumentResource);
         ((RestServiceProxy) saveChangeService).setResource(saveChangeResource);
         ((RestServiceProxy) getDocumentService).setResource(getDocumentResource);
+        ((RestServiceProxy) checkDocumentService).setResource(checkDocumentResource);
+
         Window.addWindowClosingHandler(new Window.ClosingHandler() {
             @Override
             public void onWindowClosing(Window.ClosingEvent event) {
@@ -493,14 +573,41 @@ public class OAPMetadataEditor implements EntryPoint {
         Notify.notify(msg, settings);
     }
 
+    public void searchFor(String searchText, String fromSection) {
+        logToConsole("searchFor:(" + fromSection + "):" + searchText);
+        checkDocumentService.checkDocument(searchText, checkDocCallback);
+    }
+
+    TextCallback checkDocCallback = new TextCallback() {
+        @Override
+        public void onFailure(Method method, Throwable throwable) {
+            logToConsole("checkDocCallback.onFailure:" + method.getResponse().getStatusCode());
+        }
+        @Override
+        public void onSuccess(Method method, String response) {
+            logToConsole("checkDocCallback.onSuccess:("+method.getResponse().getStatusCode()+") " + response);
+        }
+    };
+
     private void saveDocToServer(TextCallback callback) {
         debugLog("saveDocToServer has been called");
 //        if (!topLayout.isSufficientlyComplete()) {
 //            warn(Constants.DOCUMENT_NOT_COMPLETE);
 //        }
         Document doc = getDocument();
-        saveDocumentService.save(getDatasetId(doc), doc, callback);
-        saved = true;
+        String datasetId = getDatasetId(doc);
+        boolean isBad = emptyOrNull(datasetId);
+        Widget expobox = citationPanel.getExpoBox();
+        OAPMetadataEditor.setFieldError(isBad, expobox);
+        if (isBad) {
+            warn("You must enter the EXPOCODE");
+            topLayout.setMain(citationPanel);
+            topLayout.setActive(Constants.SECTION_CITATION);
+            // } else if ( ! datasetId ~= expo_regex ) {
+        } else {
+            saveDocumentService.save(datasetId, doc, callback);
+        }
+//        saveDocumentService.save(getDatasetId(doc), doc, callback);
     }
 
     TextCallback saveQuietly = new TextCallback() {
@@ -529,6 +636,7 @@ public class OAPMetadataEditor implements EntryPoint {
     };
 
     public static void saveDocumentChange() {
+        OAPMetadataEditor.logToConsole("NOT saving changes.");
         // XXX Not ready for prime time!
         // instance.saveChangeToServer(false);
     }
@@ -537,7 +645,14 @@ public class OAPMetadataEditor implements EntryPoint {
         try {
             if ( force || (/* !saved && */ currentDocumentIsDirty())) {
                 Document doc = getDocument();
-                saveChangeService.saveChange(getDatasetId(doc), doc, saveQuietly);
+                String datasetId = doc.getDatasetIdentifier();
+                if (emptyOrNull(datasetId)) {
+                    warn("You must enter the EXPOCODE");
+                // } else if ( ! datasetId ~= expo_regex ) {
+                } else {
+                    saveChangeService.saveChange(datasetId, doc, saveQuietly);
+//                    saveChangeService.saveChange(getDatasetId(doc), doc, saveQuietly);
+                }
 //            saved = true; // set in callback
             }
         } catch (Exception ex) {
@@ -547,15 +662,22 @@ public class OAPMetadataEditor implements EntryPoint {
     }
 
     public String getDatasetId(Document doc) {
-        if (_datasetId != null) {
-            return _datasetId;
-        }
-        if (doc.getDatasetIdentifier() != null) {
-            return doc.getDatasetIdentifier();
-        }
-//        if (doc.getCitation().getExpocode() != null && doc.getCitation().getExpocode().length() > 0) {
-//            return doc.getCitation().getExpocode();
+//        if (_datasetId != null) {
+//            return _datasetId;
 //        }
+        // XXX ??? changed expocode...
+        if (doc.getDatasetIdentifier() != null) {
+            _datasetId = doc.getDatasetIdentifier();
+            return doc.getDatasetIdentifier();
+        } else {
+            String expo = doc.getCitation().getExpocode();
+            if (expo != null && expo.trim().length() > 0) {
+                expo = expo.trim().toUpperCase();
+                doc.setDatasetIdentifier(expo);
+                _datasetId = expo;
+                return expo;
+            }
+        }
         return null;
     }
 
@@ -564,6 +686,7 @@ public class OAPMetadataEditor implements EntryPoint {
 
         Document doc = new Document();
         doc.setDocType(_docType);
+        doc.setSource(_docSource);
         doc.setDatasetIdentifier(_datasetId);
 //        doc.setId(_documentDbId);
 //        doc.setVersion(_documentDbVersion);
@@ -630,7 +753,6 @@ public class OAPMetadataEditor implements EntryPoint {
             platformPanel.addPlatform(p);
             platformPanel.reset();
             platformPanel.setEditing(false);
-//            genericVariables.add(v);
         }
         List<Platform> platforms = platformPanel.getPlatforms();
         doc.setPlatforms(platforms);
@@ -652,6 +774,15 @@ public class OAPMetadataEditor implements EntryPoint {
         }
         // pco2a
         if ( isSocat() ) {
+            if (sstPanel.isDirty()) {
+                Variable sst = sstPanel.getGenericVariable();
+//                doc.getVariables().add(sst);
+                doc.setSst(sst);
+            }
+//            if (salPanel.isDirty()) {
+//                Variable sal = salPanel.getGenericVariable();
+//                doc.setSal(sal);
+//            }
             if (co2Panel.isDirty()) {
                 List<Variable> co2vars = co2Panel.getCO2variables();
                 doc.setCo2vars(co2vars);
@@ -673,7 +804,6 @@ public class OAPMetadataEditor implements EntryPoint {
             genericVariablePanel.addVariable(v);
             genericVariablePanel.reset();
             genericVariablePanel.setEditing(false);
-//            genericVariables.add(v);
         }
         List<Variable> genericVariables = genericVariablePanel.getVariables();
         doc.setVariables(genericVariables);
@@ -754,7 +884,7 @@ public class OAPMetadataEditor implements EntryPoint {
 //            _loadedDocument = Document.copy(_savedDoc);
 //            loadJsonDocument(response, true, true);
             loadDocumentId(_datasetId);
-            info("Your document has been saved and is available.");
+            // info("Your document is being checked for completeness."); // has been saved and is available to download.");
             saved = true;
         }
     };
@@ -820,9 +950,14 @@ public class OAPMetadataEditor implements EntryPoint {
     TextCallback documentFetched = new TextCallback() {
         @Override
         public void onFailure(Method method, Throwable throwable) {
-            Window.alert("There was an error retrieving your document.  Please try again later.");
-            String msg = "documentFetched " + method.toString() + " error : " + throwable.toString();
+            String msg = ( method.getResponse().getStatusCode() == 404 ) ?
+                        "No metadata document found for id " + _requestedDocumentId +"." :
+                        "There was an error retrieving document id \" + _requestedDocumentId +\".  Please try again later.";
+            Window.alert(msg);
+            msg = "documentFetched id " + _requestedDocumentId + " error : " + msg;
             logToConsole(msg);
+            logToConsole("Setting EXPOCODE to requested ID " + _requestedDocumentId);
+            citationPanel.getExpoBox().setText(_requestedDocumentId);
         }
 
         @Override
@@ -831,9 +966,19 @@ public class OAPMetadataEditor implements EntryPoint {
                 Window.alert("Something went wrong. Check with the application administrators.");
             } else {
                 debugLog("TextCallback: onSuccess is calling loadJsonDocument true true");
-                loadJsonDocument(s, true, true);
-                topLayout.setMain(submitterPanel);
-                topLayout.setActive(Constants.SECTION_SUBMITTER);
+                boolean isValid = loadJsonDocument(s, true, true);
+                String previouslyActive = topLayout.getCurrentActiveSection();
+                logToConsole("previouslyActive: " + previouslyActive);
+                if ( previouslyActive != null && previouslyActive.trim().length() > 0) {
+                    Composite panel = panelsMap.get(previouslyActive);
+                    topLayout.setMain(panel); // submitterPanel);
+                    topLayout.setActive(previouslyActive); // Constants.SECTION_CITATION); // Constants.SECTION_SUBMITTER);
+                }
+                if (isValid) {
+                    info("Your document is available for download.");
+                } else {
+                    warn("Your metadata has missing or invalid data.  See highlighted fields.");
+                }
             }
         }
     };
@@ -861,6 +1006,7 @@ public class OAPMetadataEditor implements EntryPoint {
     Form.SubmitCompleteHandler completeHandler = new Form.SubmitCompleteHandler() {
         @Override
         public void onSubmitComplete(AbstractForm.SubmitCompleteEvent submitCompleteEvent) {
+            logToConsole("submitCompleteEvent " + submitCompleteEvent);
             String jsonString = submitCompleteEvent.getResults();
             if (wasError(jsonString)) {
                 Window.alert("There was an error processing your file:" + jsonString.substring("ERROR:".length()));
@@ -1027,6 +1173,19 @@ public class OAPMetadataEditor implements EntryPoint {
             debugLog("pco2dPanel is Dirty");
             isDirty = true;
         }
+        if ( sstPanel.isDirty(compDoc.getSst())){
+            debugLog("sstPanel is Dirty");
+            isDirty = true;
+        }
+        if ( salPanel.isDirty(compDoc.getSal())){
+            debugLog("salPanel is Dirty");
+            isDirty = true;
+        }
+        if ( sspPanel.isDirty(compDoc.getSst())){
+            debugLog("sspPanel is Dirty");
+            isDirty = true;
+        }
+
         if (co2Panel.isDirty(compDoc.getCo2vars())) { // XXX TODO: CHECK Umm...
             debugLog("co2Panel is Dirty");
             isDirty = true;
@@ -1049,6 +1208,7 @@ public class OAPMetadataEditor implements EntryPoint {
         // Reset containers for all information being collected to null.
         _loadedDocument = null;
         _currentDocument = null;
+        setDocumentLocation(null);
         if (clearIds) {
             _datasetId = null;
             _documentDbId = null;
@@ -1152,14 +1312,25 @@ public class OAPMetadataEditor implements EntryPoint {
 
     private Document loadDocumentElements(Document document) {
         debugLog("loadDocumentElements has been called");
-        _datasetId = document.getDatasetIdentifier();
+        _datasetId = cleanupString(document.getDatasetIdentifier(), "[\\s+;,]");
 //        _documentDbId = document.getId();
         _documentDbVersion = document.getDbVersion();
         return document;
     }
 
+    public static String cleanupString(String documentId) {
+        return documentId.replaceAll("[\\s+;,]", " ");
+    }
+    public static String cleanupString(String documentId, String regex) {
+        if ( documentId == null || documentId.isEmpty() ) { return documentId; }
+        String trimmed = documentId.trim();
+        String fixed = documentId.replaceAll(regex, " ");
+        return fixed;
+    }
+
     // overwrite data merge
-    private void loadJsonDocument(String jsonString, boolean clearFirst, boolean updateIds) {
+    private boolean loadJsonDocument(String jsonString, boolean clearFirst, boolean updateIds) {
+        boolean documentValid = true;
         debugLog("loadJsonDocument has been called, clearFirst:"+clearFirst+", clearIds:"+updateIds);
         try {
             if (clearFirst) {
@@ -1168,6 +1339,7 @@ public class OAPMetadataEditor implements EntryPoint {
 
             Document document = documentFromJson(jsonString);
             _docType = document.getDocType();
+            _docSource = document.getSource();
             topLayout.setIsSocat(Document.TYPE_SOCAT.equals(_docType));
             if (updateIds) {
                 debugLog("has updateIds: " + updateIds);
@@ -1182,6 +1354,7 @@ public class OAPMetadataEditor implements EntryPoint {
                 Person dataSubmitter = document.getDataSubmitter();
                 submitterPanel.show(dataSubmitter);
                 if (!submitterPanel.valid()) {
+                    documentValid = false;
 //                    debugLog("danger submitterPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_SUBMITTER, "pill-danger");
                 } else {
@@ -1222,18 +1395,20 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (hasValidData == true && hasInvalidData == true) {
 //                    debugLog("warning investigatorPanel valid and invalid");
                     topLayout.sethighlight(Constants.SECTION_INVESTIGATOR, "pill-danger");
+                    documentValid = false;
                 }
                 if (hasValidData == true && hasInvalidData == false) {
 //                    debugLog("success investigatorPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_INVESTIGATOR);
                     topLayout.removehighlight(Constants.SECTION_INVESTIGATOR, "pill-danger");
                 }
-                if (hasValidData == false && hasInvalidData == true) {
+                if (hasValidData == false /* && hasInvalidData == true) {
 //                    debugLog("danger investigatorPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_INVESTIGATOR, "pill-danger");
                 }
-                if (hasValidData == false && hasInvalidData == false) {
+                if (hasValidData == false && hasInvalidData == false */) {
 //                    debugLog("danger investigatorPanel has no valid data");
+                    documentValid = false;
                     topLayout.sethighlight(Constants.SECTION_INVESTIGATOR, "pill-danger");
                 }
 
@@ -1248,6 +1423,7 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (!citationPanel.valid()) {
 //                    debugLog("danger citationPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_CITATION, "pill-danger");
+                    documentValid = false;
                 } else {
 //                    debugLog("success citationPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_CITATION);
@@ -1262,6 +1438,7 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (!timeAndLocationPanel.valid()) {
 //                    debugLog("danger timeAndLocationPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_TIMEANDLOCATION, "pill-danger");
+                    documentValid = false;
                 } else {
 //                    debugLog("success timeAndLocationPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_TIMEANDLOCATION);
@@ -1269,49 +1446,50 @@ public class OAPMetadataEditor implements EntryPoint {
                 }
             }
 
-            if (document.getFunding() != null) {
-                List<Funding> fundings = document.getFunding();
+            boolean CHECK_FUNDINGS = false; // nothing required here.
+                if (document.getFunding() != null) {
+                    List<Funding> fundings = document.getFunding();
 
-                // Load
-                fundingPanel.addFundings(fundings);
+                    // Load
+                    fundingPanel.addFundings(fundings);
 
-                // verify
-                boolean hasValidData = false;
-                boolean hasInvalidData = false;
-                for (int i = 0; i < fundings.size(); i++) {
-                    Funding f = fundings.get(i);
-                    fundingPanel.show(f);
-                    if (!fundingPanel.valid()) {
-                        hasInvalidData = true;
-                    } else {
-                        hasValidData = true;
+                    // verify
+                    boolean hasValidData = false;
+                    boolean hasInvalidData = false;
+                    for (int i = 0; i < fundings.size(); i++) {
+                        Funding f = fundings.get(i);
+                        fundingPanel.show(f);
+                        if (!fundingPanel.valid()) {
+                            hasInvalidData = true;
+                        } else {
+                            hasValidData = true;
+                        }
+                        fundingPanel.reset();
                     }
-                    fundingPanel.reset();
-                }
-                if (hasValidData == true && hasInvalidData == true) {
+                    if (hasValidData == true && hasInvalidData == true) {
 //                    debugLog("warning fundingPanel valid and invalid");
-                    topLayout.sethighlight(Constants.SECTION_FUNDING, "pill-danger");
-                }
-                if (hasValidData == true && hasInvalidData == false) {
+                        topLayout.sethighlight(Constants.SECTION_FUNDING, "pill-danger");
+                    }
+                    if (hasValidData == true && hasInvalidData == false) {
 //                    debugLog("success fundingPanel has only valid data");
-                    topLayout.setChecked(Constants.SECTION_FUNDING);
-                    topLayout.removehighlight(Constants.SECTION_FUNDING, "pill-danger");
-                }
-                if (hasValidData == false && hasInvalidData == true) {
+                        topLayout.setChecked(Constants.SECTION_FUNDING);
+                        topLayout.removehighlight(Constants.SECTION_FUNDING, "pill-danger");
+                    }
+                    if (hasValidData == false && hasInvalidData == true) {
 //                    debugLog("danger fundingPanel has no valid data");
-                    topLayout.sethighlight(Constants.SECTION_FUNDING, "pill-danger");
-                }
-                if (hasValidData == false && hasInvalidData == false) {
+                        topLayout.sethighlight(Constants.SECTION_FUNDING, "pill-danger");
+                    }
+                    if (hasValidData == false && hasInvalidData == false) {
 //                    debugLog("danger fundingPanel has no valid data");
-                    topLayout.sethighlight(Constants.SECTION_FUNDING, "pill-danger");
-                }
+//                        topLayout.sethighlight(Constants.SECTION_FUNDING, "pill-danger");
+                    }
 
-                if (fundings.size() == 0) {
-                    fundingPanel.setTableVisible(false);
-                    topLayout.uncheck(Constants.SECTION_FUNDING);
-                    topLayout.removehighlight(Constants.SECTION_FUNDING, "pill-danger");
+                    if (fundings.size() == 0) {
+                        fundingPanel.setTableVisible(false);
+//                        topLayout.uncheck(Constants.SECTION_FUNDING);
+//                        topLayout.removehighlight(Constants.SECTION_FUNDING, "pill-danger");
+                    }
                 }
-            }
 
             if (document.getPlatforms() != null) {
                 List<Platform> platforms = document.getPlatforms();
@@ -1335,25 +1513,28 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (hasValidData == true && hasInvalidData == true) {
 //                    debugLog("warning platformPanel valid and invalid");
                     topLayout.sethighlight(Constants.SECTION_PLATFORMS, "pill-danger");
+                    documentValid = false;
                 }
                 if (hasValidData == true && hasInvalidData == false) {
 //                    debugLog("success platformPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_PLATFORMS);
                     topLayout.removehighlight(Constants.SECTION_PLATFORMS, "pill-danger");
                 }
-                if (hasValidData == false && hasInvalidData == true) {
+                if (hasValidData == false /* && hasInvalidData == true) {
 //                    debugLog("danger platformPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_PLATFORMS, "pill-danger");
                 }
-                if (hasValidData == false && hasInvalidData == false) {
+                if (hasValidData == false && hasInvalidData == false */) {
 //                    debugLog("danger platformPanel has no data");
                     topLayout.sethighlight(Constants.SECTION_PLATFORMS, "pill-danger");
+                    documentValid = false;
                 }
 
                 if (platforms.size() == 0) {
                     platformPanel.setTableVisible(false);
                     topLayout.uncheck(Constants.SECTION_PLATFORMS);
-                    topLayout.removehighlight(Constants.SECTION_PLATFORMS, "pill-danger");
+                    topLayout.sethighlight(Constants.SECTION_PLATFORMS, "pill-danger");
+                    documentValid = false;
                 }
             }
 
@@ -1363,6 +1544,7 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (!dicPanel.valid()) {
 //                    debugLog("danger dicPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_DIC, "pill-danger");
+                    documentValid = false;
                 } else {
 //                    debugLog("success dicPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_DIC);
@@ -1372,9 +1554,10 @@ public class OAPMetadataEditor implements EntryPoint {
             if (document.getTa() != null) {
                 Variable ta = document.getTa();
                 taPanel.show(ta);
-                if (!phPanel.valid()) {
+                if (!taPanel.valid()) {
 //                    debugLog("danger taPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_TA, "pill-danger");
+                    documentValid = false;
                 } else {
 //                    debugLog("success taPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_TA);
@@ -1387,6 +1570,7 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (!phPanel.valid()) {
 //                    debugLog("danger phPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_PH, "pill-danger");
+                    documentValid = false;
                 } else {
 //                    debugLog("success phPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_PH);
@@ -1401,6 +1585,7 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (!pco2aPanel.valid()) {
                     //                    debugLog("danger pco2aPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_PCO2A, "pill-danger");
+                    documentValid = false;
                 } else {
                     //                    debugLog("success pco2aPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_PCO2A);
@@ -1413,18 +1598,61 @@ public class OAPMetadataEditor implements EntryPoint {
                 if (!pco2dPanel.valid()) {
 //                    debugLog("danger pco2dPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_PCO2D, "pill-danger");
+                    documentValid = false;
                 } else {
 //                    debugLog("success pco2dPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_PCO2D);
                     topLayout.removehighlight(Constants.SECTION_PCO2D, "pill-danger");
                 }
             }
+            if ( document.getSst() != null ) {
+                Variable sst = document.getSst();
+                sstPanel.show(sst);
+                if ( !sstPanel.valid()) {
+                    topLayout.sethighlight(Constants.SECTION_SST, "pill-danger");
+                    documentValid = false;
+                } else {
+//                    debugLog("success SST has only valid data");
+                    topLayout.setChecked(Constants.SECTION_SST);
+                    topLayout.removehighlight(Constants.SECTION_SST, "pill-danger");
+                }
+            }
+            if ( document.getSsp() != null ) {
+                Variable ssp = document.getSsp();
+                sspPanel.show(ssp);
+                if ( !sspPanel.valid()) {
+                    topLayout.sethighlight(Constants.SECTION_SSP, "pill-danger");
+                    documentValid = false;
+                } else {
+//                    debugLog("success SST has only valid data");
+                    topLayout.setChecked(Constants.SECTION_SSP);
+                    topLayout.removehighlight(Constants.SECTION_SSP, "pill-danger");
+                }
+            }
+            if ( document.getSal() != null ) {
+                Variable sal = document.getSal();
+                salPanel.show(sal);
+                if ( !salPanel.valid()) {
+                    topLayout.sethighlight(Constants.SECTION_SALINITY, "pill-danger");
+                    documentValid = false;
+                } else {
+//                    debugLog("success SST has only valid data");
+                    topLayout.setChecked(Constants.SECTION_SALINITY);
+                    topLayout.removehighlight(Constants.SECTION_SALINITY, "pill-danger");
+                }
+            }
             List<Variable> co2vars = document.getCo2vars();
-            if ( co2vars != null && ! co2vars.isEmpty()) {
+            if ( co2vars == null || co2vars.isEmpty()) {
+                topLayout.uncheck(Constants.SECTION_CO2);
+                topLayout.sethighlight(Constants.SECTION_CO2, "pill-danger");
+                co2Panel.valid();
+            } else {
+//            if ( co2vars != null && ! co2vars.isEmpty()) {
                 co2Panel.addCO2variables(co2vars);
                 if (!co2Panel.valid()) {
                     //                    debugLog("danger pco2aPanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_CO2, "pill-danger");
+                    documentValid = false;
                 } else {
                     //                    debugLog("success pco2aPanel has only valid data");
                     topLayout.setChecked(Constants.SECTION_CO2);
@@ -1578,13 +1806,14 @@ public class OAPMetadataEditor implements EntryPoint {
                     topLayout.setChecked(Constants.SECTION_GENERIC);
                     topLayout.removehighlight(Constants.SECTION_GENERIC, "pill-danger");
                 }
-                if (hasValidData == false && hasInvalidData == true) {
+                if (hasValidData == false /* && hasInvalidData == true) {
 //                    debugLog("danger genericVariablePanel has no valid data");
                     topLayout.sethighlight(Constants.SECTION_GENERIC, "pill-danger");
                 }
-                if (hasValidData == false && hasInvalidData == false) {
+                if (hasValidData == false && hasInvalidData == false */) {
 //                    debugLog("danger genericVariablePanel has no data");
                     topLayout.sethighlight(Constants.SECTION_GENERIC, "pill-danger");
+                    documentValid = false;
                 }
 
                 if (variablesList.size() == 0) {
@@ -1720,11 +1949,19 @@ public class OAPMetadataEditor implements EntryPoint {
             logToConsole(jsonString);
         }
         topLayout.resetFileForm();
+        setDocumentLocation(_datasetId);
         debugLog("end of loadJsonDocument()");
+        return documentValid;
+    }
+
+    private void setDocumentLocation(String datasetId) {
+        debugLog("ME: setDocumentLocation: " + datasetId);
+        topLayout.setDocumentLocation(datasetId);
     }
 
     // preserve data merge
     private void preserveLoadJsonDocument(String jsonString, boolean clearFirst, boolean updateIds) {
+        logToConsole("preserveLoadJsonDocument()");
         try {
             if (clearFirst) {
                 startOver(updateIds);
@@ -1911,7 +2148,7 @@ public class OAPMetadataEditor implements EntryPoint {
             if (document.getTimeAndLocation() != null) {
                 TimeAndLocation timeAndLocation = document.getTimeAndLocation();
 
-                if (originalDocument.getCitation() != null) {
+                if (originalDocument.getTimeAndLocation() != null) {
                     TimeAndLocation initalTimeAndLocation = originalDocument.getTimeAndLocation();
 
                     if (initalTimeAndLocation.getStartDate() != null && !initalTimeAndLocation.getStartDate().isEmpty()) {
@@ -2877,6 +3114,7 @@ public class OAPMetadataEditor implements EntryPoint {
             logToConsole("File not processed. e=" + e.getLocalizedMessage());
             logToConsole(jsonString);
         }
+        topLayout.setDocumentLocation(_datasetId);
         topLayout.resetFileForm();
     }
 

@@ -10,9 +10,58 @@
                 <b:Heading color="#B22222" size="H5" text="(*) Denotes a required field."></b:Heading>
                 <b:Container width="100%" pull="LEFT">
                     <b:Row>
+                        <b:Column size="SM_3">
+                            <b:FormGroup>
+                                <b:FormLabel color="#B22222" for="expocode" text="EXPOCODE *"></b:FormLabel>
+                                <b:Modal closable="true" b:id="modalExpocode" title="15.1 The EXPOCODE">
+                                    <b:ModalBody>
+                                        <g:HTML>
+                                            <p>EXPOCODE, or the &quot;expedition code&quot;, is a unique alphanumeric
+                                                identifier defined by the National Oceanographic Data Center (NODC).
+                                                The code defines a standard nomenclature for cruise labels of research
+                                                vessels and intends to avoid confusion in oceanographic data management.</p>
+                                            <p><b>Format</b>: NODCYYYYMMDD</p>
+                                            <em>NODC</em> is NOAA's National Oceanographic Data
+                                            Center's 4-character research vessel identifier, consisting of country and
+                                            ship code.<br />
+                                            <em>YYYYMMDD</em> is the GMT date when the cruise left port.<br />
+                                            <a href="https://www.ncei.noaa.gov/data/oceans/nodc/codelists/platformlist.txt" target="_blank">https://www.ncei.noaa.gov/data/oceans/nodc/codelists/platformlist.txt</a>
+                                        </g:HTML>
+                                    </b:ModalBody>
+                                </b:Modal>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalExpocode" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <b:TextBox ui:field="expocode" allowBlank="false" placeholder="EXPOCODE" b:id="expocode"></b:TextBox>
+                            </b:FormGroup>
+                        </b:Column>
+                        <b:Column size="SM_3">
+                            <b:FormGroup>
+                                <b:FormLabel for="cruiseId" text="Cruise ID"></b:FormLabel>
+                                <b:Modal closable="true" b:id="modalCruiseID" title="15.2 Cruise ID is the particular ship cruise number (e.g., MT901), or other alias for the cruise. For example, the cruise ID (e.g., A16N_2013) could consist of a Section ID (e.g. A16N), and the sampling year (e.g. 2013). Cruise ID types can include ICES, IMO, WMO."/>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalCruiseID" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <b:TextBox ui:field="cruiseId" allowBlank="true" placeholder="Cruise ID" b:id="cruiseId"></b:TextBox>
+                            </b:FormGroup>
+                        </b:Column>
+                        <b:Column size="SM_3">
+                            <b:FormGroup>
+                                <b:FormLabel for="cruiseIdType" text="Cruise ID Type"></b:FormLabel>
+                                <b:Modal closable="true" ui:field="cruiseIdTypePopover" b:id="cruiseIdTypePopover" title="15.3 Please specify which type of Cruise ID was used: ICES, IMO or WMO."/>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#cruiseIdTypePopover" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <mde:ButtonDropDown ui:field="cruiseIdType"></mde:ButtonDropDown>
+                            </b:FormGroup>
+                        </b:Column>
+                        <b:Column size="SM_3">
+                            <b:FormGroup> <!-- OCADS_v7 -->
+                                <b:FormLabel for="section" text="Section"></b:FormLabel>
+                                <b:Modal closable="true" b:id="modalSection" title="18 Section ID is the identification number for a research cruise section or leg. It was commonly used during the World Ocean Circulation Experiment (WOCE) studies, which often had many repeating cruises on a single section, e.g., A16N."/>
+                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSection" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
+                                <b:TextBox ui:field="section" allowBlank="true" placeholder="Section" b:id="section"></b:TextBox>
+                            </b:FormGroup>
+                        </b:Column>
+                    </b:Row>
+                    <b:Row>
                         <b:Column size="SM_12">
                             <b:FormGroup>
-                                <b:FormLabel color="#B22222" for="title" text="Name of Sampling Site or Title of Related Research Project *"></b:FormLabel><!-- Title -->
+                                <b:FormLabel for="title" text="Brief Project Title"></b:FormLabel><!-- Title -->
                                 <b:Modal title="8 Provide the name of the sampling site/related research project, e.g. BATS, CARIACO." closable="true" b:id="modalTitle">
                                     <b:ModalBody>
                                         <g:HTML>
@@ -28,14 +77,14 @@
                                     </b:ModalBody>
                                 </b:Modal>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalTitle" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea ui:field="title" visibleLines="2" allowBlank="false" placeholder="Title - Please see Help for suggested format." b:id="title"></b:TextArea>
+                                <b:TextArea ui:field="title" visibleLines="2" allowBlank="true" placeholder="Title - Please see Help for suggested format." b:id="title"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
                     <b:Row>
                         <b:Column size="SM_12">
                             <b:FormGroup>
-                                <b:FormLabel color="#B22222" for="datasetAbstract" text="Short Description Including Purpose of Observation *"></b:FormLabel>
+                                <b:FormLabel for="datasetAbstract" text="Short Description"></b:FormLabel>
                                 <b:Modal closable="true" b:id="modalAbstract" title="9 A narrative summary of the data set, including a description of the purpose of the observations.">
                                     <b:ModalBody>
                                         <g:HTML>
@@ -57,7 +106,7 @@
                                     </b:ModalBody>
                                 </b:Modal>
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalAbstract" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextArea ui:field="datasetAbstract" visibleLines="6" allowBlank="false" placeholder="Abstract - Please see Help for suggested format." b:id="datasetAbstract"></b:TextArea>
+                                <b:TextArea ui:field="datasetAbstract" visibleLines="6" allowBlank="true" placeholder="Abstract - Please see Help for suggested format." b:id="datasetAbstract"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
@@ -76,13 +125,12 @@
                                         </g:HTML>
                                     </b:ModalBody>
                                 </b:Modal>
-
                                 <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalCitationAuthorList" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
                                 <b:TextArea ui:field="citationAuthorList" visibleLines="1" allowBlank="false" placeholder="List of authors for citation (LastName, FirstName, MI; LastName, FirstName, MI; ...)" b:id="citationAuthorList"></b:TextArea>
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
-                    <b:Row visible="false">
+                    <b:Row visible="false"> <!-- <<<< !visible  -->
                         <b:Column size="SM_12">
                             <b:FormGroup>
                                 <b:FormLabel for="useLimitation" text="Use Limitation"></b:FormLabel>
@@ -113,62 +161,13 @@
                         </b:Column>
                     </b:Row>
                     <b:Row>
-                        <b:Column size="SM_3">
-                            <b:FormGroup>
-                                <b:FormLabel for="expocode" text="EXPOCODE"></b:FormLabel>
-                                <b:Modal closable="true" b:id="modalExpocode" title="15.1 The EXPOCODE">
-                                    <b:ModalBody>
-                                        <g:HTML>
-                                            <p>EXPOCODE, or the &quot;expedition code&quot;, is a unique alphanumeric
-                                            identifier defined by the National Oceanographic Data Center (NODC).
-                                            The code defines a standard nomenclature for cruise labels of research
-                                            vessels and intends to avoid confusion in oceanographic data management.</p>
-                                            <p><b>Format</b>: NODCYYYYMMDD</p>
-                                            <em>NODC</em> is NOAA's National Oceanographic Data
-                                            Center's 4-character research vessel identifier, consisting of country and
-                                            ship code.<br />
-                                            <em>YYYYMMDD</em> is the GMT date when the cruise left port.<br />
-                                            <a href="https://www.ncei.noaa.gov/data/oceans/nodc/codelists/platformlist.txt" target="_blank">https://www.ncei.noaa.gov/data/oceans/nodc/codelists/platformlist.txt</a>
-                                        </g:HTML>
-                                    </b:ModalBody>
-                                </b:Modal>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalExpocode" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextBox ui:field="expocode" allowBlank="true" placeholder="EXPOCODE" b:id="expocode"></b:TextBox>
-                            </b:FormGroup>
-                        </b:Column>
-                        <b:Column size="SM_3">
-                            <b:FormGroup>
-                                <b:FormLabel for="cruiseId" text="Cruise ID"></b:FormLabel>
-                                <b:Modal closable="true" b:id="modalCruiseID" title="15.2 Cruise ID is the particular ship cruise number (e.g., MT901), or other alias for the cruise. For example, the cruise ID (e.g., A16N_2013) could consist of a Section ID (e.g. A16N), and the sampling year (e.g. 2013). Cruise ID types can include ICES, IMO, WMO."/>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalCruiseID" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextBox ui:field="cruiseId" allowBlank="true" placeholder="Cruise ID" b:id="cruiseId"></b:TextBox>
-                            </b:FormGroup>
-                        </b:Column>
-                        <b:Column size="SM_3">
-                            <b:FormGroup>
-                                <b:FormLabel for="cruiseIdType" text="Cruise ID Type"></b:FormLabel>
-                                <b:Modal closable="true" ui:field="cruiseIdTypePopover" b:id="cruiseIdTypePopover" title="15.3 Please specify which type of Cruise ID was used: ICES, IMO or WMO."/>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#cruiseIdTypePopover" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <mde:ButtonDropDown ui:field="cruiseIdType"></mde:ButtonDropDown>
-                            </b:FormGroup>
-                        </b:Column>
-                        <b:Column size="SM_3">
-                            <b:FormGroup> <!-- OCADS_v7 -->
-                                <b:FormLabel for="section" text="Section"></b:FormLabel>
-                                <b:Modal closable="true" b:id="modalSection" title="18 Section ID is the identification number for a research cruise section or leg. It was commonly used during the World Ocean Circulation Experiment (WOCE) studies, which often had many repeating cruises on a single section, e.g., A16N."/>
-                                <b:Button tabIndex="999" addStyleNames="benone" dataTarget="#modalSection" dataToggle="MODAL" iconSize="NONE" icon="QUESTION_CIRCLE" pull="RIGHT" type="DEFAULT"></b:Button>
-                                <b:TextBox ui:field="section" allowBlank="true" placeholder="Section" b:id="section"></b:TextBox>
-                            </b:FormGroup>
-                        </b:Column>
-                    </b:Row>
-                    <b:Row>
                         <b:Column size="SM_6">
                             <b:FormGroup>
                                 <b:FormLabel for="doi" text="Dataset DOI"></b:FormLabel>
                                 <b:Modal closable="true" ui:field="doiPopover" b:id="doiPopover" title="Dataset DOI" >
                                     <b:ModalBody>
                                         <g:HTML>
-                                            Dataset Digital Object Identifier (DOI)
+                                            Dataset Digital Object Identifier (DOI) if available.
                                         </g:HTML>
                                     </b:ModalBody>
                                 </b:Modal>
@@ -177,7 +176,7 @@
                             </b:FormGroup>
                         </b:Column>
                     </b:Row>
-                    <b:Row>
+                    <b:Row visible="false">
                         <b:Column size="SM_12">
                             <b:FormGroup>
                                 <b:FormLabel for="methods" ui:field="methodsLabel" text="Method(s) Applied"></b:FormLabel>
