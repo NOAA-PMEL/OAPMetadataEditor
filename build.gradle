@@ -11,6 +11,9 @@ buildscript {
     }
 }
 
+ext {
+	set "tomcat.version", "8.5.5"
+}
 
 version "0.3.4"
 group "oap"
@@ -98,7 +101,6 @@ jar.dependsOn(GWTCompile)
 springBoot {
     mainClass="oap.Application"
 }
-
 bootRun {
     jvmArgs = ['-Dspring.output.ansi.enabled=always']
 }

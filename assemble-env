@@ -3,19 +3,23 @@
 # selected GRAILS environment values include:  development (locahost), matisse, dunkel, production, standalone_production
 # see grails-app/conf/application.yml
 
-GRAILS_ENV=production
+GRAILS_ENV=production_validate
+WARNING_MODE=-Dorg.gradle.warning.mode=all
 
+unset NO_GWT
 CMD=assemble
 DO_IT=true
 
 while [ $1 ] ; do
 	case $1 in
-		"show" ) 
+		"show"|"standalone" ) 
+			echo "standalone: showing headers"
 			VISIBLE=true
 			GRAILS_ENV=standalone_production
 			;;
 		"war" ) CMD=war;;
 		"-x" ) unset DO_IT;;
+		"-g" ) export NO_GWT=true;; ## not implemented.
 		*) GRAILS_ENV=$1;;
 	esac
 	shift
@@ -55,7 +59,7 @@ echo "Building Metadata Editor as $CMD for environment $GRAILS_ENV"
 cp -p build/libs/* last_build/
 if [ $DO_IT ] ; then
 	\rm build/libs/env.* 2&> /dev/null
-	./gradlew -Dgrails.env=$GRAILS_ENV clean $CMD
+	./gradlew -Dgrails.env=$GRAILS_ENV $WARNING_MODE clean $CMD
 else
 	echo "BUILD CANCELLED"
 fi
