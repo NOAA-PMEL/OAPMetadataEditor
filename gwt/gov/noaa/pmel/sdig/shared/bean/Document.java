@@ -2,7 +2,6 @@ package gov.noaa.pmel.sdig.shared.bean;
 
 import gov.noaa.pmel.sdig.shared.HasContent;
 import gov.noaa.pmel.sdig.shared.Stringy;
-import lombok.Data;
 
 import java.util.ArrayList;
 import java.util.Arrays;
