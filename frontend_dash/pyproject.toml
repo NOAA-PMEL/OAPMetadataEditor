@@ -6,15 +6,12 @@
 line-length = 100
 extend-exclude = [".baseline"]
 
-[tool.ruff.format]
-# descriptors/ holds declarative v4.9 field tables, not logic. Auto-formatting
-# explodes each compact field dict over many lines and de-indents the implicit
-# string concatenations in help text, which reads worse than the hand-aligned
-# form. Linting below still applies to these files.
-exclude = ["descriptors/*.py"]
-
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+# Imports are package-qualified from the repository root (python -m frontend_dash.app).
+known-first-party = ["frontend_dash", "backend_dash"]
 
 [tool.ruff.lint.per-file-ignores]
 # app.py pins the React renderer version (DMC 0.14 needs React 18) before

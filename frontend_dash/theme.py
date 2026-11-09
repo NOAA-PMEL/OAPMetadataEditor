@@ -8,7 +8,12 @@ assets/styles.css.
 # Mantine theme object passed to dmc.MantineProvider.
 MANTINE_THEME = {
     "primaryColor": "blue",
-    "fontFamily": "'Inter', 'Segoe UI', system-ui, sans-serif",
+    # Tokens defined in assets/fonts.css (locally hosted fonts).
+    "fontFamily": "var(--font-body)",
+    "headings": {
+        "fontFamily": "var(--font-heading)",
+        "fontWeight": "400",
+    },
     "defaultRadius": "sm",
     "components": {
         "TextInput": {"defaultProps": {"size": "sm"}},

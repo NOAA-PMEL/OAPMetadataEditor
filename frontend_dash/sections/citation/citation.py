@@ -18,10 +18,10 @@ resurrect discarded or pre-import data):
   citation-arrays-draft-store UNCOMMITTED row structure (None = no draft).
 
 Typing triggers no callback. Every event that rebuilds or unmounts the form
-(adding or removing a row, leaving the tab, Save) snapshots the mounted fields
-into the draft first. An ordinary tab click captures the draft only; Save is what
-commits. "Save & continue" commits and clears both drafts before signalling
-navigation, as one ordered transaction, so navigation cannot race the commit.
+(adding or removing a row, leaving the tab, a header Save) snapshots the mounted
+fields into the draft first. This module never commits: the header Save is a
+coordinated transition in app.py that waits for this capture, then commits every
+section's drafts and persists the whole dataset (`shared/dataset_persistence.py`).
 
 The client never emits or validates XML.
 """
@@ -31,14 +31,22 @@ import time
 import dash_mantine_components as dmc
 from dash import ALL, MATCH, Input, Output, State, ctx, html, no_update
 
-from descriptors.citation import CITATION_DESCRIPTOR
-from shared import ids, validation
-from shared.components import icon, section_header, section_nav_card
-from shared.descriptor_index import array_items
-from shared.form_engine import build_array_row, form_action_footer, render_editor_body
-from state import adjacent_sections, continue_payload
+from backend_dash.services import validation
+from backend_dash.descriptors.citation import CITATION_DESCRIPTOR
+from frontend_dash.shared import ids
+from frontend_dash.shared.capture_boundary import acknowledgement, capture_boundary_decision
+from frontend_dash.shared.components import icon, section_header, section_nav_card
+from backend_dash.domain.descriptor_index import array_items, condition_for, conditions, normalize_path
+from frontend_dash.shared.form_engine import (
+    HELP_TOOLTIP,
+    build_array_row,
+    condition_reader,
+    evaluate_condition,
+    form_action_footer,
+    render_editor_body,
+)
 
-from . import model
+from backend_dash.models import citation
 
 # This tab's array-path -> item descriptor lookup, derived once from the static
 # descriptor. Adding a row resolves its item from here rather than a render-time
@@ -64,6 +72,11 @@ _S_VALUES = [
     State(ids.field_id("citation", ALL), "id"),
     State(ids.check_id("citation", ALL), "checked"),
     State(ids.check_id("citation", ALL), "id"),
+    # The branch selects (submission type; each publication's format and each of
+    # its components' types) render under their own id type, so their values need
+    # their own pattern-matching pair to be captured into the draft.
+    State(ids.branch_id("citation", ALL), "value"),
+    State(ids.branch_id("citation", ALL), "id"),
 ]
 # Every mounted row's remove-button id: {"path": ..., "row": ...}, in DOM order.
 # `array_edit` deliberately does NOT take this one: it already has the
@@ -72,6 +85,12 @@ _S_VALUES = [
 _S_ROWS = State(ids.array_remove_id("citation", ALL, ALL), "id")
 
 EDITOR_STATES = _S_VALUES + [_S_ROWS]
+
+
+# `when` conditions the descriptor declares, indexed once: the single visibility
+# callback below resolves every gated wrapper's condition from here, including the
+# row-scoped ones inside a repeatable group.
+_CITATION_CONDS = conditions(CITATION_DESCRIPTOR)
 
 
 def _write(new, old):
@@ -89,25 +108,25 @@ def layout():
         children=[
             section_header("Dataset Information", INTRO),
             html.Div(id=ids.CITATION_CONTENT),
-            # Empty, zero-size sink: a callback drops a dmc.Notification into it
-            # on Save and Save & continue (see _missing_info_toast). Mounted here
-            # rather than inside _form(), which Discard and Clear re-key, so it
-            # survives every in-tab re-render.
-            html.Div(id=ids.CITATION_NOTIFICATIONS),
+            # No CITATION_NOTIFICATIONS sink here. That id lives in the permanent
+            # app shell (see layout.app_layout()), not in this routed layout.
         ],
     )
 
 
-def _missing_info_toast(values, people, drafts):
-    """ONE aggregated advisory toast for Save and Save & continue: the required
+def _missing_info_toast(values, people, cited, cited_draft):
+    """ONE aggregated advisory toast (currently unused: the header Save is not
+    advisory-validating): the required
     Dataset Information fields still missing from `values` (the complete working
-    form about to be committed), plus a check that at least one investigator's
-    EFFECTIVE roles include Author. Purely advisory: never blocks the commit and
-    never modifies any investigator. Returns None when there is nothing to
-    report, so a clean Save produces no toast at all.
+    form about to be committed), plus a check that the dataset's EFFECTIVE
+    cited-author list names at least one registered person. That list, not the
+    People order or anyone's role chips, is the canonical citation relationship.
+    Purely advisory: never blocks the commit, and never modifies any investigator
+    or the citation list. Returns None when there is nothing to report, so a
+    clean Save produces no toast at all.
     """
     parts = [f"{label} is required" for label in validation.citation_issues(values)]
-    if not validation.has_author(people, drafts):
+    if not validation.has_author(cited, cited_draft, people):
         parts.append("at least one investigator should have the Author role")
     if not parts:
         return None
@@ -127,9 +146,8 @@ def _missing_info_toast(values, people, drafts):
 # all three produce an identical tree (only `revision` differs).
 # ---------------------------------------------------------------------------
 def _footer():
-    """The shared Save / Discard changes / Clear action footer."""
+    """The shared Discard changes / Clear action footer."""
     return form_action_footer(
-        save_id=ids.SAVE_CITATION_BTN,
         discard_id=ids.DISCARD_CITATION_BTN,
         clear_id=ids.CLEAR_CITATION_BTN,
     )
@@ -148,8 +166,16 @@ def _form(values: dict, arrays: dict | None, revision=None):
     key and forces fresh controls built from `values`. Only Clear and Discard
     pass one.
     """
+    # This tab opts into tooltip help (a "?" beside each label or title); every
+    # other tab keeps the shared renderer's inline default.
     cards, steps = render_editor_body(
-        CITATION_DESCRIPTOR, values, [], ns="citation", array_state=arrays, persist=False
+        CITATION_DESCRIPTOR,
+        values,
+        [],
+        ns="citation",
+        array_state=arrays,
+        persist=False,
+        help_display=HELP_TOOLTIP,
     )
     # Pre-highlight the first section on load; scrollspy.js moves the highlight
     # as the user clicks a step or scrolls the form.
@@ -185,7 +211,49 @@ def register_callbacks(app):
         State(ids.STORE_CITATION_ARRAYS_DRAFT, "data"),
     )
     def render_content(data, draft, arrays, arrays_draft):
-        return _form(model.logical_values(draft, data), model.logical_arrays(arrays_draft, arrays))
+        return _form(citation.logical_values(draft, data), citation.logical_arrays(arrays_draft, arrays))
+
+    # ---- Conditional visibility: ONE descriptor-driven callback for the whole
+    # tab, the same shape Variables and Special Sections use. The branch selects
+    # (submission type, a publication's format, a component's type) are its only
+    # Inputs, so typing still triggers nothing, and every `when`-gated wrapper is
+    # resolved from the descriptor's own conditions index through the engine's
+    # evaluator. It toggles styles only: no store is written, no form is rebuilt,
+    # and the arm that went out of view keeps its values mounted for the ordinary
+    # capture, so selecting that format again brings them back unchanged.
+    #
+    # `condition_reader`, keyed on the wrapper's own key, is what makes a
+    # condition inside a repeatable row resolve against THAT row (`./kind`), for
+    # any stable row id, exactly as `_cond_props` resolved it at render time. An
+    # absolute condition (the two submission event groups) reads the branch map
+    # directly, so the previous submission behaviour is unchanged. A key the
+    # descriptor gates nothing at stays visible.
+    #
+    # Initial render, import, Discard and Clear never pass through here; they
+    # derive the same visibility from the values `_form` renders with.
+    @app.callback(
+        Output(ids.cond_id("citation", ALL), "style"),
+        Input(ids.branch_id("citation", ALL), "value"),
+        State(ids.branch_id("citation", ALL), "id"),
+        State(ids.cond_id("citation", ALL), "id"),
+        prevent_initial_call=True,
+    )
+    def toggle_visibility(branch_values, branch_ids, cond_ids):
+        values = {
+            bid["path"]: value
+            for bid, value in zip(branch_ids or [], branch_values or [])
+            if isinstance(bid, dict) and "path" in bid
+        }
+        styles = []
+        for cid in cond_ids or []:
+            cond = condition_for(_CITATION_CONDS, cid["key"])
+            visible = (
+                evaluate_condition(cond, condition_reader(values, cid["key"]))
+                if cond
+                else True
+            )
+            styles.append({} if visible else {"display": "none"})
+        return styles
 
     # Repeatable arrays: add appends a row, remove drops it, existing rows kept.
     # This half only patches the rows in place, and stays a pure MATCH callback:
@@ -208,15 +276,27 @@ def register_callbacks(app):
         if isinstance(trig, dict) and trig.get("type") == "citation-array-add":
             if not ctx.triggered[0].get("value"):
                 return no_update
-            item = ARRAY_ITEMS.get(path)
+            # `normalize_path` so a NESTED array's concrete path resolves through
+            # its row template: `publications.7.reference.parts` finds the
+            # `publications.*.reference.parts` item descriptor.
+            item = ARRAY_ITEMS.get(normalize_path(path))
             if item is None:
                 return no_update
-            nxt = model.next_row_id([rid["row"] for rid in rm_ids])
+            nxt = citation.next_row_id([rid["row"] for rid in rm_ids])
             # Empty people list: this descriptor has no personSelect leaves.
             # persist=False like every other leaf here, so the values live in the
             # tab's stores rather than DMC's browser-side session persistence.
             return children + [
-                build_array_row(path, nxt, {}, [], ns="citation", item=item, persist=False)
+                build_array_row(
+                    path,
+                    nxt,
+                    {},
+                    [],
+                    ns="citation",
+                    item=item,
+                    persist=False,
+                    help_display=HELP_TOOLTIP,
+                )
             ]
         if isinstance(trig, dict) and trig.get("type") == "citation-array-remove":
             if not any(n for n in (rm_clicks or [])):
@@ -253,6 +333,8 @@ def register_callbacks(app):
         f_ids,
         c_vals,
         c_ids,
+        b_vals,
+        b_ids,
         rm_ids,
         draft,
         committed,
@@ -263,105 +345,67 @@ def register_callbacks(app):
         if not isinstance(trig, dict) or not ctx.triggered[0].get("value"):
             return no_update, no_update
         path = trig["path"]
-        mounted = model.values_from_snapshot(f_vals, f_ids, c_vals, c_ids)
-        captured = model.capture(model.logical_values(draft, committed), mounted)
+        mounted = citation.values_from_snapshot(f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
+        captured = citation.capture(citation.logical_values(draft, committed), mounted)
         # Every array's structure as it is right now, over whatever was recorded
         # before (paths whose rows aren't mounted keep their recorded entry).
-        structure = model.merge_rows(
-            model.logical_arrays(arrays_draft, arrays), model.rows_from_snapshot(rm_ids)
+        structure = citation.merge_rows(
+            citation.logical_arrays(arrays_draft, arrays), citation.rows_from_snapshot(rm_ids)
         )
         entry = structure.get(path) or {"row_ids": [], "next_seq": 0}
         row_ids = list(entry["row_ids"])
 
         if trig.get("type") == "citation-array-add":
-            nxt = model.next_row_id(row_ids)
-            structure = model.set_rows(structure, path, row_ids + [nxt], nxt + 1)
+            nxt = citation.next_row_id(row_ids)
+            structure = citation.set_rows(structure, path, row_ids + [nxt], nxt + 1)
         else:
             row = trig["row"]
             # Capture WITHOUT the row being removed, so the snapshot can't
-            # resurrect the values that are going away.
-            captured = model.drop_row_values(captured, path, row)
-            structure = model.set_rows(
+            # resurrect the values that are going away - and drop the recorded
+            # structure of any array NESTED in that row too (a publication's
+            # reference components), AFTER the pre-removal snapshot has been merged
+            # above, or that merge would put the removed row's nested rows back.
+            captured = citation.drop_row_values(captured, path, row)
+            structure = citation.drop_row_arrays(structure, path, row)
+            structure = citation.set_rows(
                 structure, path, [r for r in row_ids if r != row], entry["next_seq"]
             )
         return _write(captured, draft), _write(structure, arrays_draft)
 
-    def _capture_commit(
-        f_vals, f_ids, c_vals, c_ids, rm_ids, draft, committed, arrays_draft, arrays
-    ):
-        """The complete working form as Save would commit it: mounted values laid
-        over whatever is currently in force, plus the exact row structure on
-        screen. None when nothing is mounted (nothing to commit). Shared by
-        `save_citation` and the header's `save_and_continue` so both apply
-        identical state arithmetic.
-        """
-        mounted = model.values_from_snapshot(f_vals, f_ids, c_vals, c_ids)
-        if mounted is None:
-            return None
-        values = model.capture(model.logical_values(draft, committed), mounted)
-        structure = model.merge_rows(
-            model.logical_arrays(arrays_draft, arrays), model.rows_from_snapshot(rm_ids)
-        )
-        return values, structure
-
-    # ---- Save: the only action that writes the committed document, besides the
-    # header's `save_and_continue`, which applies identical arithmetic. It commits
-    # the complete working form (mounted values over whatever was in force) plus
-    # the exact row structure on screen, so rows the user removed are gone from
-    # the committed state rather than lingering. Incomplete metadata still saves;
-    # nothing here validates or blocks. Both drafts are cleared, leaving the form
-    # clean, and no other tab's state is touched. Writing STORE_CITATION re-fires
-    # `render_content` once, since it is that callback's Input, repainting from
-    # exactly what was just committed.
-    @app.callback(
-        Output(ids.STORE_CITATION, "data", allow_duplicate=True),
-        Output(ids.STORE_CITATION_ARRAYS, "data", allow_duplicate=True),
-        Output(ids.STORE_CITATION_DRAFT, "data", allow_duplicate=True),
-        Output(ids.STORE_CITATION_ARRAYS_DRAFT, "data", allow_duplicate=True),
-        Output(ids.CITATION_NOTIFICATIONS, "children", allow_duplicate=True),
-        Input(ids.SAVE_CITATION_BTN, "n_clicks"),
-        *EDITOR_STATES,
-        State(ids.STORE_CITATION_DRAFT, "data"),
-        State(ids.STORE_CITATION, "data"),
-        State(ids.STORE_CITATION_ARRAYS_DRAFT, "data"),
-        State(ids.STORE_CITATION_ARRAYS, "data"),
-        State(ids.STORE_PEOPLE, "data"),
-        State(ids.STORE_PERSON_DRAFTS, "data"),
-        prevent_initial_call=True,
-    )
-    def save_citation(
-        n_clicks,
+    def _capture_form(
         f_vals,
         f_ids,
         c_vals,
         c_ids,
+        b_vals,
+        b_ids,
         rm_ids,
         draft,
         committed,
         arrays_draft,
         arrays,
-        people_data,
-        person_drafts,
     ):
-        # The button is re-created by every form render (n_clicks -> 0) and Dash
-        # fires the Input on that reset too, hence the truthy guard.
-        if not n_clicks:
-            return no_update, no_update, no_update, no_update, no_update
-        result = _capture_commit(
-            f_vals, f_ids, c_vals, c_ids, rm_ids, draft, committed, arrays_draft, arrays
-        )
-        if result is None:
-            return no_update, no_update, no_update, no_update, no_update
-        values, structure = result
-        # Issues are reported AFTER the commit and never gate it: advisory only,
-        # the same rule as the Investigators tab's Save.
-        toast = _missing_info_toast(values, (people_data or {}).get("people", []), person_drafts)
-        return (
-            _write(values, committed),
-            _write(structure, arrays),
-            _write(None, draft),
-            _write(None, arrays_draft),
-            toast if toast is not None else no_update,
+        """The complete working form as it stands on screen: mounted values laid
+        over whatever is currently in force, plus the exact row structure
+        mounted. `(values, structure)`, or None when nothing is mounted (nothing
+        to capture).
+
+        Reads the mounted fields and reports the "nothing is on screen" case;
+        the values/structure arithmetic itself is `model.prepare_values`, which
+        the whole-dataset finalizer calls with nothing mounted, so the draft-only
+        capture paths (`capture_on_leave`, `capture_for_dataset_boundary`) and
+        that finalizer cannot drift apart.
+        """
+        mounted = citation.values_from_snapshot(f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
+        if mounted is None:
+            return None
+        return citation.prepare_values(
+            draft,
+            committed,
+            arrays_draft,
+            arrays,
+            mounted=mounted,
+            mounted_rows=citation.rows_from_snapshot(rm_ids),
         )
 
     # ---- Clear: replace the complete working draft (values AND row structure)
@@ -417,15 +461,16 @@ def register_callbacks(app):
         return (
             _write(None, draft),
             _write(None, arrays_draft),
-            _form(dict(committed or {}), arrays, revision=time.monotonic_ns()),
+            # Through the tab's one effective-values boundary (with no draft), so
+            # the committed document is normalized exactly as every render is.
+            _form(citation.logical_values(None, committed), arrays, revision=time.monotonic_ns()),
         )
 
     # ---- Leaving the tab via an ORDINARY top tab click unmounts the whole form,
     # so capture on the way out, into the working drafts only and never the
-    # committed stores. The header's "Save & continue" is handled by
-    # `save_and_continue` below, which captures AND commits in one ordered
-    # transaction and deliberately does not also trigger this draft-only capture,
-    # so the two cannot race. This is the app shell's own tab-click Input, and the
+    # committed stores. The header Save never navigates: it captures through
+    # `capture_for_dataset_boundary` below and app.py's coordinated transition
+    # commits. This is the app shell's own tab-click Input, and the
     # click that switches sections still sees the form's live values here. When
     # the tab isn't mounted every editor State is empty and this no-ops.
     @app.callback(
@@ -440,87 +485,117 @@ def register_callbacks(app):
         prevent_initial_call=True,
     )
     def capture_on_leave(
-        _tabs, f_vals, f_ids, c_vals, c_ids, rm_ids, draft, committed, arrays_draft, arrays
+        _tabs,
+        f_vals,
+        f_ids,
+        c_vals,
+        c_ids,
+        b_vals,
+        b_ids,
+        rm_ids,
+        draft,
+        committed,
+        arrays_draft,
+        arrays,
     ):
         if not ctx.triggered[0].get("value"):
             return no_update, no_update
-        mounted = model.values_from_snapshot(f_vals, f_ids, c_vals, c_ids)
-        if mounted is None:
-            return no_update, no_update
-        captured = model.capture(model.logical_values(draft, committed), mounted)
-        structure = model.merge_rows(
-            model.logical_arrays(arrays_draft, arrays), model.rows_from_snapshot(rm_ids)
+        result = _capture_form(
+            f_vals,
+            f_ids,
+            c_vals,
+            c_ids,
+            b_vals,
+            b_ids,
+            rm_ids,
+            draft,
+            committed,
+            arrays_draft,
+            arrays,
         )
-        return _write(captured, draft), _write(structure, arrays_draft)
+        if result is None:
+            return no_update, no_update
+        values, structure = result
+        return _write(values, draft), _write(structure, arrays_draft)
 
-    # ---- Header "Save & continue": commit the complete mounted form with the
-    # SAME arithmetic `save_citation` uses, clear both drafts, then signal the
-    # next section, all as one ordered transaction, so navigation cannot race the
-    # commit or resurrect a draft this same click just cleared.
+    # ---- An accepted DATASET transition (a header Save, a switch, opening a
+    # saved dataset, or an import whose record was already parsed and accepted)
+    # is a draft-capture boundary too: the outgoing dataset is saved or parked.
+    # Opening the Import modal no longer captures; the import captures here,
+    # through its own request, only once its record is ready. Until something
+    # snapshots them, the newest mounted values live only in the DOM. This is the
+    # same draft-only capture as `capture_on_leave` above: nothing is committed.
+    # Guarded on STORE_ACTIVE_SECTION so it acts only while this tab is on
+    # screen; when it is not mounted every editor State is empty anyway.
     #
-    # Guarded on STORE_ACTIVE_SECTION so this only acts while Dataset Information
-    # is the section on screen: the header button is a single shared Input that
-    # fires this callback, and each other editable section's own, on every click.
-    #
-    # Writes STORE_CITATION_CONTINUE rather than STORE_ACTIVE_SECTION directly.
-    # app.py's `navigate` is STORE_ACTIVE_SECTION's sole writer and reacts to this
-    # store; see ids.py for why single-writer routing is required.
-    #
-    # The form is always mounted while this tab is active (there is no
-    # empty-selection state), so an unavailable snapshot means something
-    # unexpected: bail without navigating rather than risk losing edits.
+    # The SWITCH trigger is the switch timer's tick, not the pending-switch store
+    # itself: the atomic switch callback in app.py clears that store, so reading
+    # it as an Input here would be a dependency cycle across callbacks, which
+    # Dash rejects. It is read as State instead, and the tick is also what gives
+    # the browser a frame to paint the switching dialog first. After capturing,
+    # this echoes the request's target and token back (plus `captured`, False when
+    # an editor that should be mounted could not be read) so app.py's coordinated
+    # transition knows this section's editor is safe to replace or to save. The
+    # same capture serves a header Save, a dataset switch and opening a saved
+    # dataset: the pending request says which.
     @app.callback(
-        Output(ids.STORE_CITATION, "data", allow_duplicate=True),
-        Output(ids.STORE_CITATION_ARRAYS, "data", allow_duplicate=True),
         Output(ids.STORE_CITATION_DRAFT, "data", allow_duplicate=True),
         Output(ids.STORE_CITATION_ARRAYS_DRAFT, "data", allow_duplicate=True),
-        Output(ids.STORE_CITATION_CONTINUE, "data"),
-        Output(ids.CITATION_NOTIFICATIONS, "children", allow_duplicate=True),
-        Input(ids.HEADER_CONTINUE_BTN, "n_clicks"),
+        Output(ids.STORE_CITATION_SWITCH_READY, "data"),
+        Input(ids.DATASET_SWITCH_TIMER, "n_intervals"),
         *EDITOR_STATES,
         State(ids.STORE_CITATION_DRAFT, "data"),
         State(ids.STORE_CITATION, "data"),
         State(ids.STORE_CITATION_ARRAYS_DRAFT, "data"),
         State(ids.STORE_CITATION_ARRAYS, "data"),
         State(ids.STORE_ACTIVE_SECTION, "data"),
-        State(ids.STORE_PEOPLE, "data"),
-        State(ids.STORE_PERSON_DRAFTS, "data"),
+        State(ids.STORE_PENDING_DATASET_SWITCH, "data"),
         prevent_initial_call=True,
     )
-    def save_and_continue(
-        n_clicks,
+    def capture_for_dataset_boundary(
+        _n_intervals,
         f_vals,
         f_ids,
         c_vals,
         c_ids,
+        b_vals,
+        b_ids,
         rm_ids,
         draft,
         committed,
         arrays_draft,
         arrays,
         active_section,
-        people_data,
-        person_drafts,
+        pending,
     ):
-        idle = (no_update,) * 6
-        if not n_clicks or active_section != "citation":
-            return idle
-        result = _capture_commit(
-            f_vals, f_ids, c_vals, c_ids, rm_ids, draft, committed, arrays_draft, arrays
+        should_capture, ready_payload = capture_boundary_decision(
+            switching=ctx.triggered_id == ids.DATASET_SWITCH_TIMER,
+            pending=pending,
+            active_section=active_section,
+            section="citation",
         )
+        if not should_capture:
+            return no_update, no_update, no_update
+        # Every accepted transition gets an acknowledgement.
+        result = _capture_form(
+            f_vals,
+            f_ids,
+            c_vals,
+            c_ids,
+            b_vals,
+            b_ids,
+            rm_ids,
+            draft,
+            committed,
+            arrays_draft,
+            arrays,
+        )
+        # This form is always mounted while the tab is active, so nothing read
+        # back means it was NOT captured. The request is still answered (or it
+        # would wait forever), with `captured` False so it settles with an error
+        # instead of persisting stale drafts.
+        ready = acknowledgement(ready_payload, result is not None) or no_update
         if result is None:
-            # Can't safely capture a form that should be mounted: emit no
-            # signal and don't navigate, rather than risk losing edits.
-            return idle
+            return no_update, no_update, ready
         values, structure = result
-        _prev, nxt = adjacent_sections("citation")
-        signal = continue_payload(nxt, n_clicks) or no_update
-        toast = _missing_info_toast(values, (people_data or {}).get("people", []), person_drafts)
-        return (
-            _write(values, committed),
-            _write(structure, arrays),
-            _write(None, draft),
-            _write(None, arrays_draft),
-            signal,
-            toast if toast is not None else no_update,
-        )
+        return _write(values, draft), _write(structure, arrays_draft), ready

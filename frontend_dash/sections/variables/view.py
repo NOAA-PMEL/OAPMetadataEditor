@@ -8,11 +8,16 @@ Dash *wiring* (callbacks) is not.
 import dash_mantine_components as dmc
 from dash import html
 
-from descriptors.variable_types import picker_options, variable_type
-from sections.variables import model
-from shared import ids
-from shared.components import empty_editor_state, icon, section_nav_card
-from shared.form_engine import build_steps, form_action_footer, render_editor_body
+from backend_dash.descriptors.variable_types import picker_options, variable_type
+from backend_dash.models import variables as variables_model
+from frontend_dash.shared import ids
+from frontend_dash.shared.components import empty_editor_state, icon, section_nav_card
+from frontend_dash.shared.form_engine import (
+    HELP_TOOLTIP,
+    build_steps,
+    form_action_footer,
+    render_editor_body,
+)
 
 INTRO = (
     "Add each variable in your dataset and choose its type. DIC, TA, pH and the "
@@ -114,8 +119,12 @@ def list_pane(data: dict, active_id, values_by_id=None, drafts=None):
     captured draft. A variable with no name, or whose draft cleared it, keeps the
     generic type label."""
     variables = data.get("variables", [])
+    # One row in the narrow rail: the compact button keeps "Add variable" beside
+    # the heading instead of wrapping under it.
     head = dmc.Group(
         justify="space-between",
+        wrap="nowrap",
+        gap="xs",
         className="people-pane__head",
         children=[
             dmc.Text(f"Variables ({len(variables)})", fw=700, size="sm"),
@@ -123,13 +132,13 @@ def list_pane(data: dict, active_id, values_by_id=None, drafts=None):
                 "Add variable",
                 id=ids.ADD_VARIABLE_BTN,
                 n_clicks=0,
-                size="xs",
-                leftSection=icon("tabler:plus", 14),
+                size="compact-xs",
+                leftSection=icon("tabler:plus", 12),
             ),
         ],
     )
     if variables:
-        suffixes = model.ordinal_suffixes(variables)
+        suffixes = variables_model.ordinal_suffixes(variables)
         # Direct children of .people-pane__scroll (no Ul wrapper) so the reorder
         # script's sibling-based insertBefore logic works exactly like the People
         # list. Cards scroll after ~3 so the list never takes over the left rail.
@@ -139,8 +148,8 @@ def list_pane(data: dict, active_id, values_by_id=None, drafts=None):
                     v,
                     s,
                     v["instance_id"] == active_id,
-                    model.display_name(
-                        model.resolve_values(
+                    variables_model.display_name(
+                        variables_model.resolve_values(
                             {},
                             (values_by_id or {}).get(v["instance_id"]),
                             (drafts or {}).get(v["instance_id"]),
@@ -193,7 +202,7 @@ def not_built_panel(label: str):
 # active-variable and descriptor resolution stays identical.
 # ---------------------------------------------------------------------------
 def _resolve(data: dict, active_id) -> tuple[dict | None, dict | None]:
-    v = model.find(data.get("variables", []), active_id) if active_id else None
+    v = variables_model.find(data.get("variables", []), active_id) if active_id else None
     vtype = variable_type(v["xsi_type"]) if v is not None else None
     return v, vtype
 
@@ -205,18 +214,17 @@ def _values(vtype: dict, v: dict, values_by_id=None, drafts=None) -> dict:
     model.resolve_values). With nothing committed and no draft this is exactly
     `vtype["defaults"]`."""
     iid = v["instance_id"]
-    return model.resolve_values(
+    return variables_model.resolve_values(
         vtype.get("defaults", {}), (values_by_id or {}).get(iid), (drafts or {}).get(iid)
     )
 
 
 def editor_footer():
-    """The shared Save / Discard changes / Clear action footer for the open
-    variable. Save commits the mounted fields to this variable's committed
-    values, Discard reverts to them, and Clear resets the working form to the
-    pristine state of a newly added variable of its type."""
+    """The shared Discard changes / Clear action footer for the open variable.
+    Discard reverts it to its committed values, and Clear resets the working form
+    to the pristine state of a newly added variable of its type. Saving is the
+    header's one Save."""
     return form_action_footer(
-        save_id=ids.SAVE_VARIABLE_BTN,
         discard_id=ids.DISCARD_VARIABLE_BTN,
         clear_id=ids.CLEAR_VARIABLE_BTN,
     )
@@ -288,8 +296,15 @@ def editor_body(
     if not descriptor:
         return not_built_panel(label)
     values = _values(vtype, v, values_by_id, drafts)
+    # Help is shown as a "?" tooltip beside each label or title (shared opt-in).
     cards, _steps = render_editor_body(
-        descriptor, values, people, instance_id=v["instance_id"], array_state=arrays, persist=False
+        descriptor,
+        values,
+        people,
+        instance_id=v["instance_id"],
+        array_state=arrays,
+        persist=False,
+        help_display=HELP_TOOLTIP,
     )
     key = f"var-editor-{v['instance_id']}"
     if revision is not None:

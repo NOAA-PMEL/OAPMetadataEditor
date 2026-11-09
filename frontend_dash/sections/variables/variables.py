@@ -23,13 +23,14 @@ import time
 
 from dash import ALL, MATCH, Input, Output, State, ctx, html, no_update
 
-from descriptors.variable_types import variable_type
-from sections.variables import descriptor_index, model, view
-from sections.variables.view import INTRO
-from shared import ids
-from shared.components import section_header
-from shared.form_engine import build_array_row, evaluate_condition
-from state import adjacent_sections, continue_payload
+from backend_dash.models import variables
+from backend_dash.descriptors.variable_types import variable_type
+from frontend_dash.sections.variables import descriptor_index, view
+from frontend_dash.sections.variables.view import INTRO
+from frontend_dash.shared import ids
+from frontend_dash.shared.capture_boundary import acknowledgement, capture_boundary_decision
+from frontend_dash.shared.components import section_header
+from frontend_dash.shared.form_engine import HELP_TOOLTIP, build_array_row, evaluate_condition
 
 # ---------------------------------------------------------------------------
 # The live variable editor, as pattern-matching State. The leaf inputs are not
@@ -60,6 +61,18 @@ EDITOR_STATES = [
 ]
 
 EMPTY = {"variables": [], "next_seq": 1}
+
+
+def editor_expected(data, active_id) -> bool:
+    """Whether an editor is mounted for `active_id`.
+
+    One is only for a selected variable whose type has a descriptor (otherwise the
+    pane shows an empty or \"not built\" state), so only then does a missing
+    read-back at a capture boundary mean the form was NOT captured.
+    """
+    record = variables.find((data or EMPTY).get("variables", []), active_id)
+    vtype = variable_type(record["xsi_type"]) if record else None
+    return bool(vtype and vtype.get("descriptor"))
 
 
 def _unchanged(new, old) -> bool:
@@ -141,52 +154,46 @@ def layout():
 def register_callbacks(app):
     def _snapshot(states, active_id):
         """The on-screen editor as `{dotted_path: value}` for the ACTIVE variable,
-        or None when nothing is mounted (see model.values_from_snapshot)."""
-        return model.values_from_snapshot(*states, active_id)
+        or None when nothing is mounted (see model.values_from_snapshot). Every
+        capture boundary (tab click, variable switch, header Save, dataset
+        switch) goes through here, so three-state boolean selects are
+        normalized in exactly one place."""
+        return variables.values_from_snapshot(*states, active_id, descriptor_index.BOOLEAN_PATHS)
 
     def _capture(drafts, active_id, states):
         """`drafts` with the on-screen editor folded into the ACTIVE variable's
         draft. Returns `drafts` untouched when there is no selection or nothing
-        on screen: an empty capture must never blank an existing draft."""
-        return model.set_entry(drafts, active_id, _snapshot(states, active_id))
+        on screen: an empty capture must never blank an existing draft.
+
+        Folded OVER the existing draft entry, not in place of it: a draft can
+        hold keys no control is mounted for (Clear's explicit blank of a
+        retained imported instrument id), and a snapshot of what is on screen
+        must not drop them, or the committed value would show back through."""
+        snapshot = _snapshot(states, active_id)
+        if snapshot is None:
+            return drafts or {}
+        existing = (drafts or {}).get(active_id) or {}
+        return variables.set_entry(drafts, active_id, {**existing, **snapshot})
 
     def _capture_arrays(array_drafts, arrays, active_id, rm_ids):
         """`array_drafts` with the ACTIVE variable's on-screen row structure
         folded into its draft entry, laid over whatever structure was already in
         force. Paths that aren't mounted keep their recorded entry; nothing is
         written when no rows are on screen at all."""
-        captured = model.rows_from_snapshot(rm_ids, active_id)
+        captured = variables.rows_from_snapshot(rm_ids, active_id)
         if active_id is None or not captured:
             return array_drafts or {}
-        base = model.resolve_arrays(array_drafts, arrays, active_id)
-        return model.set_entry(array_drafts, active_id, model.merge_rows(base, captured))
+        base = variables.resolve_arrays(array_drafts, arrays, active_id)
+        return variables.set_entry(array_drafts, active_id, variables.merge_rows(base, captured))
 
     def _logical_values(values, drafts, active_id):
         """The values in force for the ACTIVE variable: its committed values with
         its draft laid over them (descriptor defaults are the renderer's job).
         Used as the base a capture merges the mounted fields onto, so a field the
         renderer isn't currently building keeps its stored value."""
-        return model.resolve_values(
+        return variables.resolve_values(
             {}, (values or {}).get(active_id), (drafts or {}).get(active_id)
         )
-
-    def _commit_one(iid, values, drafts, arrays, array_drafts, mounted, mounted_rows):
-        """The `(committed_values, structure)` ONE variable would get from Save.
-
-        Its logical values (committed, then draft) with the `mounted` fields laid
-        over them, pruned to the row structure in force with `mounted_rows`
-        merged in. `mounted` and `mounted_rows` are non-None only for the
-        variable currently open, the only one with anything on screen.
-
-        Shared by `save_variable` and the header's `save_and_continue` so both
-        apply identical state arithmetic to every variable they commit.
-        """
-        base = model.resolve_values({}, (values or {}).get(iid), (drafts or {}).get(iid))
-        captured = {**base, **(mounted or {})}
-        structure = model.merge_rows(
-            model.resolve_arrays(array_drafts, arrays, iid), mounted_rows or {}
-        )
-        return model.prune_values(captured, structure), structure
 
     # Left rail: the Variables list card plus the persistent Sections nav. Fires
     # when the variables list changes or the active selection changes (the nav
@@ -259,9 +266,9 @@ def register_callbacks(app):
             people,
             values_by_id,
             drafts,
-            arrays=model.resolve_arrays(array_drafts, arrays, active_id),
+            arrays=variables.resolve_arrays(array_drafts, arrays, active_id),
         )
-        v = model.find(data.get("variables", []), active_id) if active_id else None
+        v = variables.find(data.get("variables", []), active_id) if active_id else None
         # `variables-workspace` mirrors `investigators-workspace`'s state-dependent
         # rail alignment (list frozen at top, nav frozen at bottom); see the CSS
         # block of the same name in assets/styles.css.
@@ -333,13 +340,13 @@ def register_callbacks(app):
         # descriptor's existing initial-row behaviour rather than inheriting any.
         captured_arrays = _capture_arrays(array_drafts, arrays, active, rm_ids)
         before = {v["instance_id"] for v in (data or EMPTY).get("variables", [])}
-        new_data, first_new = model.add_types(data or EMPTY, checked)
+        new_data, first_new = variables.add_types(data or EMPTY, checked)
         added = [v["instance_id"] for v in new_data["variables"] if v["instance_id"] not in before]
         return (
             new_data,
             first_new,
             False,
-            _write(model.seed_entries(captured, added), drafts),
+            _write(variables.seed_entries(captured, added), drafts),
             _write(captured_arrays, array_drafts),
         )
 
@@ -420,16 +427,16 @@ def register_callbacks(app):
 
         if isinstance(trig, dict) and trig.get("type") == "variable-remove":
             iid = trig["id"]
-            new_data, new_active = model.remove(data, iid, active)
+            new_data, new_active = variables.remove(data, iid, active)
             # Every trace of the deleted instance_id goes: its committed values and
             # draft, and its committed and draft row structure.
             return (
                 new_data,
                 no_update if new_active == active else new_active,
-                _write(model.drop_entry(captured, iid), drafts),
-                _write(model.drop_entry(values, iid), values),
-                _write(model.drop_entry(captured_arrays, iid), array_drafts),
-                _write(model.drop_entry(arrays, iid), arrays),
+                _write(variables.drop_entry(captured, iid), drafts),
+                _write(variables.drop_entry(values, iid), values),
+                _write(variables.drop_entry(captured_arrays, iid), array_drafts),
+                _write(variables.drop_entry(arrays, iid), arrays),
             )
 
         return (no_update,) * 6
@@ -451,68 +458,7 @@ def register_callbacks(app):
         order = (reorder or {}).get("order") or []
         if not order:
             return no_update
-        return model.apply_order(data or EMPTY, order)
-
-    # ---- Save: the only editor action that writes the committed values, and it
-    # writes exactly one instance_id. Every other variable's committed values and
-    # drafts are left as they are. The whole mounted form is committed as-is;
-    # incomplete variable metadata still saves, with no completeness gate here.
-    # The committed variable's draft is dropped, leaving it clean, so the next
-    # render resolves straight to what was just committed. No re-render is forced:
-    # the on-screen controls already show these values.
-    #
-    # The truthy `n_clicks` guard here and in the three callbacks below is
-    # required because each action button is re-created by every editor render,
-    # resetting n_clicks to 0, and Dash fires the Input on that reset too.
-    @app.callback(
-        Output(ids.STORE_VARIABLE_VALUES, "data", allow_duplicate=True),
-        Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
-        Output(ids.STORE_VARIABLE_ARRAYS, "data", allow_duplicate=True),
-        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
-        Input(ids.SAVE_VARIABLE_BTN, "n_clicks"),
-        *EDITOR_STATES,
-        State(ids.STORE_ACTIVE_VARIABLE, "data"),
-        State(ids.STORE_VARIABLE_VALUES, "data"),
-        State(ids.STORE_VARIABLE_DRAFTS, "data"),
-        State(ids.STORE_VARIABLE_ARRAYS, "data"),
-        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
-        prevent_initial_call=True,
-    )
-    def save_variable(
-        n_clicks,
-        f_vals,
-        f_ids,
-        c_vals,
-        c_ids,
-        b_vals,
-        b_ids,
-        rm_ids,
-        active,
-        values,
-        drafts,
-        arrays,
-        array_drafts,
-    ):
-        if not n_clicks or active is None:
-            return (no_update,) * 4
-        states = (f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
-        mounted = _snapshot(states, active)
-        if mounted is None and (drafts or {}).get(active) is None:
-            # Editor not mounted and this variable has no draft: nothing to commit.
-            return (no_update,) * 4
-        mounted_rows = model.rows_from_snapshot(rm_ids, active)
-        committed_values, structure = _commit_one(
-            active, values, drafts, arrays, array_drafts, mounted, mounted_rows
-        )
-        # Arrays that aren't mounted (structure falsy) keep their recorded entry
-        # rather than being silently dropped.
-        new_arrays = model.set_entry(arrays, active, structure) if structure else (arrays or {})
-        return (
-            _write(model.set_entry(values, active, committed_values), values),
-            _write(model.drop_entry(drafts, active), drafts),
-            _write(new_arrays, arrays),
-            _write(model.drop_entry(array_drafts, active), array_drafts),
-        )
+        return variables.apply_order(data or EMPTY, order)
 
     # ---- Discard changes: REVERT the open variable to its last committed state.
     # Its unsaved draft is dropped and the editor re-renders ONCE from that
@@ -562,11 +508,11 @@ def register_callbacks(app):
             return no_update, no_update, no_update
         # Only THIS instance_id's draft goes. Every other variable's draft, and
         # every committed value including this variable's, is left alone.
-        reverted = model.drop_entry(drafts, active)
+        reverted = variables.drop_entry(drafts, active)
         # Its working ROW STRUCTURE goes with it, so rows added since the last
         # Save disappear and rows removed since then come back: the committed
         # structure, or with none the value-derived fallback, takes over again.
-        reverted_arrays = model.drop_entry(array_drafts, active)
+        reverted_arrays = variables.drop_entry(array_drafts, active)
         people = (people_data or {}).get("people", [])
         # Always re-render, even when this variable had no draft yet: typing
         # doesn't write the draft store, so the discarded edits may exist only in
@@ -577,7 +523,7 @@ def register_callbacks(app):
             people,
             values,
             reverted,
-            arrays=model.resolve_arrays(reverted_arrays, arrays, active),
+            arrays=variables.resolve_arrays(reverted_arrays, arrays, active),
             revision=time.monotonic_ns(),
         )
         return _write(reverted, drafts), _write(reverted_arrays, array_drafts), editor
@@ -620,15 +566,22 @@ def register_callbacks(app):
     def clear_variable(n_clicks, active, data, people_data, values, drafts, arrays, array_drafts):
         if not n_clicks or active is None:
             return no_update, no_update, no_update
-        v = model.find((data or EMPTY).get("variables", []), active)
+        v = variables.find((data or EMPTY).get("variables", []), active)
         if v is None:
             return no_update, no_update, no_update
         vtype = variable_type(v["xsi_type"])
         blank, array_paths = descriptor_index.pristine_state(v["xsi_type"])
-        blank_values = {**blank, **((vtype or {}).get("defaults") or {})}
+        # Keys the record holds beyond the descriptor's leaves (a retained
+        # imported instrument id) are blanked too; see model.cleared_values.
+        blank_values = variables.cleared_values(
+            blank,
+            (vtype or {}).get("defaults"),
+            (values or {}).get(active),
+            (drafts or {}).get(active),
+        )
         blank_arrays = {path: {"row_ids": [0], "next_seq": 1} for path in array_paths}
-        new_drafts = model.set_entry(drafts, active, blank_values)
-        new_array_drafts = model.set_entry(array_drafts, active, blank_arrays)
+        new_drafts = variables.set_entry(drafts, active, blank_values)
+        new_array_drafts = variables.set_entry(array_drafts, active, blank_arrays)
         people = (people_data or {}).get("people", [])
         editor = view.editor_body(
             data or EMPTY,
@@ -636,7 +589,7 @@ def register_callbacks(app):
             people,
             values,
             new_drafts,
-            arrays=model.resolve_arrays(new_array_drafts, arrays, active),
+            arrays=variables.resolve_arrays(new_array_drafts, arrays, active),
             revision=time.monotonic_ns(),
         )
         return _write(new_drafts, drafts), _write(new_array_drafts, array_drafts), editor
@@ -644,10 +597,9 @@ def register_callbacks(app):
     # ---- Leaving the tab via an ORDINARY top tab click unmounts the whole
     # editor, so capture on the way out, into the ACTIVE variable's draft only and
     # never the committed stores. Returning to Variables re-renders from that
-    # draft. The header's "Save & continue" is handled by `save_and_continue`
-    # below, which captures AND commits in one ordered transaction and
-    # deliberately does not also trigger this draft-only capture, so the two
-    # cannot race. This is the app shell's own tab-click Input, and the click that
+    # draft. The header Save never navigates: it captures through
+    # `capture_for_dataset_boundary` below and app.py's coordinated transition
+    # commits. This is the app shell's own tab-click Input, and the click that
     # switches sections still sees the editor's live values here. When the tab
     # isn't mounted every editor State is empty and this no-ops.
     @app.callback(
@@ -683,47 +635,46 @@ def register_callbacks(app):
             _write(_capture_arrays(array_drafts, arrays, active, rm_ids), array_drafts),
         )
 
-    # ---- Header "Save & continue": commit EVERY variable that has anything
-    # drafted, the currently mounted one plus every other existing variable's
-    # already-captured draft, then signal the next section, all as one ordered
-    # transaction so navigation cannot race the commit or resurrect a draft this
-    # same click just cleared.
+    # ---- An accepted DATASET transition (a header Save, a switch, opening a
+    # saved dataset, or an import whose record was already parsed and accepted)
+    # is a draft-capture boundary too: the outgoing dataset is saved or parked.
+    # Opening the Import modal no longer captures; the import captures here,
+    # through its own request, only once its record is ready. Until something
+    # snapshots them, the newest mounted values live only in the DOM. This is the
+    # same draft-only capture as `capture_on_leave` above: nothing is committed.
+    # Guarded on STORE_ACTIVE_SECTION so it acts only while this tab is on
+    # screen; when it is not mounted every editor State is empty anyway.
     #
-    # Guarded on STORE_ACTIVE_SECTION so this only acts while Variables is the
-    # section on screen: the header button is a single shared Input that fires
-    # this callback, and each other editable section's own, on every click.
-    #
-    # Each dirty variable is committed with the SAME `_commit_one` arithmetic
-    # `save_variable` uses. `mounted` and `mounted_rows` are non-None only for the
-    # ACTIVE variable, the only one with anything on screen; for every other dirty
-    # variable the already-captured draft alone is what gets committed, exactly as
-    # leaving the tab and coming back to Save would do. An empty variables list,
-    # or nothing drafted at all, is a valid no-op save and still navigates.
-    # Variables has no Save validation or notification (see save_variable), and
-    # this does not add one.
-    #
-    # Writes STORE_VARIABLES_CONTINUE rather than STORE_ACTIVE_SECTION directly.
-    # app.py's `navigate` is STORE_ACTIVE_SECTION's sole writer and reacts to this
-    # store; see ids.py for why single-writer routing is required.
+    # The SWITCH trigger is the switch timer's tick, not the pending-switch store
+    # itself: the atomic switch callback in app.py clears that store, so reading
+    # it as an Input here would be a dependency cycle across callbacks, which
+    # Dash rejects. It is read as State instead, and the tick is also what gives
+    # the browser a frame to paint the switching dialog first. After capturing,
+    # this echoes the request's target and token back (plus `captured`, False when
+    # an editor that should be mounted could not be read) so app.py's coordinated
+    # transition knows this section's editor is safe to replace or to save. The
+    # same capture serves a header Save, a dataset switch and opening a saved
+    # dataset: the pending request says which.
+    # Only the ACTIVE variable's entry is rewritten (`_capture` /
+    # `_capture_arrays` patch one instance_id), so every other variable's draft
+    # is preserved exactly as it was.
     @app.callback(
-        Output(ids.STORE_VARIABLE_VALUES, "data", allow_duplicate=True),
         Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
-        Output(ids.STORE_VARIABLE_ARRAYS, "data", allow_duplicate=True),
         Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
-        Output(ids.STORE_VARIABLES_CONTINUE, "data"),
-        Input(ids.HEADER_CONTINUE_BTN, "n_clicks"),
+        Output(ids.STORE_VARIABLES_SWITCH_READY, "data"),
+        Input(ids.DATASET_SWITCH_TIMER, "n_intervals"),
         *EDITOR_STATES,
-        State(ids.STORE_VARIABLES, "data"),
-        State(ids.STORE_VARIABLE_VALUES, "data"),
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
         State(ids.STORE_VARIABLE_DRAFTS, "data"),
         State(ids.STORE_VARIABLE_ARRAYS, "data"),
         State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
-        State(ids.STORE_ACTIVE_VARIABLE, "data"),
         State(ids.STORE_ACTIVE_SECTION, "data"),
+        State(ids.STORE_PENDING_DATASET_SWITCH, "data"),
+        State(ids.STORE_VARIABLES, "data"),
         prevent_initial_call=True,
     )
-    def save_and_continue(
-        n_clicks,
+    def capture_for_dataset_boundary(
+        _n_intervals,
         f_vals,
         f_ids,
         c_vals,
@@ -731,59 +682,30 @@ def register_callbacks(app):
         b_vals,
         b_ids,
         rm_ids,
-        data,
-        values,
+        active,
         drafts,
         arrays,
         array_drafts,
-        active,
         active_section,
+        pending,
+        data,
     ):
-        idle = (no_update,) * 5
-        if not n_clicks or active_section != "variables":
-            return idle
-        _prev, nxt = adjacent_sections("variables")
-        signal = continue_payload(nxt, n_clicks) or no_update
-        data = data or EMPTY
+        should_capture, ready_payload = capture_boundary_decision(
+            switching=ctx.triggered_id == ids.DATASET_SWITCH_TIMER,
+            pending=pending,
+            active_section=active_section,
+            section="variables",
+        )
+        if not should_capture:
+            return no_update, no_update, no_update
         states = (f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
-        # Fold the currently open variable's on-screen edits into ITS draft
-        # first, the same capture leaving the tab performs, so it is included
-        # below alongside every OTHER variable's already-captured draft.
-        captured_drafts = _capture(drafts, active, states)
-        captured_array_drafts = _capture_arrays(array_drafts, arrays, active, rm_ids)
-
-        existing_ids = {v["instance_id"] for v in data.get("variables", [])}
-        dirty_ids = {iid for iid in captured_drafts if iid in existing_ids} | {
-            iid for iid in captured_array_drafts if iid in existing_ids
-        }
-        if not dirty_ids:
-            # A valid no-op save (nothing drafted, or no variables at all):
-            # still signal so the header navigates.
-            return no_update, no_update, no_update, no_update, signal
-
-        new_values = dict(values or {})
-        new_arrays = dict(arrays or {})
-        for iid in dirty_ids:
-            # Only the ACTIVE variable has anything actually mounted right now.
-            mounted = _snapshot(states, active) if iid == active else None
-            mounted_rows = model.rows_from_snapshot(rm_ids, active) if iid == active else {}
-            committed_values, structure = _commit_one(
-                iid, values, captured_drafts, arrays, captured_array_drafts, mounted, mounted_rows
-            )
-            new_values[iid] = committed_values
-            if structure:
-                new_arrays[iid] = structure
-
-        final_drafts = {oid: v for oid, v in captured_drafts.items() if oid not in dirty_ids}
-        final_array_drafts = {
-            oid: v for oid, v in captured_array_drafts.items() if oid not in dirty_ids
-        }
+        captured = not editor_expected(data, active) or _snapshot(states, active) is not None
+        # Every accepted transition gets an acknowledgement.
+        ready = acknowledgement(ready_payload, captured) or no_update
         return (
-            _write(new_values, values),
-            _write(final_drafts, drafts),
-            _write(new_arrays, arrays),
-            _write(final_array_drafts, array_drafts),
-            signal,
+            _write(_capture(drafts, active, states), drafts),
+            _write(_capture_arrays(array_drafts, arrays, active, rm_ids), array_drafts),
+            ready,
         )
 
     # Conditional visibility: branch selects toggle every `when`-gated wrapper.
@@ -809,7 +731,7 @@ def register_callbacks(app):
     def toggle_visibility(branch_values, branch_ids, cond_ids, active_id, variables_data):
         get_map = {bid["path"]: val for bid, val in zip(branch_ids, branch_values)}
         v = (
-            model.find((variables_data or {}).get("variables", []), active_id)
+            variables.find((variables_data or {}).get("variables", []), active_id)
             if active_id
             else None
         )
@@ -865,12 +787,12 @@ def register_callbacks(app):
         if isinstance(trig, dict) and trig.get("type") == "var-array-add":
             if not ctx.triggered[0].get("value"):
                 return no_update
-            entry = model.resolve_arrays(array_drafts, arrays, active_id).get(path)
-            nxt = model.next_row_id([rid["row"] for rid in rm_ids], entry)
+            entry = variables.resolve_arrays(array_drafts, arrays, active_id).get(path)
+            nxt = variables.next_row_id([rid["row"] for rid in rm_ids], entry)
             people = (people_data or {}).get("people", [])
 
             v = (
-                model.find((variables_data or {}).get("variables", []), active_id)
+                variables.find((variables_data or {}).get("variables", []), active_id)
                 if active_id
                 else None
             )
@@ -891,14 +813,21 @@ def register_callbacks(app):
             # live in variable-values-store / variable-drafts-store, not in DMC's
             # browser-side session persistence.
             row = build_array_row(
-                path, nxt, {}, people, item=resolved_item, instance_id=active_id, persist=False
+                path,
+                nxt,
+                {},
+                people,
+                item=resolved_item,
+                instance_id=active_id,
+                persist=False,
+                help_display=HELP_TOOLTIP,
             )
             return children + [row]
         if isinstance(trig, dict) and trig.get("type") == "var-array-remove":
             if not any(n for n in (rm_clicks or [])):
                 return no_update
             row = trig["row"]
-            return model.drop_row(children, rm_ids, row)
+            return variables.drop_row(children, rm_ids, row)
         return no_update
 
     # ...and this half records the same row change as STATE, for the ACTIVE
@@ -952,26 +881,26 @@ def register_callbacks(app):
         captured = {**_logical_values(values, drafts, active), **(mounted or {})}
         # Every array's structure as it is right now, over whatever was recorded
         # before (paths whose rows aren't mounted keep their recorded entry).
-        structure = model.merge_rows(
-            model.resolve_arrays(array_drafts, arrays, active),
-            model.rows_from_snapshot(rm_ids, active),
+        structure = variables.merge_rows(
+            variables.resolve_arrays(array_drafts, arrays, active),
+            variables.rows_from_snapshot(rm_ids, active),
         )
         entry = structure.get(path) or {"row_ids": [], "next_seq": 0}
         row_ids = list(entry["row_ids"])
 
         if trig.get("type") == "var-array-add":
-            nxt = model.next_row_id(row_ids, entry)
-            structure = model.set_rows(structure, path, row_ids + [nxt], nxt + 1)
+            nxt = variables.next_row_id(row_ids, entry)
+            structure = variables.set_rows(structure, path, row_ids + [nxt], nxt + 1)
         else:
             row = trig["row"]
             # Capture WITHOUT the row being removed, so the snapshot can't
             # resurrect the values that are going away. `next_seq` is kept, so the
             # removed row's id is retired rather than handed out again.
-            captured = model.drop_row_values(captured, path, row)
-            structure = model.set_rows(
+            captured = variables.drop_row_values(captured, path, row)
+            structure = variables.set_rows(
                 structure, path, [r for r in row_ids if r != row], entry["next_seq"]
             )
         return (
-            _write(model.set_entry(drafts, active, captured), drafts),
-            _write(model.set_entry(array_drafts, active, structure), array_drafts),
+            _write(variables.set_entry(drafts, active, captured), drafts),
+            _write(variables.set_entry(array_drafts, active, structure), array_drafts),
         )

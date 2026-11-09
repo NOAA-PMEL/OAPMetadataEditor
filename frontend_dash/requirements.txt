@@ -1,5 +1,8 @@
-# OAP Metadata Editor 2.0 — Dash frontend
-# Run:  pip install -r requirements.txt  &&  python app.py
+# OAP Metadata Editor 2.0 _ Dash frontend
+# Run:  pip install -r requirements.txt  &&  python -m frontend_dash.app  (from the repository root)
 dash>=2.18,<3
 dash-mantine-components==0.14.7
 dash-iconify>=0.1.2
+lxml>=5,<7
+pymongo
+python-dotenv

@@ -19,21 +19,14 @@ Store conventions used throughout:
 
 from dash import dcc
 
-from shared import ids
-from shared.mock_data import INITIAL_NEXT_SEQ, INITIAL_PEOPLE
+from frontend_dash.shared import ids
+from backend_dash.domain.mock_data import INITIAL_NEXT_SEQ, INITIAL_PEOPLE
 
 # The top-level editor sections, in tab order. `icon` is a Tabler/Iconify name.
-# Autofill is first and is the default landing tab, so a user can autofill the
-# record from a DOI, NCEI accession or existing metadata file before filling
-# anything in by hand. Its section `id` is "import", which SECTION_MODULES and
-# routing key off; only the tab label and subtitle read "Autofill".
+# Investigators is first and is the default landing tab. Importing an existing
+# record is NOT a tab: it lives in the header's "Import" button and its modal
+# (sections/upload/upload.py), so it is reachable from every section.
 SECTIONS = [
-    {
-        "id": "import",
-        "label": "Autofill",
-        "icon": "tabler:file-import",
-        "subtitle": "Autofill the record from a DOI, NCEI accession, or an existing metadata file.",
-    },
     {
         "id": "investigators",
         "label": "Investigators",
@@ -67,52 +60,79 @@ SECTIONS = [
     },
 ]
 
-DEFAULT_SECTION = "import"
+DEFAULT_SECTION = "investigators"
 
 SECTION_BY_ID = {s["id"]: s for s in SECTIONS}
 SECTION_ORDER = [s["id"] for s in SECTIONS]
-
-
-def adjacent_sections(section_id: str):
-    """The ids immediately before/after `section_id` (for the footer nav)."""
-    if section_id not in SECTION_ORDER:
-        return None, None
-    i = SECTION_ORDER.index(section_id)
-    prev = SECTION_ORDER[i - 1] if i > 0 else None
-    nxt = SECTION_ORDER[i + 1] if i < len(SECTION_ORDER) - 1 else None
-    return prev, nxt
-
-
-def continue_payload(next_section, token):
-    """The tokenized `{"target": ..., "token": ...}` payload a section's
-    "Save & continue" signal store carries (see ids.py's STORE_*_CONTINUE
-    stores).
-
-    `token` is the triggering click's `n_clicks`, which guarantees the store's
-    value CHANGES on every emission, even a repeat navigation to the same
-    target, so app.py's `navigate` callback (the stores' sole reader) re-fires.
-
-    Returns None when there is no next section, so the caller can emit no signal
-    (`no_update`) rather than a payload with a blank target.
-    """
-    return {"target": next_section, "token": token} if next_section else None
 
 
 def stores() -> list:
     """The dcc.Store components mounted once at the app root."""
     return [
         dcc.Store(id=ids.STORE_ACTIVE_SECTION, data=DEFAULT_SECTION),
-        # Single-writer "commit succeeded, navigate to <section>" signal stores,
-        # one per section with a "Save & continue". app.py's `navigate` is the
-        # sole writer of STORE_ACTIVE_SECTION and reacts to these; see ids.py for
-        # why sections cannot write STORE_ACTIVE_SECTION directly.
-        dcc.Store(id=ids.STORE_INVESTIGATORS_CONTINUE),
-        dcc.Store(id=ids.STORE_CITATION_CONTINUE),
-        dcc.Store(id=ids.STORE_VARIABLES_CONTINUE),
-        dcc.Store(id=ids.STORE_EXTENSIONS_CONTINUE),
-        dcc.Store(id=ids.STORE_IMPORT_CONTINUE),
+        # The dataset REGISTRY and the id of the entry the live stores below
+        # currently represent (see ids.py for the entry shape). The first entry's
+        # snapshot is deliberately None: the live stores ALREADY hold dataset-1,
+        # so there is nothing to park here yet and no live default is duplicated
+        # into this literal. It is captured into the registry the first time an
+        # import or a dataset switch parks it. Only the import and switch paths
+        # write these two stores; every existing editor callback stays unaware of
+        # dataset ids and keeps working on the live stores alone.
+        dcc.Store(
+            id=ids.STORE_DATASETS,
+            storage_type="session",
+            data={
+                "order": ["dataset-1"],
+                "next_seq": 2,
+                "items": {
+                    "dataset-1": {
+                        "dataset_id": "dataset-1",
+                        "label": "Untitled dataset",
+                        "source": {
+                            "type": "manual",
+                            "value": None,
+                        },
+                        "snapshot": None,
+                    }
+                },
+            },
+        ),
+        dcc.Store(
+            id=ids.STORE_ACTIVE_DATASET_ID,
+            storage_type="session",
+            data="dataset-1",
+        ),
+        # The in-flight dataset transition (a header Save, a dataset switch or
+        # opening a saved dataset) and the per-section "captured, ready"
+        # signals. Deliberately MEMORY stores, not session stores: a
+        # half-finished transition must not survive a refresh, or the app would
+        # come back blocked behind a switching modal with nothing to complete it.
+        dcc.Store(id=ids.STORE_PENDING_DATASET_SWITCH),
+        # Derived summary for the leave-page warning (see app.py); recomputed from
+        # the registry on every load, so it is a memory store.
+        dcc.Store(id=ids.STORE_DATASET_WORK),
+        dcc.Store(id=ids.STORE_INVESTIGATORS_SWITCH_READY),
+        dcc.Store(id=ids.STORE_CITATION_SWITCH_READY),
+        dcc.Store(id=ids.STORE_VARIABLES_SWITCH_READY),
+        dcc.Store(id=ids.STORE_EXTENSIONS_SWITCH_READY),
+        dcc.Store(id=ids.STORE_OVERVIEW_SWITCH_READY),
+        # The transition coordinator's memory stores (see ids.py and app.py).
+        dcc.Store(id=ids.STORE_TRANSITION_STAGE_REQUEST),
+        dcc.Store(id=ids.STORE_OPEN_STAGE_REQUEST),
+        dcc.Store(id=ids.STORE_TRANSITION_STAGED),
+        dcc.Store(id=ids.STORE_TRANSITION_ACCEPTED),
+        dcc.Store(id=ids.STORE_TRANSITION_COMMIT),
+        dcc.Store(id=ids.STORE_TRANSITION_PERSIST),
+        # Conflict recovery (memory: a comparison never outlives the page).
+        dcc.Store(id=ids.STORE_CONFLICT),
+        dcc.Store(id=ids.STORE_COMPARISON),
+        dcc.Store(id=ids.STORE_COMPARE_CHOICE),
+        dcc.Store(id=ids.STORE_TRANSITION_OUTCOME),
+        # Last database-confirmed content per bound dataset (session, like the
+        # registry), so an unchanged dataset is not rewritten at a boundary.
+        dcc.Store(id=ids.STORE_CONFIRMED_BASELINES, storage_type="session", data={}),
         # The COMMITTED people registry, owned by Investigators: written only by
-        # its add/delete/reorder and Save callbacks, plus the Autofill tab's
+        # its add/delete/reorder and Save callbacks, plus the Import modal's
         # import. Ordinary editing goes to STORE_PERSON_DRAFTS and never rewrites
         # this. Variables reads it as State only, for `personSelect` option lists.
         dcc.Store(
@@ -140,6 +160,22 @@ def stores() -> list:
         # no Python callback has it as an Output. Read only by the People list's
         # reorder callback, which applies the new order to STORE_PEOPLE.
         dcc.Store(id=ids.STORE_PEOPLE_REORDER),
+        # The dataset's CITED AUTHORS, an ordered list of REFERENCES to people:
+        # {"authors": [{"object_id", "role", "comment"}, ...]}. List position is
+        # author rank and is INDEPENDENT of the People-list order above; People
+        # stays the only source of person details, so nothing but the reference
+        # itself lives here. COMMITTED (last Save, or a successful import) first,
+        # then its UNCOMMITTED working list: None means "no citation draft" and a
+        # dict, INCLUDING {"authors": []}, is a real draft that wins over the
+        # committed list. Written by the whole-dataset commit (header Save, dataset-switch autosave), by the
+        # Author-role chip, by a person deletion, and replaced wholesale by an
+        # import; the Cited Authors modal's drag writes the DRAFT only.
+        dcc.Store(id=ids.STORE_CITED_AUTHORS, storage_type="session", data={"authors": []}),
+        dcc.Store(id=ids.STORE_CITED_AUTHORS_DRAFT, storage_type="session", data=None),
+        # Same browser-written mechanism as STORE_PEOPLE_REORDER: assets/reorder.js
+        # writes the modal's new object_id order here through `set_props`, and
+        # `reorder_cited_authors` applies it to the cited-author DRAFT.
+        dcc.Store(id=ids.STORE_CITED_AUTHORS_REORDER),
         # Variables tab: the list of added variables. Membership and order live
         # here; every variable's values live in the stores below, keyed by its
         # stable instance_id, so reordering carries them along untouched.
@@ -204,7 +240,7 @@ def stores() -> list:
         # UNCOMMITTED working structure.
         dcc.Store(id=ids.STORE_CITATION_ARRAYS, storage_type="session", data={}),
         dcc.Store(id=ids.STORE_CITATION_ARRAYS_DRAFT, storage_type="session", data=None),
-        # Autofill tab: the selected metadata file and its parse status. The
+        # Import modal: the selected metadata file and its parse status. The
         # browser (assets/upload.js) writes the picked file's name, size and type,
         # plus a small XML file's text, into upload-incoming-store through
         # `set_props`; a callback moves it into import-store, where the parse
@@ -213,8 +249,12 @@ def stores() -> list:
         dcc.Store(id=ids.STORE_UPLOAD_INCOMING),
         # Filename of the last successful manual XML upload: the header dataset
         # label's fallback while the record has no committed title. Written only
-        # by the Autofill tab; see ids.py for the exact rules.
+        # by the Import modal's callbacks; see ids.py for the exact rules.
         dcc.Store(id=ids.STORE_DATASET_FILE, storage_type="session", data=None),
+        # Imported archive history (shared/provenance.py), dataset-scoped and
+        # read-only for every editor: written by a successful import and the
+        # dataset switch only. None when the source carried no history.
+        dcc.Store(id=ids.STORE_PROVENANCE, storage_type="session", data=None),
         # Special Sections repeatable-array STRUCTURE, same shape and rules as
         # STORE_CITATION_ARRAYS above: COMMITTED structure written only by Save
         # and by an import, then the UNCOMMITTED working structure. Both are read

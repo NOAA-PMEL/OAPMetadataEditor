@@ -1,0 +1,482 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset_metadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://ncei.noaa.gov/ocads/v4.9" xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.9 https://ncei.noaa.gov/ocads/v4.9/schema/elements.xsd" metadata_standard="Ocean Carbon Metadata" metadata_version="v4.9">
+  <document_metadata>
+    <document_date>2026-08-17</document_date>
+    <document_source object_class="Organization" object_id="org_ncei"/>
+  </document_metadata>
+  <doi>10.3334/cdiac/otg.vos_columbus_waikato_2004-2006</doi>
+  <archival_info>
+    <archival_id>0080979</archival_id>
+    <data_url>
+      <uri>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/0080979/</uri>
+      <description>download link</description>
+    </data_url>
+    <landing_page_url>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0080979</uri>
+    </landing_page_url>
+    <dataset_graphic_url>
+      <uri>https://www.ncei.noaa.gov/access/metadata/landing-page/bin/gfx?id=gov.noaa.nodc:0080979</uri>
+    </dataset_graphic_url>
+    <version_history>
+      <revision version="1.1"/>
+      <revision version="2.2"/>
+      <revision version="3.3"/>
+      <submission>
+        <submitted_by object_class="Person" object_id="DS001"/>
+        <submission_date>2011-11-11</submission_date>
+      </submission>
+    </version_history>
+  </archival_info>
+  <archive_specific_content>
+    <image>/Images/nceilogo-banner.png</image>
+  </archive_specific_content>
+  <expocodes>
+    <expocode>64CW20040303</expocode>
+  </expocodes>
+  <cruise_ids>
+    <cruise_id>CW2004_02</cruise_id>
+  </cruise_ids>
+  <cited_authors>
+    <author index="1" object_class="Person" object_id="INV001">
+      <role>Author</role>
+    </author>
+    <author index="2" object_class="Person" object_id="INV004">
+      <role>Author</role>
+    </author>
+    <author index="3" object_class="Person" object_id="INV002">
+      <role>Author</role>
+    </author>
+    <author index="4" object_class="Person" object_id="INV003">
+      <role>Author</role>
+    </author>
+  </cited_authors>
+  <dataset_title>Surface underway measurements of seawater and atmospheric fugacity of carbon dioxide (fCO2), water temperature, salinity and barometric pressure during the ship of opportunity (SOOP) container ship Columbus Waikato cruises in the equatorial Pacific Ocean (13 trans-Pacific crossings), and in the Tasman Sea (8 crossings) from 2004-03-03 to 2006-01-15 (NCEI Accession 0080979)</dataset_title>
+  <dataset_description>This NCEI archival package contains surface underway measurements of fCO2 (seawater and atmospheric), water temperature, and salinity collected during the container ship Columbus Waikato thirteen trans-Pacific cruises and eight Tasman Sea cruises from 2004-03-03 to 2006-01-15 as part of a ship-of-opportunity SOOP time-series.  Trans-Pacific cruise names and expocodes: CW2004_02 (64CW20040303), CW2004_04 (64CW20040424), CW2004_06 (64CW20040611), CW2004_09 (64CW20040921), CW2004_11 (64CW20041113), CW2005_01 (64CW20050124), CW2005_02 (64CW20050216), CW2005_04 (64CW20050406), CW2005_07 (64CW20050702), CW2005_08 (64CW20050817), CW2005_09 (64CW20050902), CW2005_11 (64CW20051101), CW2006_01 (64CW20060103).  Tasman Sea cruise names and expocodes: CW2004_11_anz (64CW20041126), CW2005_01_anz (64CW20050112), CW2005_03_anz (64CW20050301), CW2005_04_anz (64CW20050419), CW2005_07_anz (64CW20050716), CW2005_09_anz (64CW20050923), CW2005_10_anz (64CW20051010), CW2005_11_anz (64CW20051125).  Since 1992, underway CO2 observations have been made between New Zealand and the U.S. West Coast.  This effort was conducted with the support of NOAA's Ocean Observing and Monitoring Division in the Climate Program Office (CPO).</dataset_description>
+  <dataset_purpose>The major objectives of the project were to and to continue a time series documenting the distribution of surface and atmospheric fCO2, salinity, temperature, and other parameters across the Pacific Ocean and in the Tasman Sea.</dataset_purpose>
+  <dataset_type>Individual data collection</dataset_type>
+  <dataset_data_type>Natural</dataset_data_type>
+  <dataset_observation_types>
+    <observation_type>Surface underway</observation_type>
+  </dataset_observation_types>
+  <mcdr>false</mcdr>
+  <data_coverage>
+    <temporal_extents>
+      <start_date>2004-03-03</start_date>
+      <end_date>2006-01-15</end_date>
+    </temporal_extents>
+    <geospatial_extents>
+      <bounds>
+        <western_bound>144.6763</western_bound>
+        <eastern_bound>-118.2785</eastern_bound>
+        <northern_bound>32.5166</northern_bound>
+        <southern_bound>-39.2682</southern_bound>
+      </bounds>
+    </geospatial_extents>
+  </data_coverage>
+  <geographic_names>
+    <name>
+      <term>Pacific Ocean</term>
+    </name>
+    <name>
+      <term>Tasman Sea</term>
+    </name>
+  </geographic_names>
+  <sections>
+    <section>SOOP Sections</section>
+  </sections>
+  <platforms>
+    <platform_type>Research Vessel</platform_type>
+    <platform>
+      <name>Columbus Waikato</name>
+      <identifier type="">64CW</identifier>
+      <type>Container Ship</type>
+      <owner>Alphaship</owner>
+      <country>
+        <term>Germany</term>
+      </country>
+    </platform>
+  </platforms>
+  <funding>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA's Climate Program Office</name>
+      </funding_agency>
+      <project_title>Surface Water pCO2 Measurements from Ships of Opportunity</project_title>
+    </funding_source>
+  </funding>
+  <publications>
+    <publication>
+      <reference>
+        <citation>Feely, Richard A.; Sabine, Christopher L.; Tilbrook, Bronte; Cosca, Catherine E. (2011). Surface underway measurements of seawater and atmospheric fugacity of carbon dioxide (fCO2), water temperature, salinity and barometric pressure during the ship of opportunity (SOOP) container ship Columbus Waikato cruises in the equatorial Pacific Ocean (13 trans-Pacific crossings), and in the Tasman Sea (8 crossings) from 2004-03-03 to 2006-01-15 (NCEI Accession 0080979). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.3334/cdiac/otg.vos_columbus_waikato_2004-2006. Accessed [date].</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Pierrot, D., Neill, C., Sullivan, K., Castle, R., Wanninkhof, R., Lüger, H., Johannessen, T., Olsen, A., Feely, R. A., &amp; Cosca, C. E. (2009). Recommendations for autonomous underway pCO2 measuring systems and data-reduction routines. Deep Sea Research Part II: Topical Studies in Oceanography, 56(8-10), 512-522. https://doi.org/10.1016/j.dsr2.2008.12.005</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Feely, R.A., R. Wanninkhof, H.B. Milburn, C.E. Cosca, M. Stapp, and P.P. Murphy (1998). A new automated underway system for making high precision pCO2 measurements onboard research ships. Analytica Chim. Acta, 377, 185-191. https://doi.org/10.1016/s0003-2670(98)00388-2.</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Wanninkhof, R., &amp; Thoning, K. (1993). Measurement of fugacity of CO2 in surface water using continuous and discrete sampling methods. Marine Chemistry, 44(2–4), 189–204. https://doi.org/10.1016/0304-4203(93)90202-y</citation>
+      </reference>
+    </publication>
+  </publications>
+  <related_datasets>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/access/ocean-carbon-acidification-data-system/oceans/VOS_Program/</uri>
+      <description>Ships Of Opportunity Program (SOOP) Data</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/access/ocean-carbon-acidification-data-system/oceans/VOS_Program/columbus.html</uri>
+      <description>Ships of Opportunity Program (SOOP): M/S Columbus Waikato, Natalie Schulte, Cap Victor, Albert Rickmers Lines and Cap Blanche Lines.</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.pmel.noaa.gov/co2/</uri>
+      <description>NOAA Pacific Marine Environmental Laboratory Carbon Program.</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0080979/1.1/data/0-data/</uri>
+      <description>Version 1.1</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0080979/2.2/data/0-data/</uri>
+      <description>Version 2.2</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0080979/3.3/data/0-data/</uri>
+      <description>Version 3.3</description>
+    </dataset>
+  </related_datasets>
+  <keywords>
+    <keyword>SOOP</keyword>
+  </keywords>
+  <variables>
+    <variable object_class="Variable" object_id="VAR001" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>pCO2 (fCO2) autonomous</term>
+      </standard_name>
+      <dataset_variable_name>fCO2W@SST</dataset_variable_name>
+      <units>uatm</units>
+      <observation_type>Surface underway</observation_type>
+      <qc_steps_taken>WOCE quality control flags are used: 2 = good value, 3 = questionable value, 4 = bad value</qc_steps_taken>
+      <additional_information>The sampling and analyzing methods of the Neill/General Oceanics Underway pCO2 systems are described in detail in: Pierrot, D.; Neill, C.; Sullivan, K.; Castle, R.; Wanninkhof, R.; Lüger, H.; Johannessen, T.; Olsen, A.; Feely, R.A.; and Cosca, C.E. (2009). Recommendations for autonomous underway pCO2 measuring systems and data-reduction routines. Deep-Sea Res., II, v. 56, pp. 512-522. [Uncertainty] ± 2 µatm</additional_information>
+      <measurement_researcher object_class="Person" object_id="INV003">
+        <role>Measurement Researcher</role>
+      </measurement_researcher>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>Seawater pump</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature>In situ sea surface temperature</co2_report_temperature>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST001">
+          <type>Neill 1st generation (G1); precursor to General Oceanics GO 8050 systems</type>
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method>
+          <reference>
+            <citation>Pierrot, D., Neill, C., Sullivan, K., Castle, R., Wanninkhof, R., Lüger, H., Johannessen, T., Olsen, A., Feely, R. A., &amp; Cosca, C. E. (2009). Recommendations for autonomous underway pCO2 measuring systems and data-reduction routines. Deep Sea Research Part II: Topical Studies in Oceanography, 56(8-10), 512-522. https://doi.org/10.1016/j.dsr2.2008.12.005</citation>
+          </reference>
+        </analysis_method>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR002" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Sea Surface Temperature</term>
+      </standard_name>
+      <dataset_variable_name>SST(TSG)_C</dataset_variable_name>
+      <units>Degree Celcius</units>
+      <observation_type>Surface Underway</observation_type>
+      <additional_information>[Uncertainty] 0.0025°C</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>Seabird 38, serial number 3848581-0383</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR003" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Salinity</term>
+      </standard_name>
+      <dataset_variable_name>SAL(TSG)_PERMIL</dataset_variable_name>
+      <units>permil</units>
+      <observation_type>Surface Underway</observation_type>
+      <additional_information>[Uncertainty] 0.005 PSU</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>Seabird 45, serial number 4539646-0143</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR004" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Mole fraction of CO2 in the equilibrator headspace (dry) at equilibrator temperature</term>
+      </standard_name>
+      <dataset_variable_name>xCO2W_ppm</dataset_variable_name>
+      <units>ppm</units>
+      <observation_type>Surface Underway</observation_type>
+      <additional_information>See Pierrot et al. for details. [Uncertainty] 0.3 ppm</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>Licor 6262, Serial # IRG3-1261</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST004">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR005" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Mole fraction of CO2 measured in dry outside air</term>
+      </standard_name>
+      <dataset_variable_name>xCO2A_ppm</dataset_variable_name>
+      <units>ppm</units>
+      <observation_type>Surface Underway</observation_type>
+      <additional_information>See Pierrot et al. for details. [Uncertainty] 0.2 ppm</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>Licor 6262, Serial # IRG3-1261</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST005">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR006" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Mole fraction of CO2 measured in dry outside air associated with each water analysis.</term>
+      </standard_name>
+      <dataset_variable_name>xCO2A_interpolated_ppm</dataset_variable_name>
+      <units>ppm</units>
+      <observation_type>Surface Underway</observation_type>
+      <additional_information>See Pierrot et al. for details. [Uncertainty] 0.2 ppm</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>Licor 6262, Serial # IRG3-1261</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST006">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method>
+          <description>Values are interpolated between measurements of xCO2A_ppm</description>
+        </analysis_method>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR007" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Partial pressure and fugacity of CO2 in air corresponding to the interpolated xCO2 (xCO2A_interpolated_ppm) at SST and 100% humidity</term>
+      </standard_name>
+      <dataset_variable_name>pCO2A_uatm, fCO2A_uatm</dataset_variable_name>
+      <units>µatm</units>
+      <observation_type>Surface Underway</observation_type>
+      <additional_information>See Pierrot et al. for details. [Uncertainty] 0.2 µatm</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>Licor 6262, Serial # IRG3-1261</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST007">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method>
+          <description>Values are interpolated between measurements of xCO2_ATM_ppm</description>
+        </analysis_method>
+      </analysis>
+    </variable>
+  </variables>
+  <instruments/>
+  <people>
+    <person object_class="Person" object_id="DS001">
+      <identifier pid_type="ORCID">0000-0003-2665-7388</identifier>
+      <name>
+        <first>Catherine</first>
+        <middle>E.</middle>
+        <last>Cosca</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>7600 Sand Point Way NE</delivery_address>
+          <city>Seattle</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>206-526-6183</phone>
+        <email>Cathy.Cosca@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4697</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4697</url>
+    </person>
+    <person object_class="Person" object_id="INV001">
+      <identifier pid_type="ORCID">0000-0003-3245-3568</identifier>
+      <name>
+        <first>Richard</first>
+        <middle>A.</middle>
+        <last>Feely</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>ERL MRRD 7600 SAND POINT WAY NE, BLDG 32</delivery_address>
+          <city>Seattle</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115-0070</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>206-526-6214</phone>
+        <email>Richard.A.Feely@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/970</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/970</url>
+    </person>
+    <person object_class="Person" object_id="INV002">
+      <identifier pid_type="ORCID">0000-0001-9385-3827</identifier>
+      <identifier pid_type="RESEARCHER_ID">A-1522-2012</identifier>
+      <name>
+        <first>Bronte</first>
+        <last>Tilbrook</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG011"/>
+      <contact_info>
+        <address>
+          <delivery_address>CSIRO Oceans and Atmosphere and Antarctic Climate and Ecosystems Co-operative Research Centre, University of Tasmania</delivery_address>
+          <city>Hobart</city>
+          <administrative_area>TASMANIA</administrative_area>
+          <postal_code>7001</postal_code>
+          <country>AUSTRALIA</country>
+        </address>
+        <phone>61 3 6226 2999</phone>
+        <email>Bronte.Tilbrook@csiro.au</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2518</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2518</url>
+    </person>
+    <person object_class="Person" object_id="INV003">
+      <identifier pid_type="ORCID">0000-0003-2665-7388</identifier>
+      <name>
+        <first>Catherine</first>
+        <middle>E.</middle>
+        <last>Cosca</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>7600 Sand Point Way NE</delivery_address>
+          <city>Seattle</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>206-526-6183</phone>
+        <email>Cathy.Cosca@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4697</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4697</url>
+    </person>
+    <person object_class="Person" object_id="INV004">
+      <identifier pid_type="ORCID">0000-0001-6945-8552</identifier>
+      <name>
+        <first>Christopher</first>
+        <middle>L.</middle>
+        <last>Sabine</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>7600 Sandpoint Way NE</delivery_address>
+          <city>Seattle</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>206-526-4809</phone>
+        <email>chris.sabine@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2213</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2213</url>
+    </person>
+  </people>
+  <organizations>
+    <organization object_id="org_ncei">
+      <name>NOAA National Centers for Environmental Information</name>
+    </organization>
+    <organization object_id="ORG002">
+      <identifier pid_type="ROR">https://ror.org/03crn0n59</identifier>
+      <name>NOAA Pacific Marine Environmental Laboratory (PMEL)</name>
+    </organization>
+    <organization object_id="ORG011">
+      <identifier pid_type="ROR">https://ror.org/03qn8fb07</identifier>
+      <name>Commonwealth Scientific and Industrial Research Organization (CSIRO)</name>
+    </organization>
+  </organizations>
+</dataset_metadata>

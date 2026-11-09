@@ -4,18 +4,28 @@
 Variables has six interchangeable descriptors sharing base paths
 (`standard_name`, `units`, …), so a lookup keyed only by path/key would be
 ambiguous across types: every lookup here is scoped by the ACTIVE variable's
-`xsi_type` and resolved by a direct walk of that type's (static) descriptor
-tree, independent of what has rendered.
+`xsi_type` and resolved from that type's (static) descriptor tree, independent
+of what has rendered.
+
+The descriptor TRAVERSAL itself is not written out here: `array_item` and
+`conditions` are thin adapters over `shared.descriptor_index`, which walks a
+descriptor with exactly the same path arithmetic. This module keeps only what is
+genuinely Variables-specific: resolving `xsi_type` to a descriptor, the lazy
+per-type caches, this tab's narrower array-path scope (see `_build_index`), and
+the pristine/blank-value walk, whose per-leaf output the shared indexes do not
+produce.
 
 No `dash` imports of its own (only `join_path`, a pure string helper, from
-`shared.form_engine`, and the row-template resolver from
-`shared.descriptor_index`), and no side effects beyond the lazy per-type caches
-below.
+`shared.form_engine`, plus the shared indexer and its row-template resolver), and
+no side effects beyond the lazy per-type caches below.
 """
 
-from descriptors.variable_types import variable_type
-from shared.descriptor_index import ROW_WILDCARD, condition_for  # noqa: F401 - re-exported
-from shared.form_engine import join_path
+from backend_dash.descriptors.variable_types import VARIABLE_TYPES, variable_type
+from backend_dash.descriptors.vocab import BOOLEAN_VALUE_TYPE
+from backend_dash.domain import descriptor_index as shared_index
+from backend_dash.domain.descriptor_index import ROW_WILDCARD, condition_for  # noqa: F401 - re-exported
+from backend_dash.domain.field_rules import join_path
+from backend_dash.domain.value_units import unit_path
 
 # xsi_type -> {array_path: item_descriptor}, built lazily on first lookup for
 # that type and cached for the lifetime of the process (descriptors are
@@ -26,105 +36,42 @@ _ARRAY_ITEM_CACHE: dict[str, dict[str, dict]] = {}
 _CONDITIONS_CACHE: dict[str, dict[str, dict]] = {}
 
 
-def _walk(
-    field: dict, base: str, out: dict[str, dict], conditions: dict[str, dict] | None = None
-) -> None:
-    """Mirror `form_engine`'s recursive path computation
-    (`render_field` / `_render_nested_group` / `_render_array` /
-    `_render_subsection`) for exactly the parts that matter for array-path
-    resolution AND (when `conditions` is passed) condition-key resolution:
+def _build_index(xsi_type: str) -> dict[str, dict]:
+    """`{array_path: item_descriptor}` for `xsi_type`, from the shared walker.
 
-    - `group` descends with `path = join_path(base, name)`. If `conditions`
-      is given and the group itself has a `when`, it is recorded at `path`.
-      This covers BOTH `_render_nested_group` and `_render_subsection`
-      (a card's direct group children): the two differ only in DOM wrapper
-      (numbered `<h4>` vs plain div), not in path arithmetic or in how
-      `_cond_props(field, path, ...)` keys the registry, so one `group`
-      branch here covers both `form_engine` call sites.
-    - `array` records `path = join_path(base, name) -> item` in `out` and
-      does NOT recurse into the item's own children, whose paths depend on a
-      runtime row index (see `build_array_row`'s `item_base = f"{path}.{i}"`)
-      and so are not stable keys. `_render_array` also never registers a
-      condition for the array field itself, and `conditions()` deliberately
-      shares that scope boundary with `array_item`.
-    - leaf kinds (text/textarea/select/vocab/checkbox/personSelect/...): no
-      array path to record; if `conditions` is given and the leaf has a
-      `when`, it's recorded at its own `path` (matches `render_field`'s
-      `_cond_props(field, path, ...)`).
-    """
-    kind = field.get("kind")
-    if kind == "group":
-        path = join_path(base, field.get("name"))
-        if conditions is not None and field.get("when"):
-            conditions[path] = field["when"]
-        for child in field.get("children", []):
-            _walk(child, path, out, conditions)
-    elif kind == "array":
-        path = join_path(base, field["name"])
-        out[path] = field["item"]
-        if conditions is not None:
-            # A `when` INSIDE a repeatable row is indexed under the row template
-            # (`f"{path}.*"`), which `condition_for` resolves a concrete
-            # f"{path}.{row}.{child}" key against, so it works for any stable
-            # row id. The item's own nested paths are walked into a SCRATCH dict
-            # to keep `array_item`'s results unaffected.
-            item = field["item"]
-            item_base = join_path(f"{path}.{ROW_WILDCARD}", item.get("name"))
-            scratch: dict[str, dict] = {}
-            for child in item.get("children", []):
-                _walk(child, item_base, scratch, conditions)
-    else:
-        if conditions is not None and field.get("when"):
-            path = join_path(base, field.get("name"))
-            conditions[path] = field["when"]
-
-
-def _iter_top_level(xsi_type: str, out: dict[str, dict], conditions: dict[str, dict] | None):
-    """Shared top-level dispatch for both `_build_index` and
-    `_build_conditions_index`, mirroring `render_editor_body`: a top-level
-    `group` with an `anchor` is a card. `_render_card` computes
-    `base = join_path("", field.get("name"))` and processes each child
-    directly (not via a `group`-kind recursion on the card field itself); a
-    card's OWN `when` is registered by `_render_card` at the card's `anchor`
-    (not its path), and `render_editor_body` ALSO registers the same `when`
-    at `f"step-{anchor}"` for the step-card `<li>`. Anything else falls
-    through to `render_field(field, "", ...)`, which `_walk`'s `group`/
-    `array`/leaf branches already reproduce.
+    `shared_index.array_items` ALSO registers arrays nested inside another
+    array's row, keyed under that row's template (`f"{outer}.*.inner"`). This
+    tab's lookup has never carried those: `array_item` is asked for a path the
+    form engine renders an array control at, and a nested array's real key
+    depends on a runtime row index, so a wildcard key could never match. Those
+    entries are therefore filtered out by their wildcard segment, which leaves
+    every array inside an ordinary (non-repeatable) group untouched.
     """
     vtype = variable_type(xsi_type)
     if not vtype:
-        return
-    descriptor = vtype["descriptor"]
-    for field in descriptor.get("fields", []):
-        if field.get("kind") == "group" and field.get("anchor"):
-            anchor = field["anchor"]
-            if conditions is not None and field.get("when"):
-                conditions[anchor] = field["when"]
-                conditions[f"step-{anchor}"] = field["when"]
-            base = join_path("", field.get("name"))
-            for child in field.get("children", []):
-                _walk(child, base, out, conditions)
-        else:
-            _walk(field, "", out, conditions)
-
-
-def _build_index(xsi_type: str) -> dict[str, dict]:
-    out: dict[str, dict] = {}
-    _iter_top_level(xsi_type, out, None)
-    return out
+        return {}
+    indexed = shared_index.array_items(vtype["descriptor"])
+    return {path: item for path, item in indexed.items() if ROW_WILDCARD not in path.split(".")}
 
 
 def _build_conditions_index(xsi_type: str) -> dict[str, dict]:
-    scratch: dict[str, dict] = {}  # array-item out, unused by conditions()
-    conditions: dict[str, dict] = {}
-    _iter_top_level(xsi_type, scratch, conditions)
-    return conditions
+    """`{condition_key: when}` for `xsi_type`, from the shared walker.
+
+    No filtering here, the opposite of `_build_index` above: a `when` inside a
+    repeatable row IS indexed under the row template, and `condition_for`
+    resolves a concrete `f"{path}.{row}.{child}"` key against it, so it works for
+    any stable row id.
+    """
+    vtype = variable_type(xsi_type)
+    if not vtype:
+        return {}
+    return shared_index.conditions(vtype["descriptor"])
 
 
 def array_item(xsi_type: str, path: str) -> dict | None:
     """The array-item descriptor registered for `path` in `xsi_type`'s
-    descriptor tree, resolved by walking the (static) descriptor
-    directly. Returns `None` if `xsi_type` is unknown or `path`
+    descriptor tree, resolved from the (static) descriptor.
+    Returns `None` if `xsi_type` is unknown or `path`
     isn't an array field in that type's descriptor; callers must treat that
     as "resolve some other way", not as an empty array.
     """
@@ -134,9 +81,14 @@ def array_item(xsi_type: str, path: str) -> dict | None:
 
 
 def _walk_pristine(field: dict, base: str, values: dict, array_paths: list) -> None:
-    """Mirror `_walk`'s group/array/leaf dispatch, but collect the BLANK value
-    of every leaf (row 0 only of a repeatable array's item template) instead
-    of array items or conditions; see `pristine_state`."""
+    """Mirror the shared indexer's group/array/leaf dispatch, but collect the
+    BLANK value of every leaf (row 0 only of a repeatable array's item template)
+    instead of array items or conditions; see `pristine_state`.
+
+    Deliberately NOT folded into `shared.descriptor_index`: that module indexes
+    rows under the `*` template, while this needs concrete row-0 paths and a
+    per-kind blank value, which is a different product of the same walk.
+    """
     kind = field.get("kind")
     if kind == "group":
         path = join_path(base, field.get("name"))
@@ -153,6 +105,10 @@ def _walk_pristine(field: dict, base: str, values: dict, array_paths: list) -> N
         return
     path = join_path(base, field.get("name"))
     values[path] = False if kind == "checkbox" else ""
+    if kind == "value_unit" and field.get("unit_mode") != "fixed":
+        # The editable unit is the leaf's second stored key; a Clear that left
+        # it out would let the committed unit show through the sparse draft.
+        values[unit_path(path)] = ""
 
 
 def pristine_state(xsi_type: str) -> tuple[dict, list[str]]:
@@ -187,8 +143,8 @@ def pristine_state(xsi_type: str) -> tuple[dict, list[str]]:
 
 
 def conditions(xsi_type: str) -> dict[str, dict]:
-    """`{condition_key: when}` for `xsi_type`, resolved by walking the (static)
-    descriptor directly. Covers every site `form_engine` gates from: leaf /
+    """`{condition_key: when}` for `xsi_type`, resolved from the (static)
+    descriptor. Covers every site `form_engine` gates from: leaf /
     nested-group / subsection `when` (keyed by dotted path), a card's own
     `when` (keyed by both its `anchor` and `f"step-{anchor}"`), and anything
     inside a repeatable row (keyed under the row template `f"{path}.*"`, which
@@ -198,3 +154,18 @@ def conditions(xsi_type: str) -> dict[str, dict]:
     if xsi_type not in _CONDITIONS_CACHE:
         _CONDITIONS_CACHE[xsi_type] = _build_conditions_index(xsi_type)
     return _CONDITIONS_CACHE[xsi_type]
+
+
+# Every three-state boolean leaf path any variable type renders (see
+# descriptors.vocab.boolean_select), from the shared leaf index rather than a
+# hand-kept list. Built once: descriptors are static module-level data. Given to
+# `model.values_from_snapshot` so a captured "true"/"false"/"" select value is
+# normalized back to the store's True/False/"" without the pure model importing
+# a descriptor. The paths are type-agnostic: a path is either boolean in every
+# type that declares it or declared in none.
+BOOLEAN_PATHS: frozenset[str] = frozenset(
+    path
+    for vtype in VARIABLE_TYPES
+    for path, leaf in shared_index.leaf_index(vtype["descriptor"]).items()
+    if leaf.get("value_type") == BOOLEAN_VALUE_TYPE
+)

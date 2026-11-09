@@ -1,4 +1,5 @@
-/* Drag-to-reorder for the Investigators (people) AND Variables lists.
+/* Drag-to-reorder for the Investigators (people), Variables and Cited Authors
+   lists.
 
    Dash loads this file automatically because it lives in assets/; there is no
    Python import of it.
@@ -14,8 +15,15 @@
    callback applies it to the underlying store, which is the single source of
    truth each list re-renders from.
 
-   Both lists share this one script through the CONFIGS table below: same
-   mechanism, different selectors, id attribute and store per list. */
+   All three lists share this one script through the CONFIGS table below: same
+   mechanism, different selectors, id attribute and store per list. Delegation on
+   `document` is also what makes the Cited Authors list work while it lives in a
+   modal that Dash mounts and unmounts: nothing is ever bound to its nodes, so
+   there is no listener to re-attach when the modal reopens.
+
+   Each list is independent. Dragging a person card reports only the people
+   order, and dragging a cited author reports only the citation order; neither
+   can re-rank the other. */
 (function () {
   "use strict";
 
@@ -35,6 +43,17 @@
       idAttr: "data-instance-id",
       draggingClass: "variable-card--dragging",
       store: "variables-reorder-store",
+    },
+    {
+      // The Cited Authors modal. Rows carry the canonical person object_id, so
+      // the reported order is always a list of ids the people registry knows;
+      // the Python side applies it to the citation DRAFT only.
+      listSelector: ".cited-authors-list",
+      cardSelector: ".cited-author-row",
+      handleSelector: ".cited-author-row__handle",
+      idAttr: "data-object-id",
+      draggingClass: "cited-author-row--dragging",
+      store: "cited-authors-reorder-store",
     },
   ];
 

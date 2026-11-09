@@ -6,9 +6,11 @@ editor for the selected person (identity, affiliations, roles) with ORCID import
 and red highlighting on empty required fields. Components live in `view.py`, pure
 state arithmetic in `model.py`.
 
-  people-store          COMMITTED registry: the last explicitly SAVED people, in
-                        their saved order. Written only by Add, Delete, Reorder
-                        and Save here, plus the Autofill tab's import.
+  people-store          COMMITTED registry: the people as of the last commit, in
+                        their saved order. Written only by Add, Delete and Reorder
+                        here, by the whole-dataset commit the header Save and the
+                        dataset-switch autosave perform (app.py), and by the
+                        header Import modal's import.
   person-drafts-store   UNCOMMITTED editor state per object_id. Every ordinary
                         edit (typing, affiliation and researcher-ID rows, ORCID
                         results) lands here, so editing never rewrites committed
@@ -16,6 +18,20 @@ state arithmetic in `model.py`.
   active-person-store   the current selection.
   validated-people-store  object_ids whose Save has been attempted, which gates
                         the red required-field cues.
+  cited-authors-store   COMMITTED citation relationship: an ORDERED list of
+                        references to people, where position is author rank.
+                        Separate from the registry above on purpose, so People
+                        order can never decide citation order and no person
+                        detail is duplicated.
+  cited-authors-draft-store  its UNCOMMITTED working list. None means "no
+                        citation draft"; {"authors": []} is a real, explicitly
+                        empty one. Written by the Author chip and the Cited
+                        Authors modal's drag, committed by the header Save.
+
+The Author role chip stays in the Roles card, but it is a synchronized
+PROJECTION of the cited-author list, not a second source of truth: toggling it
+edits membership in that list (`_sync_authors`), and nothing derives author order
+from `person["roles"]` or from the People list.
 
 People are identified by a stable `object_id`, never by list position, so
 reordering or deleting one never moves another's values.
@@ -31,15 +47,18 @@ import time
 
 from dash import ALL, Input, Output, State, ctx, html, no_update
 
-from descriptors.citation import CITATION_DESCRIPTOR
-from descriptors.special_sections import SPECIAL_SECTIONS_DESCRIPTOR
-from descriptors.variable_types import VARIABLE_TYPES
-from sections.variables import model as variables_model
-from shared import ids, orcid_service, reference_integrity, validation
-from shared.components import section_header
-from state import adjacent_sections, continue_payload
+from backend_dash.domain import reference_integrity
+from backend_dash.services import orcid_service
+from backend_dash.descriptors.citation import CITATION_DESCRIPTOR
+from backend_dash.descriptors.special_sections import SPECIAL_SECTIONS_DESCRIPTOR
+from backend_dash.descriptors.variable_types import VARIABLE_TYPES
+from backend_dash.models import variables as variables_model
+from frontend_dash.shared import ids
+from frontend_dash.shared.capture_boundary import acknowledgement, capture_boundary_decision
+from frontend_dash.shared.components import section_header
 
-from . import model, view
+from . import view
+from backend_dash.models import investigators
 
 # Person-reference paths, DISCOVERED from each editor's descriptor (every
 # `personSelect` leaf, with repeatable rows collapsed to a row template), never
@@ -108,6 +127,18 @@ EDITOR_STATES_LIVE_RID_TYPE_ROLES = (
 )
 
 
+def editor_captured(drafts, data, active_id, snapshot) -> bool:
+    """Whether the on-screen person editor was read back at a capture boundary.
+
+    A selected person's editor is always mounted, so an empty read-back (`snapshot`
+    is the nine editor States) means it was NOT captured and the coordinated
+    transition must settle with an error rather than save stale drafts. With
+    nobody selected, or a stale selection, there is legitimately nothing to read.
+    """
+    expected = investigators.draft_for(drafts, data, active_id) is not None
+    return not expected or not investigators.snapshot_is_empty(snapshot)
+
+
 def _unchanged(new, old) -> bool:
     """True when a computed store value is structurally identical to the current
     one (None/{}/[] count as the same emptiness), so the callback can `no_update`
@@ -121,6 +152,40 @@ def _write(new, old):
 
 
 # ---------------------------------------------------------------------------
+# Cited authors: the ordered citation relationship, kept OUT of the people
+# registry. STORE_PEOPLE owns person details and its own list order; the two
+# cited-author stores own citation membership and rank, and nothing here reads
+# People order to decide it. The Author role chip is a synchronized PROJECTION of
+# this list, written in one direction only (chip change -> `_sync_authors`).
+# ---------------------------------------------------------------------------
+# The cited-author list in force, with references to people who are no longer
+# registered dropped. The arithmetic itself lives in `model.effective_authors`,
+# which the dataset-switch autosave reuses; this alias keeps the call sites below
+# reading the same as they always have. Never manufactures a draft: it only reads.
+_effective_authors = investigators.effective_authors
+
+
+def _sync_authors(cited, cited_draft, data, object_id, is_author):
+    """The cited-author DRAFT to write so `object_id`'s membership matches the
+    Author chip, or `no_update` when the effective list already agrees.
+
+    Selecting Author appends them LAST; deselecting removes them. Neither touches
+    any other author's rank, and neither writes the committed list.
+    """
+    current = _effective_authors(cited, cited_draft, data)
+    updated = investigators.sync_author_role(current, object_id, is_author)
+    if updated == current:
+        return no_update
+    return investigators.cited_payload(updated)
+
+
+def _clear_author_draft(cited_draft):
+    """Drop the working citation list (a Save committed it, or a Discard reverted
+    it). `no_update` when there was no draft to begin with."""
+    return no_update if cited_draft is None else None
+
+
+# ---------------------------------------------------------------------------
 # Static layout: containers filled by the render callbacks below.
 # ---------------------------------------------------------------------------
 def layout():
@@ -130,7 +195,14 @@ def layout():
             section_header(
                 "Investigators",
                 "Add the people who contributed to this dataset.",
+                # The heading row's existing right-hand slot, previously unused
+                # here: the Cited Authors action sits in it, so nothing about the
+                # shell's widths, alignment or the workspace below changes.
+                right=view.cited_authors_button(),
             ),
+            # Mounted closed and rebuilt only through its `children`, so its click
+            # binding is registered once and closing it can never commit.
+            view.cited_authors_modal(),
             html.Div(
                 id=ids.INVESTIGATORS_WORKSPACE,
                 className="workspace-split investigators-workspace",
@@ -159,10 +231,10 @@ def register_callbacks(app):
         """`drafts` with the on-screen editor folded into the ACTIVE person's
         draft. Returns `drafts` untouched when there is nothing on screen, no
         selection, or a stale selection (a deleted person)."""
-        base = model.draft_for(drafts, data, active_id)
-        if base is None or model.snapshot_is_empty(snapshot):
+        base = investigators.draft_for(drafts, data, active_id)
+        if base is None or investigators.snapshot_is_empty(snapshot):
             return drafts
-        return model.set_draft(drafts, active_id, model.person_from_snapshot(base, snapshot))
+        return investigators.set_draft(drafts, active_id, investigators.person_from_snapshot(base, snapshot))
 
     # ---- Left people list: registry membership, order, count and every stable
     # object_id come from STORE_PEOPLE, while each card's DISPLAYED name,
@@ -180,7 +252,7 @@ def register_callbacks(app):
         Input(ids.STORE_PERSON_DRAFTS, "data"),
     )
     def render_list(data, active_id, drafts):
-        return view.list_pane(model.registry(data), active_id, drafts)
+        return view.list_pane(investigators.registry(data), active_id, drafts)
 
     # ---- Right editor: the ACTIVE person's draft (falling back to the committed
     # record when no draft exists yet), plus the validation cues.
@@ -192,9 +264,88 @@ def register_callbacks(app):
         State(ids.STORE_PEOPLE, "data"),
     )
     def render_editor(active_id, drafts, validated, data):
-        person = model.draft_for(drafts, data, active_id)
+        person = investigators.draft_for(drafts, data, active_id)
         show_errors = person is not None and active_id in set(validated or [])
         return view.editor_body(person, show_errors)
+
+    # ---- Cited Authors: the heading button's count and the modal's body, both
+    # from the EFFECTIVE (draft-over-committed) citation list. People and the
+    # person drafts are Inputs so a rename, a delete or an Author-chip change
+    # repaints the list without a second callback; person drafts are only written
+    # at editing boundaries, so this is not a per-keystroke render. Order comes
+    # only from the citation list, never from the People list's order.
+    @app.callback(
+        Output(ids.CITED_AUTHORS_BTN, "children"),
+        Output(ids.CITED_AUTHORS_MODAL, "children"),
+        Input(ids.STORE_CITED_AUTHORS, "data"),
+        Input(ids.STORE_CITED_AUTHORS_DRAFT, "data"),
+        Input(ids.STORE_PEOPLE, "data"),
+        Input(ids.STORE_PERSON_DRAFTS, "data"),
+    )
+    def render_cited_authors(cited, cited_draft, data, drafts):
+        refs = _effective_authors(cited, cited_draft, data)
+        entries = investigators.resolve_authors(refs, data, drafts)
+        return view.cited_authors_label(len(entries)), view.cited_authors_list(entries)
+
+    # ---- Opening the modal is a capture BOUNDARY, not a Save: the mounted editor
+    # is folded into the active person's draft first, so an unsaved name shows in
+    # the list, and only the modal's `opened` flag is written besides. Closing it
+    # (X, Escape, backdrop) is handled entirely by DMC setting `opened` back to
+    # False, with no callback listening, so nothing can commit on close.
+    @app.callback(
+        Output(ids.CITED_AUTHORS_MODAL, "opened"),
+        Output(ids.STORE_PERSON_DRAFTS, "data", allow_duplicate=True),
+        Input(ids.CITED_AUTHORS_BTN, "n_clicks"),
+        *EDITOR_STATES,
+        State(ids.STORE_ACTIVE_PERSON, "data"),
+        State(ids.STORE_PERSON_DRAFTS, "data"),
+        State(ids.STORE_PEOPLE, "data"),
+        prevent_initial_call=True,
+    )
+    def open_cited_authors(
+        n_clicks,
+        pf_vals,
+        pf_ids,
+        af_vals,
+        af_ids,
+        rt_vals,
+        rt_ids,
+        rv_vals,
+        rv_ids,
+        roles_vals,
+        active_id,
+        drafts,
+        data,
+    ):
+        if not n_clicks:
+            return no_update, no_update
+        snapshot = (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals)
+        return True, _write(_capture(drafts, data, active_id, snapshot), drafts)
+
+    # ---- Modal drag reorder (assets/reorder.js reports the new object_id order
+    # after the browser has done the dragging, exactly as it does for the People
+    # and Variables lists). This writes the citation DRAFT only: reordering in the
+    # modal is never a commit. A drag that changes nothing creates no draft.
+    @app.callback(
+        Output(ids.STORE_CITED_AUTHORS_DRAFT, "data", allow_duplicate=True),
+        Input(ids.STORE_CITED_AUTHORS_REORDER, "data"),
+        State(ids.STORE_CITED_AUTHORS, "data"),
+        State(ids.STORE_CITED_AUTHORS_DRAFT, "data"),
+        State(ids.STORE_PEOPLE, "data"),
+        prevent_initial_call=True,
+    )
+    def reorder_cited_authors(reorder, cited, cited_draft, data):
+        order = (reorder or {}).get("order") or []
+        if not order:
+            return no_update
+        current = _effective_authors(cited, cited_draft, data)
+        # Defensive by the same rule the People list uses: unknown ids in the
+        # reported order are ignored and any current author the event left out is
+        # appended, so a malformed event can reorder but never drop an author.
+        updated = investigators.apply_author_order(current, order)
+        if updated == current:
+            return no_update
+        return investigators.cited_payload(updated)
 
     # ---- Left-rail Sections card: one frozen card style, the same clickable
     # step nav whether or not a person is selected yet.
@@ -205,7 +356,7 @@ def register_callbacks(app):
         State(ids.STORE_PEOPLE, "data"),
     )
     def render_nav(active_id, data):
-        has_person = model.find(model.registry(data)["people"], active_id) is not None
+        has_person = investigators.find(investigators.registry(data)["people"], active_id) is not None
         return view.sections_nav(), view.workspace_class(has_person)
 
     # ---- The ONE structural callback: add / select / remove / reorder.
@@ -232,6 +383,11 @@ def register_callbacks(app):
         Output(ids.STORE_CITATION_DRAFT, "data", allow_duplicate=True),
         Output(ids.STORE_SPECIAL_VALUES, "data", allow_duplicate=True),
         Output(ids.STORE_SPECIAL_DRAFT, "data", allow_duplicate=True),
+        # ...and out of the citation relationship, committed AND draft, so a
+        # deleted investigator can never remain a cited author. A draft that was
+        # None stays None: a deletion never manufactures one.
+        Output(ids.STORE_CITED_AUTHORS, "data", allow_duplicate=True),
+        Output(ids.STORE_CITED_AUTHORS_DRAFT, "data", allow_duplicate=True),
         Input(ids.add_person_btn(ALL), "n_clicks"),
         Input(ids.person_card(ALL), "n_clicks"),
         Input(ids.person_remove(ALL), "n_clicks"),
@@ -248,6 +404,8 @@ def register_callbacks(app):
         State(ids.STORE_CITATION_DRAFT, "data"),
         State(ids.STORE_SPECIAL_VALUES, "data"),
         State(ids.STORE_SPECIAL_DRAFT, "data"),
+        State(ids.STORE_CITED_AUTHORS, "data"),
+        State(ids.STORE_CITED_AUTHORS_DRAFT, "data"),
         prevent_initial_call=True,
     )
     def registry_action(
@@ -275,26 +433,31 @@ def register_callbacks(app):
         citation_draft,
         special_values,
         special_draft,
+        cited,
+        cited_draft,
     ):
-        # The four investigator-owned outputs, then the six reference-integrity
-        # ones; only the delete branch ever writes the latter.
-        idle = (no_update,) * 10
+        # The four investigator-owned outputs, then the eight reference-integrity
+        # ones (six dependent documents + the two citation stores); only the
+        # delete branch ever writes the latter.
+        idle = (no_update,) * 12
         trig = ctx.triggered_id
         if trig is None:
             return idle
 
         # Drag-and-drop reorder (assets/reorder.js reports the new object_id
-        # order after the browser has done the dragging).
+        # order after the browser has done the dragging). This changes the
+        # REGISTRY's order only: the citation stores are deliberately left alone,
+        # so dragging the People list can never re-rank the cited authors.
         if trig == ids.STORE_PEOPLE_REORDER:
             order = (reorder or {}).get("order") or []
             if not order:
                 return idle
             return (
-                _write(model.apply_order(data, order), data),
+                _write(investigators.apply_order(data, order), data),
                 no_update,
                 no_update,
                 no_update,
-            ) + (no_update,) * 6
+            ) + (no_update,) * 8
 
         # Everything else is a click; ignore the synthetic firing that follows
         # each list repaint (buttons mount with n_clicks=0).
@@ -306,24 +469,24 @@ def register_callbacks(app):
         kind = trig.get("type")
 
         if kind == "add-person":
-            new_data, object_id = model.add_person(data)
-            return (new_data, object_id, _write(captured, drafts), no_update) + (no_update,) * 6
+            new_data, object_id = investigators.add_person(data)
+            return (new_data, object_id, _write(captured, drafts), no_update) + (no_update,) * 8
 
         if kind == "person-card":
             clicked = trig["id"]
             new_active = no_update if clicked == active_id else clicked
-            return (no_update, new_active, _write(captured, drafts), no_update) + (no_update,) * 6
+            return (no_update, new_active, _write(captured, drafts), no_update) + (no_update,) * 8
 
         if kind == "person-remove":
             removed = trig["id"]
             # A stale delete event for someone already gone rewrites nothing.
-            if model.find(model.registry(data)["people"], removed) is None:
+            if investigators.find(investigators.registry(data)["people"], removed) is None:
                 return idle
-            new_data, new_active = model.remove_person(data, removed, active_id)
+            new_data, new_active = investigators.remove_person(data, removed, active_id)
             # Drop the deleted person's draft and validation entry so nothing is
             # left pointing at an investigator who is no longer in the registry.
-            new_drafts = model.drop_draft(captured, removed)
-            new_validated = model.clear_attempted(validated, removed)
+            new_drafts = investigators.drop_draft(captured, removed)
+            new_validated = investigators.clear_attempted(validated, removed)
             # ...and clear their canonical id out of every dependent document.
             # Each sanitizer returns the SAME object when it found no reference,
             # so `_write` turns an unaffected store into `no_update`; a draft that
@@ -348,6 +511,24 @@ def register_callbacks(app):
             new_special_draft = reference_integrity.sanitize_draft(
                 special_draft, SPECIAL_PERSON_PATHS, removed
             )
+            # ...and out of the citation relationship. Both layers are pruned
+            # against the NEW registry, so no dangling author id survives, while
+            # every remaining author keeps its rank. A citation draft that did not
+            # exist is not created here.
+            remaining = new_data["people"]
+            new_cited = investigators.cited_payload(
+                investigators.sanitize_authors(investigators.cited_registry(cited), remaining)
+            )
+            new_cited_draft = (
+                no_update
+                if cited_draft is None
+                else _write(
+                    investigators.cited_payload(
+                        investigators.sanitize_authors(investigators.cited_registry(cited_draft), remaining)
+                    ),
+                    cited_draft,
+                )
+            )
             return (
                 _write(new_data, data),
                 no_update if new_active == active_id else new_active,
@@ -359,6 +540,8 @@ def register_callbacks(app):
                 no_update if new_citation_draft is citation_draft else new_citation_draft,
                 no_update if new_special is special_values else new_special,
                 no_update if new_special_draft is special_draft else new_special_draft,
+                _write(new_cited, cited),
+                new_cited_draft,
             )
 
         return idle
@@ -367,8 +550,16 @@ def register_callbacks(app):
     # ID, change a researcher-ID type, or change the Roles selection. Each branch
     # captures the whole editor first, so nothing typed is lost in the re-render
     # that follows. The COMMITTED registry is never touched here.
+    #
+    # This is ALSO the single synchronization point between the Author chip and
+    # the canonical cited-author list: the chip is a projection, so selecting it
+    # appends this person to the end of the effective citation DRAFT and
+    # deselecting it removes them, without disturbing any other author's rank. The
+    # committed citation list is never written here, and the People list's order
+    # is never consulted.
     @app.callback(
         Output(ids.STORE_PERSON_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_CITED_AUTHORS_DRAFT, "data", allow_duplicate=True),
         Input(ids.ADD_AFF_BTN, "n_clicks"),
         Input(ids.ADD_RID_BTN, "n_clicks"),
         Input(ids.aff_remove(ALL), "n_clicks"),
@@ -379,6 +570,8 @@ def register_callbacks(app):
         State(ids.STORE_ACTIVE_PERSON, "data"),
         State(ids.STORE_PERSON_DRAFTS, "data"),
         State(ids.STORE_PEOPLE, "data"),
+        State(ids.STORE_CITED_AUTHORS, "data"),
+        State(ids.STORE_CITED_AUTHORS_DRAFT, "data"),
         prevent_initial_call=True,
     )
     def edit_draft(
@@ -398,33 +591,36 @@ def register_callbacks(app):
         active_id,
         drafts,
         data,
+        cited,
+        cited_draft,
     ):
+        idle = (no_update, no_update)
         trig = ctx.triggered_id
-        base = model.draft_for(drafts, data, active_id)
+        base = investigators.draft_for(drafts, data, active_id)
         if trig is None or base is None:
-            return no_update
+            return idle
         snapshot = (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals)
-        if model.snapshot_is_empty(snapshot):
-            return no_update
-        person = model.person_from_snapshot(base, snapshot)
+        if investigators.snapshot_is_empty(snapshot):
+            return idle
+        person = investigators.person_from_snapshot(base, snapshot)
         clicked = ctx.triggered[0].get("value")
 
         if trig == ids.ADD_AFF_BTN:
             if not clicked:  # the button was just re-created (n_clicks -> 0)
-                return no_update
-            person = model.add_affiliation(person)
+                return idle
+            person = investigators.add_affiliation(person)
         elif trig == ids.ADD_RID_BTN:
             if not clicked:
-                return no_update
-            person = model.add_researcher_id(person)
+                return idle
+            person = investigators.add_researcher_id(person)
         elif isinstance(trig, dict) and trig.get("type") == "aff-remove":
             if not clicked:
-                return no_update
-            person = model.remove_affiliation(person, trig["idx"])
+                return idle
+            person = investigators.remove_affiliation(person, trig["idx"])
         elif isinstance(trig, dict) and trig.get("type") == "rid-remove":
             if not clicked:
-                return no_update
-            person = model.remove_researcher_id(person, trig["idx"])
+                return idle
+            person = investigators.remove_researcher_id(person, trig["idx"])
         # A researcher-ID *type* change and a Roles change both fall through: the
         # snapshot already carries the new value and the re-render is what applies
         # it, showing or hiding the row's ORCID button and making Email's native
@@ -433,7 +629,16 @@ def register_callbacks(app):
         # validation reads those same draft roles through shared/validation.py.
         # If the draft ends up identical, for instance because this fired on a
         # re-render, nothing is written and the cycle stops.
-        return _write(model.set_draft(drafts, active_id, person), drafts)
+        #
+        # The citation draft follows the SAME captured roles, so the chip and the
+        # canonical list can never drift apart; when the membership already
+        # matches, `_sync_authors` returns `no_update` and no draft is created.
+        return (
+            _write(investigators.set_draft(drafts, active_id, person), drafts),
+            _sync_authors(
+                cited, cited_draft, data, active_id, investigators.person_has_author_role(person)
+            ),
+        )
 
     # ---- ORCID import: the only place that talks to an external service, and
     # the only trigger for it is this per-row button. The result is merged into
@@ -473,86 +678,26 @@ def register_callbacks(app):
         trig = ctx.triggered_id
         if not isinstance(trig, dict) or not ctx.triggered[0].get("value"):
             return no_update, no_update, no_update
-        base = model.draft_for(drafts, data, active_id)
+        base = investigators.draft_for(drafts, data, active_id)
         snapshot = (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals)
-        if base is None or model.snapshot_is_empty(snapshot):
+        if base is None or investigators.snapshot_is_empty(snapshot):
             return no_update, no_update, no_update
-        person = model.person_from_snapshot(base, snapshot)
+        person = investigators.person_from_snapshot(base, snapshot)
         # `lookup` never raises and never returns a record unless it succeeded;
         # it reports WHICH failure happened so the slot can say so.
-        result = orcid_service.lookup(model.researcher_id_value(person, trig["idx"]))
+        result = orcid_service.lookup(investigators.researcher_id_value(person, trig["idx"]))
         if result.status != orcid_service.OK:
             # Nothing is applied and the draft is left exactly as it was. The
             # editor does not re-render, so everything typed stays on screen and
             # is picked up by the next capture.
             children, style = view.orcid_status(result.status)
             return no_update, children, style
-        person = model.apply_orcid(person, result.record)
+        person = investigators.apply_orcid(person, result.record)
         # Success: merged into this person's DRAFT only (never committed), and the
         # slot is explicitly cleared here so a previous failure can't survive even
         # when the merged draft happens to be unchanged.
         children, style = view.orcid_status(result.status)
-        return _write(model.set_draft(drafts, active_id, person), drafts), children, style
-
-    # ---- Save: the only editor action that writes the committed registry,
-    # besides the header's `save_and_continue`, which applies identical
-    # arithmetic to every dirty person. Validation for this person counts as
-    # "attempted" from here on, which is what turns the red required-field cues
-    # on; an incomplete record still saves in FULL, with the whole draft
-    # committed and nothing filtered out or blocked. Validation is purely
-    # advisory: alongside the field cues, a warning toast names what is missing
-    # (`validation.person_issues`, the same predicates the cues use). The draft
-    # is DROPPED once committed rather than kept holding the same values,
-    # leaving the person clean, as in every other editable section's Save.
-    @app.callback(
-        Output(ids.STORE_PEOPLE, "data", allow_duplicate=True),
-        Output(ids.STORE_PERSON_DRAFTS, "data", allow_duplicate=True),
-        Output(ids.STORE_VALIDATED_PEOPLE, "data", allow_duplicate=True),
-        Output(ids.NOTIFICATIONS, "children", allow_duplicate=True),
-        Input(ids.SAVE_PERSON_BTN, "n_clicks"),
-        *EDITOR_STATES,
-        State(ids.STORE_PEOPLE, "data"),
-        State(ids.STORE_ACTIVE_PERSON, "data"),
-        State(ids.STORE_PERSON_DRAFTS, "data"),
-        State(ids.STORE_VALIDATED_PEOPLE, "data"),
-        prevent_initial_call=True,
-    )
-    def save_person(
-        n_clicks,
-        pf_vals,
-        pf_ids,
-        af_vals,
-        af_ids,
-        rt_vals,
-        rt_ids,
-        rv_vals,
-        rv_ids,
-        roles_vals,
-        data,
-        active_id,
-        drafts,
-        validated,
-    ):
-        base = model.draft_for(drafts, data, active_id)
-        if not n_clicks or base is None:
-            return no_update, no_update, no_update, no_update
-        snapshot = (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals)
-        person = (
-            base
-            if model.snapshot_is_empty(snapshot)
-            else model.person_from_snapshot(base, snapshot)
-        )
-        # Commit this one person in place, IN FULL: every other investigator and
-        # the registry order are untouched, and no object_id is re-sequenced.
-        # Issues are reported after the commit and never gate it; a clean record
-        # produces no toast at all.
-        toast = view.saved_with_issues_toast(validation.person_issues(person))
-        return (
-            _write(model.commit_person(data, person), data),
-            _write(model.drop_draft(drafts, active_id), drafts),
-            _write(model.mark_attempted(validated, active_id), validated),
-            toast if toast is not None else no_update,
-        )
+        return _write(investigators.set_draft(drafts, active_id, person), drafts), children, style
 
     # ---- Clear: empty this person's WORKING form. The draft is REPLACED with
     # pristine `empty_person` defaults, so every editable value goes, ORCID-merged
@@ -577,17 +722,24 @@ def register_callbacks(app):
         Output(ids.RID_ORCID_STATUS, "children", allow_duplicate=True),
         Output(ids.RID_ORCID_STATUS, "style", allow_duplicate=True),
         Output(ids.PERSON_EDITOR, "children", allow_duplicate=True),
+        # Clear blanks this person's roles, the Author chip included, so their
+        # citation reference goes with them, in the working DRAFT only. Every
+        # other author keeps their rank and the committed list is untouched.
+        Output(ids.STORE_CITED_AUTHORS_DRAFT, "data", allow_duplicate=True),
         Input(ids.CLEAR_PERSON_BTN, "n_clicks"),
         State(ids.STORE_ACTIVE_PERSON, "data"),
         State(ids.STORE_PERSON_DRAFTS, "data"),
         State(ids.STORE_VALIDATED_PEOPLE, "data"),
+        State(ids.STORE_PEOPLE, "data"),
+        State(ids.STORE_CITED_AUTHORS, "data"),
+        State(ids.STORE_CITED_AUTHORS_DRAFT, "data"),
         prevent_initial_call=True,
     )
-    def clear_person(n_clicks, active_id, drafts, validated):
+    def clear_person(n_clicks, active_id, drafts, validated, data, cited, cited_draft):
         if not n_clicks or active_id is None:
-            return no_update, no_update, no_update, no_update, no_update
-        new_drafts = model.blank_draft(drafts, active_id)
-        new_validated = model.clear_attempted(validated, active_id)
+            return (no_update,) * 6
+        new_drafts = investigators.blank_draft(drafts, active_id)
+        new_validated = investigators.clear_attempted(validated, active_id)
         children, style = view.orcid_status(orcid_service.OK)
         person = new_drafts.get(active_id)
         show_errors = person is not None and active_id in set(new_validated)
@@ -598,6 +750,7 @@ def register_callbacks(app):
             children,
             style,
             editor,
+            _sync_authors(cited, cited_draft, data, active_id, False),
         )
 
     # ---- Discard changes: REVERT the selected person to their last committed
@@ -611,30 +764,34 @@ def register_callbacks(app):
     @app.callback(
         Output(ids.STORE_PERSON_DRAFTS, "data", allow_duplicate=True),
         Output(ids.PERSON_EDITOR, "children", allow_duplicate=True),
+        # Discard also reverts the citation relationship to its last COMMITTED
+        # membership and order, by dropping the working list outright. The
+        # committed list is not written, and nothing is deleted.
+        Output(ids.STORE_CITED_AUTHORS_DRAFT, "data", allow_duplicate=True),
         Input(ids.DISCARD_PERSON_BTN, "n_clicks"),
         State(ids.STORE_ACTIVE_PERSON, "data"),
         State(ids.STORE_PEOPLE, "data"),
         State(ids.STORE_PERSON_DRAFTS, "data"),
         State(ids.STORE_VALIDATED_PEOPLE, "data"),
+        State(ids.STORE_CITED_AUTHORS_DRAFT, "data"),
         prevent_initial_call=True,
     )
-    def discard_person(n_clicks, active_id, data, drafts, validated):
+    def discard_person(n_clicks, active_id, data, drafts, validated, cited_draft):
         if not n_clicks or active_id is None:
-            return no_update, no_update
-        committed = model.find(model.registry(data)["people"], active_id)
+            return no_update, no_update, no_update
+        committed = investigators.find(investigators.registry(data)["people"], active_id)
         if committed is None:
-            return no_update, no_update
-        new_drafts = model.drop_draft(drafts, active_id)
+            return no_update, no_update, no_update
+        new_drafts = investigators.drop_draft(drafts, active_id)
         show_errors = active_id in set(validated or [])
         editor = view.editor_body(committed, show_errors, revision=time.monotonic_ns())
-        return _write(new_drafts, drafts), editor
+        return _write(new_drafts, drafts), editor, _clear_author_draft(cited_draft)
 
     # ---- Leaving the tab via an ORDINARY top tab click unmounts the whole
     # editor, so capture on the way out, into the working draft only and never
-    # the committed registry. The header's "Save & continue" is handled by
-    # `save_and_continue` below, which captures AND commits in one ordered
-    # transaction and deliberately does not also trigger this draft-only capture,
-    # so the two cannot race. This is the app shell's own tab-click Input, and the
+    # the committed registry. The header Save never navigates: it captures through
+    # `capture_for_dataset_boundary` below and app.py's coordinated transition
+    # commits. This is the app shell's own tab-click Input, and the
     # click that switches sections still sees the editor's live values here. When
     # the tab isn't mounted every editor State is empty and this no-ops.
     @app.callback(
@@ -666,42 +823,40 @@ def register_callbacks(app):
         snapshot = (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals)
         return _write(_capture(drafts, data, active_id, snapshot), drafts)
 
-    # ---- Header "Save & continue": commit EVERY investigator that has anything
-    # drafted, the currently selected one plus every other existing
-    # investigator's already-captured draft, mark each committed person as
-    # validation-attempted (the same advisory rule as a single Save, aggregated
-    # into ONE toast), clear their drafts, then signal the next section, all as
-    # one ordered transaction so navigation cannot race the commit or resurrect a
-    # draft this same click just cleared.
+    # ---- An accepted DATASET transition (a header Save, a switch, opening a
+    # saved dataset, or an import whose record was already parsed and accepted)
+    # is a draft-capture boundary too: the outgoing dataset is saved or parked.
+    # Opening the Import modal no longer captures; the import captures here,
+    # through its own request, only once its record is ready. Until something
+    # snapshots them, the newest mounted values live only in the DOM. This is the
+    # same draft-only capture as `capture_on_leave` above: nothing is committed.
+    # Guarded on STORE_ACTIVE_SECTION so it acts only while this tab is on
+    # screen; when it is not mounted every editor State is empty anyway.
     #
-    # Guarded on STORE_ACTIVE_SECTION so this only acts while Investigators is
-    # the section on screen: the header button is a single shared Input that
-    # fires this callback, and each other editable section's own, on every click.
-    #
-    # Registry order and every stable object_id are preserved; this only replaces
-    # the entries that have a draft, in place. An empty registry, or nothing
-    # drafted at all, is a valid no-op save and still navigates.
-    #
-    # Writes STORE_INVESTIGATORS_CONTINUE rather than STORE_ACTIVE_SECTION
-    # directly. app.py's `navigate` is STORE_ACTIVE_SECTION's sole writer and
-    # reacts to this store; see ids.py for why single-writer routing is required.
+    # The SWITCH trigger is the switch timer's tick, not the pending-switch store
+    # itself: the atomic switch callback in app.py clears that store, so reading
+    # it as an Input here would be a dependency cycle across callbacks, which
+    # Dash rejects. It is read as State instead, and the tick is also what gives
+    # the browser a frame to paint the switching dialog first. After capturing,
+    # this echoes the request's target and token back (plus `captured`, False when
+    # an editor that should be mounted could not be read) so app.py's coordinated
+    # transition knows this section's editor is safe to replace or to save. The
+    # same capture serves a header Save, a dataset switch and opening a saved
+    # dataset: the pending request says which.
     @app.callback(
-        Output(ids.STORE_PEOPLE, "data", allow_duplicate=True),
         Output(ids.STORE_PERSON_DRAFTS, "data", allow_duplicate=True),
-        Output(ids.STORE_VALIDATED_PEOPLE, "data", allow_duplicate=True),
-        Output(ids.NOTIFICATIONS, "children", allow_duplicate=True),
-        Output(ids.STORE_INVESTIGATORS_CONTINUE, "data"),
-        Input(ids.HEADER_CONTINUE_BTN, "n_clicks"),
+        Output(ids.STORE_INVESTIGATORS_SWITCH_READY, "data"),
+        Input(ids.DATASET_SWITCH_TIMER, "n_intervals"),
         *EDITOR_STATES,
-        State(ids.STORE_PEOPLE, "data"),
         State(ids.STORE_ACTIVE_PERSON, "data"),
         State(ids.STORE_PERSON_DRAFTS, "data"),
-        State(ids.STORE_VALIDATED_PEOPLE, "data"),
+        State(ids.STORE_PEOPLE, "data"),
         State(ids.STORE_ACTIVE_SECTION, "data"),
+        State(ids.STORE_PENDING_DATASET_SWITCH, "data"),
         prevent_initial_call=True,
     )
-    def save_and_continue(
-        n_clicks,
+    def capture_for_dataset_boundary(
+        _n_intervals,
         pf_vals,
         pf_ids,
         af_vals,
@@ -711,47 +866,25 @@ def register_callbacks(app):
         rv_vals,
         rv_ids,
         roles_vals,
-        data,
         active_id,
         drafts,
-        validated,
+        data,
         active_section,
+        pending,
     ):
-        idle = (no_update,) * 5
-        if not n_clicks or active_section != "investigators":
-            return idle
-        _prev, nxt = adjacent_sections("investigators")
-        signal = continue_payload(nxt, n_clicks) or no_update
-        snapshot = (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals)
-        # Fold the currently selected person's on-screen edits into THEIR draft
-        # first, the same capture leaving the tab performs, so it is included
-        # below alongside every OTHER investigator's already-captured draft.
-        captured = _capture(drafts, data, active_id, snapshot)
-        reg = model.registry(data)
-        committed_ids = {p["object_id"] for p in reg["people"]}
-        to_commit = {
-            oid: person for oid, person in (captured or {}).items() if oid in committed_ids
-        }
-        if not to_commit:
-            # A valid no-op save (nobody drafted, or an empty registry): still
-            # signal so the header navigates.
-            return no_update, no_update, no_update, no_update, signal
-
-        new_people = [to_commit.get(p["object_id"], p) for p in reg["people"]]
-        new_data = {"people": new_people, "next_seq": reg["next_seq"]}
-        new_drafts = {oid: person for oid, person in captured.items() if oid not in to_commit}
-        new_validated = list(validated or [])
-        for oid in to_commit:
-            if oid not in new_validated:
-                new_validated.append(oid)
-        issues_by_person = [
-            (person, validation.person_issues(person)) for person in to_commit.values()
-        ]
-        toast = view.saved_with_issues_toast_multi(issues_by_person)
-        return (
-            _write(new_data, data),
-            _write(new_drafts, drafts),
-            _write(new_validated, validated),
-            toast if toast is not None else no_update,
-            signal,
+        should_capture, ready_payload = capture_boundary_decision(
+            switching=ctx.triggered_id == ids.DATASET_SWITCH_TIMER,
+            pending=pending,
+            active_section=active_section,
+            section="investigators",
         )
+        if not should_capture:
+            return no_update, no_update
+        snapshot = (pf_vals, pf_ids, af_vals, af_ids, rt_vals, rt_ids, rv_vals, rv_ids, roles_vals)
+        captured = editor_captured(drafts, data, active_id, snapshot)
+        # Every accepted transition gets an acknowledgement.
+        ready = acknowledgement(ready_payload, captured) or no_update
+        # Only the ACTIVE person's draft is rewritten, so every other
+        # investigator's unsaved edits survive untouched. The cited-author draft
+        # lives in its own store and is not touched here at all.
+        return _write(_capture(drafts, data, active_id, snapshot), drafts), ready

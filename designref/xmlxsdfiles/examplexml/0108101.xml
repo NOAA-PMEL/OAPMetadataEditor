@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset_metadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://ncei.noaa.gov/ocads/v4.9" xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.9 https://ncei.noaa.gov/ocads/v4.9/schema/elements.xsd" metadata_standard="Ocean Carbon Metadata" metadata_version="v4.9">
+  <document_metadata>
+    <document_date>2026-08-17</document_date>
+    <document_source object_class="Organization" object_id="org_ncei"/>
+  </document_metadata>
+  <doi>10.25921/jv1q-8j76</doi>
+  <archival_info>
+    <archival_id>0108101</archival_id>
+    <data_url>
+      <uri>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/0108101/</uri>
+      <description>download link</description>
+    </data_url>
+    <landing_page_url>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0108101</uri>
+    </landing_page_url>
+    <dataset_graphic_url>
+      <uri>https://www.ncei.noaa.gov/access/metadata/landing-page/bin/gfx?id=gov.noaa.nodc:0108101</uri>
+    </dataset_graphic_url>
+    <version_history>
+      <revision version="1.1"/>
+      <submission>
+        <submitted_by object_class="Person" object_id="DS001"/>
+        <submission_date>2013-06-05</submission_date>
+      </submission>
+    </version_history>
+  </archival_info>
+  <archive_specific_content>
+    <image>/Images/nceilogo-banner.png</image>
+  </archive_specific_content>
+  <expocodes>
+    <expocode>49MR03K04_5</expocode>
+  </expocodes>
+  <cruise_ids>
+    <cruise_id>CLIVAR_I03I04_2003 (BEAGLE 2003)</cruise_id>
+  </cruise_ids>
+  <cited_authors>
+    <author index="1" object_class="Person" object_id="INV004">
+      <role>Author</role>
+    </author>
+    <author index="2" object_class="Person" object_id="INV003">
+      <role>Author</role>
+    </author>
+    <author index="3" object_class="Person" object_id="INV001">
+      <role>Author</role>
+    </author>
+  </cited_authors>
+  <dataset_title>Dissolved inorganic carbon (DIC), total alkalinity, pH on total scale, temperature, salinity and other variables collected from discrete sample and profile observations during the R/V Mirai cruise CLIVAR_I03I04 (EXPOCODE 49NZ20031209, 49MR03K04_5) in the Indian Ocean from 2003-12-09 to 2004-01-24 (NCEI Accession 0108101)</dataset_title>
+  <dataset_description>This dataset includes discrete profile measurements of dissolved inorganic carbon (DIC), total alkalinity, pH on total scale, temperature, salinity, dissolved oxygen, nutrients, chlorofluorocarbons (CFC-11, CFC-12, CFC113), delta C13 and delta C14 obtained during the R/V Mirai cruise CLIVAR_I03I04 (EXPOCODE 49NZ20031209, 49MR03K04_5) in the Indian Ocean from 2003-12-09 to 2004-01-24. These data were collected by Shuichi Watanabe of JAMSTEC; Mutsu Institute for Oceanography (MIO), Masao Fukasawa of Japan Agency for Marine-Earth Science and Technology (JAMSTEC), and Akihiko Murata of Meteorological Research Institute as part of the CLIVAR_I03I04_2003_BEAGLE_2003 dataset. CDIAC associated the following cruise ID(s) with this dataset: CLIVAR_I03I04_2003 (BEAGLE 2003). The International CLIVAR Global Ocean Carbon and Repeat Hydrography Program carries out a systematic and global re-occupation of select WOCE/JGOFS hydrographic sections to quantify changes in storage and transport of heat, fresh water, carbon dioxide (CO2), and related parameters.</dataset_description>
+  <dataset_type>Individual data collection</dataset_type>
+  <dataset_data_type>Natural</dataset_data_type>
+  <dataset_observation_types>
+    <observation_type>Profile</observation_type>
+  </dataset_observation_types>
+  <mcdr>false</mcdr>
+  <data_coverage>
+    <temporal_extents>
+      <start_date>2003-12-09</start_date>
+      <end_date>2004-01-24</end_date>
+    </temporal_extents>
+    <geospatial_extents>
+      <bounds>
+        <western_bound>35.3647</western_bound>
+        <eastern_bound>113.759</eastern_bound>
+        <northern_bound>-19.9853</northern_bound>
+        <southern_bound>-24.6733</southern_bound>
+      </bounds>
+    </geospatial_extents>
+  </data_coverage>
+  <geographic_names>
+    <name>
+      <term>Indian Ocean</term>
+    </name>
+  </geographic_names>
+  <sections>
+    <section>CLIVAR_I03I04</section>
+  </sections>
+  <platforms>
+    <platform_type>Research Vessel</platform_type>
+    <platform>
+      <name>R/V Mirai</name>
+      <identifier type="">49NZ</identifier>
+      <type>Research Ship</type>
+      <owner>JAMSTEC</owner>
+      <country>
+        <term>JAPAN</term>
+      </country>
+    </platform>
+  </platforms>
+  <publications>
+    <publication>
+      <reference>
+        <citation>Uchida, Hiroshi; Fukasawa, Masao; Murata, Akihiko (2013). Dissolved inorganic carbon (DIC), total alkalinity, pH on total scale, temperature, salinity and other variables collected from discrete sample and profile observations during the R/V Mirai cruise CLIVAR_I03I04 (EXPOCODE 49NZ20031209, 49MR03K04_5) in the Indian Ocean from 2003-12-09 to 2004-01-24 (NCEI Accession 0108101). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.25921/jv1q-8j76. Accessed [date].</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Uchida, H., M. Fukasawa, and A. Murata. 2005. WHP P6, A10, I3/I4 REVISIT DATA BOOK Blue Earth Global Expedition 2003 (BEAGLE2003) Volume 1,2. JAMSTEC Publication. https://ndlsearch.ndl.go.jp/books/R100000002-I023590005</citation>
+      </reference>
+    </publication>
+  </publications>
+  <related_datasets>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/access/ocean-carbon-acidification-data-system/oceans/RepeatSections/clivar_i03.html</uri>
+      <description>CLIVAR Repeat Section I03/I04</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0108101/1.1/data/0-data/</uri>
+      <description>Version 1.1</description>
+    </dataset>
+  </related_datasets>
+  <variables>
+    <variable object_class="Variable" object_id="VAR001" xsi:type="DIC_calculated">
+      <standard_name>
+        <term>Dissolved inorganic carbon</term>
+      </standard_name>
+      <dataset_variable_name>TCARBN</dataset_variable_name>
+      <observation_type>discrete</observation_type>
+      <additional_information>Coulometric, Systems A and B: Nippon ANS, Inc. and coulometer Model 5012, UIC Inc.</additional_information>
+      <calculated>
+        <sampling type="discrete"/>
+      </calculated>
+    </variable>
+    <variable object_class="Variable" object_id="VAR002" xsi:type="TA_measured">
+      <standard_name>
+        <term>Total alkalinity</term>
+      </standard_name>
+      <dataset_variable_name>ALKALI</dataset_variable_name>
+      <observation_type>discrete</observation_type>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+      <analysis>
+        <analyzing_instrument object_class="Instrument" object_id="INST002">
+          <calibration/>
+        </analyzing_instrument>
+        <analysis_method/>
+      </analysis>
+      <blank_correction>Gran</blank_correction>
+      <cell_type>Closed</cell_type>
+      <curve_fitting>The measuring system for AT (customized by Nippon ANS, Inc.) comprises of a water dispensing unit with an auto-sampler (6 ports), an auto-burette (Metrohm) and a pH meter (Thermo Orion).</curve_fitting>
+    </variable>
+    <variable object_class="Variable" object_id="VAR003" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>pH</term>
+      </standard_name>
+      <dataset_variable_name>PH_TOT</dataset_variable_name>
+      <observation_type>discrete</observation_type>
+      <additional_information>Measurement of pH was made by a pH measuring system (Nippon ANS, Inc.), which adopts a method of the spectrophotometric determination. The measuring system comprises of a water dispensing unit with an auto-sampler and a spectrophotometer (Carry 50 Scan, Varian).</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+      <analysis>
+        <analyzing_instrument object_class="Instrument" object_id="INST003">
+          <calibration/>
+        </analyzing_instrument>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR004" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>WATER TEMPERATURE</term>
+      </standard_name>
+      <dataset_variable_name>CTDTMP</dataset_variable_name>
+      <units>DEG_C</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR005" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>SALINITY</term>
+      </standard_name>
+      <dataset_variable_name>CTDSAL</dataset_variable_name>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR006" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>SALINITY</term>
+      </standard_name>
+      <dataset_variable_name>SALNTY</dataset_variable_name>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR007" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>DISSOLVED OXYGEN</term>
+      </standard_name>
+      <dataset_variable_name>CTDOXY</dataset_variable_name>
+      <units>UMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR008" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>DISSOLVED OXYGEN</term>
+      </standard_name>
+      <dataset_variable_name>OXYGEN</dataset_variable_name>
+      <units>UMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR009" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>silicate</term>
+      </standard_name>
+      <dataset_variable_name>SILCAT</dataset_variable_name>
+      <units>UMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR010" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>NITRATE</term>
+      </standard_name>
+      <dataset_variable_name>NITRAT</dataset_variable_name>
+      <units>UMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR011" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>NITRITE</term>
+      </standard_name>
+      <dataset_variable_name>NITRIT</dataset_variable_name>
+      <units>UMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR012" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>phosphate</term>
+      </standard_name>
+      <dataset_variable_name>PHSPHT</dataset_variable_name>
+      <units>UMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR013" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>CHLOROFLUOROCARBON-11 (CFC-11)</term>
+      </standard_name>
+      <dataset_variable_name>CFC-11</dataset_variable_name>
+      <units>PMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR014" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>CHLOROFLUOROCARBON-12 (CFC-12)</term>
+      </standard_name>
+      <dataset_variable_name>CFC-12</dataset_variable_name>
+      <units>PMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR015" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>CHLOROFLUOROCARBON-113 (CFC-113)</term>
+      </standard_name>
+      <dataset_variable_name>CFC113</dataset_variable_name>
+      <units>PMOL/KG</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR016" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>DELTA CARBON-13</term>
+      </standard_name>
+      <dataset_variable_name>DELC13</dataset_variable_name>
+      <units>/MILLE</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR017" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>C13ERR</term>
+      </standard_name>
+      <dataset_variable_name>C13ERR</dataset_variable_name>
+      <units>/MILLE</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR018" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>DELTA CARBON-14</term>
+      </standard_name>
+      <dataset_variable_name>DELC14</dataset_variable_name>
+      <units>/MILLE</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR019" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>C14ERR</term>
+      </standard_name>
+      <dataset_variable_name>C14ERR</dataset_variable_name>
+      <units>/MILLE</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+  </variables>
+  <instruments/>
+  <people>
+    <person object_class="Person" object_id="DS001">
+      <identifier pid_type="ORCID">0009-0008-0874-270X</identifier>
+      <name>
+        <first>Alex</first>
+        <last>Kozyr</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG001"/>
+      <contact_info>
+        <address>
+          <delivery_address>University of Maryland</delivery_address>
+          <city>College Park</city>
+          <administrative_area>MD</administrative_area>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>865-216-4499</phone>
+        <email>Alex.Kozyr@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2220</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2220</url>
+    </person>
+    <person object_class="Person" object_id="INV001">
+      <identifier pid_type="ORCID">0000-0002-5931-2784</identifier>
+      <name>
+        <first>Akihiko</first>
+        <last>Murata</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG034"/>
+      <contact_info>
+        <address>
+          <delivery_address>Research Institute for Global Change</delivery_address>
+          <city>Yokosuka</city>
+          <administrative_area>Kanagawa</administrative_area>
+          <postal_code>236-0001</postal_code>
+          <country>JAPAN</country>
+        </address>
+        <phone>+81-45-778-5404</phone>
+        <email>akihiko.murata@jamstec.go.jp</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5066</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5066</url>
+    </person>
+    <person object_class="Person" object_id="INV002">
+      <name>
+        <first>Shuichi</first>
+        <last>Watanabe</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG068"/>
+      <contact_info>
+        <address>
+          <delivery_address>2-15 Natsushim-cho</delivery_address>
+          <city>Mutsu-city</city>
+          <administrative_area>Aomori</administrative_area>
+          <postal_code>035-0022</postal_code>
+          <country>JAPAN</country>
+        </address>
+        <phone>+81-175-45-1033</phone>
+        <email>swata@jamstec.go.jp</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5069</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5069</url>
+    </person>
+    <person object_class="Person" object_id="INV003">
+      <name>
+        <first>Masao</first>
+        <last>Fukasawa</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG021"/>
+      <contact_info>
+        <address>
+          <delivery_address>Japan Agency for Marine-Earth Science and Technology 2-15, Natsushima, Yokosuka, 237-0061, Japan</delivery_address>
+          <city/>
+          <country/>
+        </address>
+        <phone>+81-46-867-9470</phone>
+        <email>fksw@jamstec.go.jp</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2381</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2381</url>
+    </person>
+    <person object_class="Person" object_id="INV004">
+      <name>
+        <first>Hiroshi</first>
+        <last>Uchida</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG021"/>
+    </person>
+  </people>
+  <organizations>
+    <organization object_id="org_ncei">
+      <name>NOAA National Centers for Environmental Information</name>
+    </organization>
+    <organization object_id="ORG034">
+      <identifier pid_type="ROR">https://ror.org/059qg2m13</identifier>
+      <name>Research Institute for Global Change (RIGC)</name>
+    </organization>
+    <organization object_id="ORG068">
+      <identifier pid_type="ROR">https://ror.org/059qg2m13</identifier>
+      <name>JAMSTEC; Mutsu Institute for Oceanography (MIO)</name>
+    </organization>
+    <organization object_id="ORG021">
+      <identifier pid_type="ROR">https://ror.org/059qg2m13</identifier>
+      <name>Japan Agency for Marine-Earth Science and Technology (JAMSTEC)</name>
+    </organization>
+    <organization object_id="ORG001">
+      <identifier pid_type="ROR">https://ror.org/019r5yk13</identifier>
+      <name>Cooperative Institute for Satellite Earth System Studies (CISESS)</name>
+    </organization>
+  </organizations>
+</dataset_metadata>

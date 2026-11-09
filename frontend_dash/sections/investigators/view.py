@@ -2,7 +2,7 @@
 
 Everything the user sees in the tab is built here: the left People list cards,
 the Sections nav card, and the person editor (Researcher IDs, Identity &
-contact, Affiliations, Roles, Save footer) plus its empty state. Each builder is
+contact, Affiliations, Roles, actions footer) plus its empty state. Each builder is
 a pure function of the values handed to it. `investigators.py` owns the Dash
 wiring and `model.py` owns the state arithmetic.
 """
@@ -10,22 +10,25 @@ wiring and `model.py` owns the state arithmetic.
 import dash_mantine_components as dmc
 from dash import html
 
-from shared import ids, orcid_service
-from shared.components import (
+from backend_dash.domain import organization_fields
+from backend_dash.services import orcid_service
+from frontend_dash.shared import ids
+from frontend_dash.shared.components import (
     card,
     empty_editor_state,
+    help_label_props,
     icon,
     section_nav_card,
     stepcard,
 )
-from shared.form_engine import form_action_footer
-from shared.mock_data import (
+from frontend_dash.shared.form_engine import form_action_footer
+from backend_dash.domain.mock_data import (
     RESEARCHER_ID_TYPES,
     ROLE_OPTIONS,
     ROLE_TOOLTIPS,
     person_display_name,
 )
-from shared.validation import (
+from backend_dash.services.validation import (
     affiliation_is_missing,
     affiliation_row_is_required,
     field_is_missing,
@@ -41,7 +44,7 @@ PERSON_SECTIONS = [
     ("identity", "Identity & contact", "tabler:user"),
     ("affiliations", "Affiliations", "tabler:building-bank"),
     ("roles", "Roles", "tabler:shield"),
-    ("save", "Save", "tabler:device-floppy"),
+    ("save", "Actions", "tabler:adjustments"),
 ]
 
 
@@ -159,6 +162,102 @@ def list_pane(data: dict, active_id, drafts=None):
 
 
 # ---------------------------------------------------------------------------
+# Cited Authors: the heading-row button and its compact read-only modal.
+#
+# Membership and ORDER come from the cited-author stores, never from the People
+# list's order or from anyone's `roles`; the modal only shows that order and lets
+# it be dragged. Person details are edited in the person editor, so there is no
+# edit, delete or role control here, and nothing in the modal ever commits.
+# ---------------------------------------------------------------------------
+CITED_AUTHORS_HELP = "Drag authors to set their order in the dataset citation and generated XML."
+CITED_AUTHORS_EMPTY = "No cited authors. Assign the Author role to someone in the People list."
+
+
+def cited_authors_label(count: int) -> str:
+    """The button's text. `count` is the EFFECTIVE (draft-over-committed) list's
+    length, so an unsaved membership change shows immediately."""
+    return f"View Cited Authors ({count})"
+
+
+def cited_authors_button(count: int = 0):
+    """The right-aligned action on the Investigators heading row. Only its
+    `children` are rewritten as the count changes, so the button itself is
+    mounted once and its click binding is never re-registered."""
+    return dmc.Button(
+        cited_authors_label(count),
+        id=ids.CITED_AUTHORS_BTN,
+        n_clicks=0,
+        variant="light",
+        size="sm",
+        leftSection=icon("tabler:list-numbers", 16),
+    )
+
+
+def _cited_author_row(rank: int, entry: dict):
+    """One modal row: 1-based rank, drag handle, effective name, affiliation.
+
+    `data-object-id` is what assets/reorder.js reads back as the new order, the
+    same contract the People cards use, so the browser only ever reports
+    canonical person ids.
+    """
+    oid = entry["object_id"]
+    affiliation = entry.get("affiliation") or ""
+    body = [dmc.Text(entry.get("name") or "", fw=600, size="sm")]
+    if affiliation:
+        body.append(
+            html.Span(affiliation, title=affiliation, className="cited-author-row__affiliation")
+        )
+    handle = html.Span(
+        icon("tabler:grip-vertical", 16),
+        className="cited-author-row__handle",
+        draggable="true",
+        title="Drag to reorder",
+    )
+    return html.Div(
+        className="cited-author-row",
+        key=f"cited-author-{oid}",
+        **{"data-object-id": oid},
+        children=[
+            # Left as readable text, not decoration: the rank IS the author's
+            # position in the citation, so it is announced along with the name.
+            html.Span(str(rank), className="cited-author-row__rank"),
+            handle,
+            html.Div(body, className="cited-author-row__body"),
+        ],
+    )
+
+
+def cited_authors_list(entries: list):
+    """The modal body: the help line plus the ordered rows, or the empty state.
+
+    `entries` is `model.resolve_authors`'s output, already resolved
+    draft-over-committed against the People registry, so a renamed but unsaved
+    investigator shows their working name here.
+    """
+    help_text = dmc.Text(CITED_AUTHORS_HELP, c="dimmed", size="xs", mb="sm")
+    if not entries:
+        return [help_text, dmc.Text(CITED_AUTHORS_EMPTY, c="dimmed", size="sm")]
+    rows = [_cited_author_row(i + 1, entry) for i, entry in enumerate(entries)]
+    return [help_text, html.Div(rows, id=ids.CITED_AUTHORS_LIST, className="cited-authors-list")]
+
+
+def cited_authors_modal():
+    """The modal shell, mounted closed once by `layout()`.
+
+    Its X, Escape and backdrop close only set `opened` to False: closing is not a
+    Save, and no callback listens for it.
+    """
+    return dmc.Modal(
+        id=ids.CITED_AUTHORS_MODAL,
+        title="Cited Authors",
+        opened=False,
+        centered=True,
+        size="md",
+        children=[],
+    )
+
+
+# ---------------------------------------------------------------------------
 # Left-rail Sections nav
 # ---------------------------------------------------------------------------
 def sections_nav():
@@ -190,7 +289,15 @@ def _text_field(
     placeholder="",
     textarea=False,
     show_errors=False,
+    description="",
 ):
+    """One person field, captured by `model.person_from_snapshot` through its
+    `ids.person_field` id like every other field here.
+
+    `description` is the helper sentence for a field whose meaning needs one
+    (when its value is exported, say), shown as a help tooltip beside the label.
+    No field needs a callback of its own.
+    """
     value = person.get(field) or ""
     missing = required and show_errors and field_is_missing(person, field)
     common = {
@@ -202,6 +309,7 @@ def _text_field(
         "error": "Required" if missing else None,
         "className": "field" + (" field--full" if full else ""),
     }
+    common.update(help_label_props(label, description))
     return dmc.Textarea(autosize=True, minRows=2, **common) if textarea else dmc.TextInput(**common)
 
 
@@ -227,6 +335,9 @@ def _identity_card(person, show_errors):
             placeholder="e.g. Rodriguez",
             show_errors=show_errors,
         ),
+        # person_name/suffix: optional, its own element, never folded into the
+        # last name.
+        _text_field(person, "suffix", "Name suffix", placeholder="e.g. Jr., III"),
         _text_field(
             person,
             "email",
@@ -265,15 +376,34 @@ def _identity_card(person, show_errors):
     )
 
 
+def _aff_input(idx, aff, field, label, *, placeholder="", description="", textarea=False):
+    """One affiliation-row control, captured by `model.person_from_snapshot`
+    through its `ids.aff_field` id like every other field in the row."""
+    common = {
+        "id": ids.aff_field(idx, field),
+        "label": label,
+        "value": aff.get(field) or "",
+        "placeholder": placeholder,
+        "className": "field field--full",
+    }
+    common.update(help_label_props(label, description))
+    return dmc.Textarea(autosize=True, minRows=2, **common) if textarea else dmc.TextInput(**common)
+
+
 def _affiliation_row(idx, aff, affiliations, show_errors):
+    # The row holds the organization's own DEFINITION (name, identifier,
+    # description) and this reference's own annotations (role, comment); the
+    # export writes the definition once and each reference's annotations with it
+    # (see shared/organization_fields.py).
+    aff = organization_fields.normalize_organization_row(aff)
     # "At least one meaningful affiliation", not one per row: only the first row
     # carries the requirement, and it only complains while NO row has a name, so
     # a blank extra row is never an error and cannot block Save.
     name_missing = show_errors and affiliation_is_missing(affiliations, idx)
     name_input = dmc.TextInput(
-        id=ids.aff_field(idx, "name"),
+        id=ids.aff_field(idx, organization_fields.NAME),
         label="Institution / Organization",
-        value=aff.get("name") or "",
+        value=aff.get(organization_fields.NAME) or "",
         placeholder="e.g. University of Washington",
         withAsterisk=affiliation_row_is_required(idx),
         error="Required" if name_missing else None,
@@ -281,12 +411,45 @@ def _affiliation_row(idx, aff, affiliations, show_errors):
     )
     children = [
         name_input,
-        dmc.TextInput(
-            id=ids.aff_field(idx, "ror_uri"),
-            label="ROR ID (optional)",
-            value=aff.get("ror_uri") or "",
+        # `typed_pid`: the identifier and its own type. Not a ROR-only field any
+        # more - an identifier of another authority keeps its type and is never
+        # shown or exported as a ROR.
+        _aff_input(
+            idx,
+            aff,
+            organization_fields.IDENTIFIER_TYPE,
+            "Identifier type",
+            placeholder="e.g. ROR",
+        ),
+        _aff_input(
+            idx,
+            aff,
+            organization_fields.IDENTIFIER_VALUE,
+            "Organization identifier",
             placeholder="https://ror.org/02bfn4816",
-            className="field field--full",
+        ),
+        _aff_input(
+            idx,
+            aff,
+            organization_fields.DESCRIPTION,
+            "Organization description",
+            textarea=True,
+            description="About the organization itself; exported with its definition.",
+        ),
+        _aff_input(
+            idx,
+            aff,
+            organization_fields.ROLE,
+            "Affiliation role description",
+            placeholder="e.g. Host institution",
+            description="About this person's link to the organization, not the organization.",
+        ),
+        _aff_input(
+            idx,
+            aff,
+            organization_fields.COMMENT,
+            "Affiliation comment",
+            textarea=True,
         ),
     ]
     remove = dmc.Tooltip(
@@ -309,7 +472,7 @@ def _affiliation_row(idx, aff, affiliations, show_errors):
 
 
 def _affiliations_card(person, show_errors):
-    affiliations = person.get("affiliations") or [{"name": "", "ror_uri": ""}]
+    affiliations = person.get("affiliations") or [organization_fields.empty_row()]
     rows = [
         _affiliation_row(i, aff, affiliations, show_errors) for i, aff in enumerate(affiliations)
     ]
@@ -491,21 +654,39 @@ def _roles_card(person):
         id=ids.roles_group(),
         multiple=True,
         value=person.get("roles") or [],
-        children=dmc.Group(chips, gap="xs"),
+        children=dmc.Group(chips, gap="xs", className="roles-chips"),
     )
+    # The exported `<dataset_contact><person>` reference's own optional <role> and
+    # <comment>: free text about the relationship, NOT a role chip. They belong to
+    # this person's record, so they stay with them when the Point of Contact
+    # changes, and they are written only while this person holds that role.
+    contact_annotations = [
+        _text_field(
+            person,
+            "dataset_contact_role",
+            "Dataset contact role description",
+            full=True,
+            placeholder="e.g. Scientific contact for carbonate measurements",
+            description="Exported with the dataset contact reference while this person "
+                        "has the Point of Contact role.",
+        ),
+        _text_field(
+            person,
+            "dataset_contact_comment",
+            "Dataset contact comment",
+            full=True,
+            textarea=True,
+            description="Optional note about contacting this person, exported the same way.",
+        ),
+    ]
     return card(
         "Roles",
         [
-            dmc.Text(
-                "Select all roles this person plays. Hover a role to see what it covers.",
-                c="dimmed",
-                size="xs",
-                mb="xs",
-                id="roles-help",
-            ),
             group,
+            html.Div(contact_annotations, className="field-grid"),
         ],
         id=ids.person_card_dom_id("roles"),
+        help="Select all roles this person plays. Hover a role to see what it covers.",
     )
 
 
@@ -532,13 +713,13 @@ def saved_with_issues_toast(issues):
 
 
 def saved_with_issues_toast_multi(issues_by_person):
-    """ONE aggregated warning toast for the header's Save & continue, when any
+    """ONE aggregated warning toast (currently unused: the header Save does not
+    validate), when any
     of the people it just committed still has outstanding required-field
     issues. `issues_by_person` is `[(person, issues), ...]`, where `issues` is
     the same `validation.person_issues` shape `saved_with_issues_toast` reports
     for a single person. Returns None when nobody committed has any issues, so a
-    clean Save & continue produces no toast at all, the same rule as a single
-    Save."""
+    clean commit produces no toast at all."""
     parts = [
         f"{person_display_name(person)} ({', '.join(issues)})"
         for person, issues in issues_by_person
@@ -591,21 +772,11 @@ def editor_body(person, show_errors: bool, revision=None):
     if person is None:
         return empty_state()
 
-    # The "Remove person" action lives as a trash icon inside each person card in
-    # the list (see _person_card), so the editor header is just the label.
-    header = dmc.Group(
-        justify="space-between",
-        className="editor-pane__head",
-        children=[
-            dmc.Text(f"Editing: {person_display_name(person)}", fw=700, id="editing-label"),
-        ],
-    )
-    # Scroll target for the "Save" nav step: the shared footer's own `footer_id`.
+    # Scroll target for the "Actions" nav step: the shared footer's own `footer_id`
+    # (its anchor id keeps the historical "save" key).
     footer = form_action_footer(
-        save_id=ids.SAVE_PERSON_BTN,
         discard_id=ids.DISCARD_PERSON_BTN,
         clear_id=ids.CLEAR_PERSON_BTN,
-        save_label="Save person",
         footer_id=ids.person_card_dom_id("save"),
     )
     # Researcher IDs first (ORCID import autofills the rest), then identity +
@@ -620,6 +791,6 @@ def editor_body(person, show_errors: bool, revision=None):
     key = f"person-editor-{person.get('object_id')}"
     if revision is not None:
         key = f"{key}-{revision}"
-    # The floating "Editing: <name>" header stays OUTSIDE the scroll box so it
-    # isn't clipped; the cards + save footer scroll inside .editor-scroll.
-    return [header, html.Div(dmc.Stack(cards, gap="md"), className="editor-scroll", key=key)]
+    # No "Editing: <name>" header: the active card in the People list already
+    # says who is being edited. The cards + actions footer scroll inside .editor-scroll.
+    return [html.Div(dmc.Stack(cards, gap="md"), className="editor-scroll", key=key)]

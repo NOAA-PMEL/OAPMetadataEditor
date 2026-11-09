@@ -1,18 +1,18 @@
 /* Capture picked-file METADATA only (name/size/type), never raw bytes, EXCEPT
-   the Autofill (import) zone, which also reads small XML files as TEXT so the
+   the Import modal's dropzone, which also reads small XML files as TEXT so the
    server can parse and autofill the record.
 
    Data files can be very large, so dcc.Upload must not read them into base64.
    Instead the File API supplies each file's metadata, and set_props pushes a
    small list into `upload-incoming-store`; a Python callback moves it into
    `import-store`. A zone opts into text-reading with `data-read-text="1"`, set
-   only on the Autofill dropzone and button in sections/upload/upload.py, and the
-   reader still guards on a size cap and the `.xml` extension, since .xlsx and
-   .csv are not useful as text and can be large.
+   only on the Import modal's dropzone and button in sections/upload/upload.py,
+   and the reader still guards on a size cap and the `.xml` extension, since
+   .xlsx and .csv are not useful as text and can be large.
 
    Dash loads this file automatically because it lives in assets/; there is no
-   Python import of it. Listeners are delegated on `document` because tab DOM is
-   added and removed dynamically as the user switches tabs. */
+   Python import of it. Listeners are delegated on `document` because the modal's
+   DOM is added and removed dynamically as it opens and closes. */
 (function () {
   "use strict";
 
@@ -76,7 +76,7 @@
   }
 
   // "Choose files" opens a throwaway file picker, reads metadata (plus text for
-  // Autofill's data-read-text="1" zone), then discards the <input>.
+  // the Import modal's data-read-text="1" zone), then discards the <input>.
   document.addEventListener("click", function (e) {
     var btn = e.target && e.target.closest ? e.target.closest(CHOOSE_SELECTOR) : null;
     if (!btn) return;
