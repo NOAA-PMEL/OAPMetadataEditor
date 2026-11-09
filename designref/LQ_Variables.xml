@@ -1,0 +1,851 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<variables_by_type xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning"
+  xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" xmlns="https://ncei.noaa.gov/ocads/v4.6"
+  xmlns:oa="https://ncei.noaa.gov/ocads/v4.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.6 file:../test/schema/elements.xsd">
+  <!-- NOTES 
+       This version has instument definitions in-line in the variables.
+       But if more than one variable can be associated with a given instrument,
+       then the instruments should be in the instruments collection 
+       (as is done with people and organizations.)
+       -->
+
+
+  <variable xsi:type="std_observed_variable" object_class="Variable" object_id="ID003">
+
+    <standard_name>
+      <uri>http://zKOVwKdj/</uri>
+    </standard_name>
+    <dataset_variable_name>cx9xNnHA9</dataset_variable_name>
+    <units>XZZs</units>
+
+    <observation_type>E</observation_type>
+
+    <qc_steps_taken>g.LYdMXSdU</qc_steps_taken>
+    <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+    <overall_uncertainty>
+      <value units="GJD">1020837873.418</value>
+      <uncertainty_description>P_iRL</uncertainty_description>
+    </overall_uncertainty>
+
+    <additional_information>Tq_c</additional_information>
+
+    <measurement_researcher object_class="Person" object_id="ID003">
+      <role>otuwMJo</role>
+      <comment>FrOZU</comment>
+    </measurement_researcher>
+    <qc_researcher object_class="Person" object_id="ID001">
+      <role>GHq.hqd5h</role>
+      <comment>bc</comment>
+    </qc_researcher>
+
+    <measured>
+
+      <collection_method>Sampling method</collection_method>
+      <collection_instrument_type>Sampling instrument type</collection_instrument_type>
+
+      <sampling type="discrete">
+
+          <sample_preservation>
+            <preservative>AI6_Q</preservative>
+            <volume>EJz_quNOAc</volume>
+            <correction_description>JVc</correction_description>
+          </sample_preservation>
+
+          <sample_storage>
+            <method_description>qycDRg</method_description>
+            <container_volume>pFFqaM</container_volume>
+            <headspace_volume>MijmdF4m</headspace_volume>
+          </sample_storage>
+
+          <field_replicate_info>xmZv</field_replicate_info>
+
+      </sampling>
+
+    </measured>
+
+    <analysis>
+    
+      <analyzing_instrument object_class="Instrument" object_id="ID009">
+        <type>urneaM6Di</type>
+        <manufacturer>uqz5R7mqnb</manufacturer>
+        <model>KnQz</model>
+        <serial>b</serial>
+        <accuracy units="w2">-1452282680.197</accuracy>
+        <precision units="VZhC">203603991.761</precision>
+        <calibration>
+          <type>Factory calibration, lab calibration, field calibration</type>
+          <description>KOE5Sij</description>
+          <method_reference>
+            <description>bhuy</description>
+          </method_reference>
+          <frequency>IuUT</frequency>
+          <calibration_history>
+            <calibration>
+              <date>2026-07-02T14:33:30Z</date>
+              <location>FIELD</location>
+              <description>YZ</description>
+            </calibration>
+            <calibration>
+              <date>2028-02-10T14:33:30</date>
+              <location>FACTORY</location>
+              <description>kFxCB.k</description>
+            </calibration>
+          </calibration_history>
+          <calibration_certificate_info>nPn-B5</calibration_certificate_info>
+
+          <certified_reference_material>
+            <manufacturer>QO</manufacturer>
+            <batch_number>O0lpk9m</batch_number>
+          </certified_reference_material>
+          <reported_values_adjusted_to_crm>0</reported_values_adjusted_to_crm>
+          
+        </calibration>
+      </analyzing_instrument>
+
+      <method>
+        <description>blah blah</description>
+        <reference></reference>
+      </method>
+
+      <deviations_from_method>j3S_HA6oC</deviations_from_method>
+
+      <sensor_data_conversion>  <!-- this is optional, only for sensor data -->
+        <conversion_calculation_method>mfw</conversion_calculation_method>
+        <conversion_software>
+          <package_name>S__J0Cjd</package_name>
+          <version>XlYlNn</version>
+          <description>hlB8</description>
+        </conversion_software>
+      </sensor_data_conversion>
+
+    </analysis>
+
+    <calculated>
+      <sampling type="continuous"/>
+      <calculation>
+        <calculation_method>
+          <reference>
+            <description>EA07WpZGT-</description>
+          </reference>
+        </calculation_method>
+      </calculation>
+    </calculated>
+
+  </variable>
+
+
+
+
+
+
+  <variable xsi:type="DIC_measured" object_class="Variable" object_id="ID029">
+    <standard_name>
+      <uri>http://QfSpFujC/</uri>
+      <term>_wmQ03KrvU</term>
+      <description>f1zJ6h</description>
+    </standard_name>
+    <dataset_variable_name>lOGaHq</dataset_variable_name>
+    <units>EK.t</units>
+    <observation_type>usS9E2</observation_type>
+    <qc_steps_taken>QNHR</qc_steps_taken>
+    <appropriate_use_quality>Weather vs climate quality</appropriate_use_quality>
+    <overall_uncertainty>
+      <value units="rjzJ">581398838.528</value>
+      <uncertainty_description>V6</uncertainty_description>
+    </overall_uncertainty>
+    <additional_information>vc</additional_information>
+    <measurement_researcher object_class="Person" object_id="ID007">
+      <role>x4L1ERQn01</role>
+      <comment>z8A4D-</comment>
+    </measurement_researcher>
+    <qc_researcher object_class="Person" object_id="ID004">
+      <role>hF</role>
+      <comment>M4vMWPX</comment>
+    </qc_researcher>
+
+    <measured>
+      <collection_method>opOWi</collection_method>
+      <collection_instrument_type>fL9Y4d</collection_instrument_type>
+
+      <sampling type="discrete">
+
+          <sample_preservation>
+           <preservative>AI6_Q</preservative>
+           <volume>EJz_quNOAc</volume>
+           <correction_description>JVc</correction_description>
+          </sample_preservation>
+
+          <sample_storage>
+            <method_description>qycDRg</method_description>
+            <container_volume>pFFqaM</container_volume>
+            <headspace_volume>MijmdF4m</headspace_volume>
+          </sample_storage>
+          <field_replicate_info>JOXmzIsE5W</field_replicate_info>
+      </sampling>
+    </measured>
+
+    <analysis>
+
+      <analyzing_instrument object_class="Instrument" object_id="ID011">
+        <type>f7ulSm_</type>
+        <manufacturer>tl37U-</manufacturer>
+        <model>c</model>
+        <serial>aZ</serial>
+        <accuracy units="w3nETDSCkY">349952714.263</accuracy>
+        <precision units="XD">-1599886199.637</precision>
+
+        <calibration>
+          <type/>Factory calibration, lab calibration, or field calibration</type>
+          <description>xkP_JSaT</description>
+          <method_reference>
+            <description>dPE2R</description>
+          </method_reference>
+          <frequency>Y3pVUgGhAX</frequency>
+          <calibration_history>
+            <calibration>
+              <date>2026-05-21T14:33:30Z</date>
+              <location>LAB</location>
+              <description>l9vaP0fEGR</description>
+            </calibration>
+            <calibration>
+              <date>2026-11-04T14:33:30</date>
+              <location>FACTORY</location>
+              <description>sFuPo</description>
+            </calibration>
+          </calibration_history>
+          <calibration_certificate_info>mvyXc4</calibration_certificate_info>
+          <calibration_certificate_info>mvyXc4</calibration_certificate_info>
+          <certified_reference_material>
+            <manufacturer>QO</manufacturer>
+            <batch_number>O0lpk9m</batch_number>
+          </certified_reference_material>
+          <reported_values_adjusted_to_crm>0</reported_values_adjusted_to_crm>
+        </calibration>
+      </analyzing_instrument>
+
+      <method>
+        <description/>
+        <reference></reference>
+      </method>
+
+      <deviations_from_method>j3S_HA6oC</deviations_from_method>
+
+      <sensor_data_conversion>  <!-- this is optional, only for sensor data -->
+        <conversion_calculation_method>mfw</conversion_calculation_method>
+        <conversion_software>
+          <package_name>S__J0Cjd</package_name>
+          <version>XlYlNn</version>
+          <description>hlB8</description>
+        </conversion_software>
+      </sensor_data_conversion>
+
+    </analysis>
+
+    <blank_correction>Wonl72m</blank_correction>
+
+    <calculated>
+      <sampling type="continuous"/>
+      <calculation>
+        <calculation_method>
+          <reference>
+            <description>EA07WpZGT-</description>
+          </reference>
+        </calculation_method>
+      </calculation>
+    </calculated>
+
+  </variable>
+
+
+
+
+
+
+
+  <variable xsi:type="TA_measured" object_class="Variable" object_id="ID013">
+    <standard_name>
+      <uri>http://tKNoHQdd/</uri>
+      <term>O2ZrHCF</term>
+      <description>SJVORcyu</description>
+    </standard_name>
+    <dataset_variable_name>OIwq0</dataset_variable_name>
+    <units>nx827n</units>
+    <observation_type>djDsJJO</observation_type>
+
+    <qc_steps_taken>VUi</qc_steps_taken>
+    <appropriate_use_quality>weather</appropriate_use_quality>
+    <overall_uncertainty>
+      <value units="Y0IZAQaI">-1907918863.486</value>
+      <uncertainty_description>c32H</uncertainty_description>
+    </overall_uncertainty>
+
+    <additional_information>ThuY</additional_information>
+
+    <measurement_researcher object_class="Person" object_id="ID006">
+      <role>cfcL</role>
+      <comment>CFl5IS</comment>
+    </measurement_researcher>
+    <qc_researcher object_class="Person" object_id="ID007">
+      <role>P7fprWAVo</role>
+      <comment>sa</comment>
+    </qc_researcher>
+
+    <measured>
+      <collection_method>alKO8h</collection_method>
+      <collection_instrument_type>PwHwUXgK</collection_instrument_type>
+
+      <sampling type="discrete">
+
+          <sample_preservation>
+           <preservative>AI6_Q</preservative>
+           <volume>EJz_quNOAc</volume>
+           <correction_description>JVc</correction_description>
+          </sample_preservation>
+
+          <sample_storage>
+            <method_description>qycDRg</method_description>
+            <container_volume>pFFqaM</container_volume>
+            <headspace_volume>MijmdF4m</headspace_volume>
+          </sample_storage>
+          <field_replicate_info>Txbfvfeizq</field_replicate_info>
+      </sampling>
+    </measured>
+
+    <analysis>
+
+      <analyzing_instrument object_class="Instrument" object_id="ID006">
+        <type>urneaM6Di</type>
+        <manufacturer>uqz5R7mqnb</manufacturer>
+        <model>KnQz</model>
+        <serial>b</serial>
+        <accuracy units="w2">-1452282680.197</accuracy>
+        <precision units="VZhC">203603991.761</precision>
+
+        <calibration>
+          <type>Factory calibration, lab calibration, or field calibration</type>
+          <description>KOE5Sij</description>
+
+          <method_reference>
+            <description>bhuy</description>
+          </method_reference>
+
+          <frequency>IuUT</frequency>
+
+          <calibration_history>
+            <calibration>
+              <date>2026-07-02T14:33:30Z</date>
+              <location>FIELD</location>
+              <description>YZ</description>
+            </calibration>
+            <calibration>
+              <date>2028-02-10T14:33:30</date>
+              <location>FACTORY</location>
+              <description>kFxCB.k</description>
+            </calibration>
+          </calibration_history>
+          <calibration_certificate_info>nPn-B5</calibration_certificate_info>
+
+
+          <certified_reference_material>
+            <manufacturer>QO</manufacturer>
+            <batch_number>O0lpk9m</batch_number>
+          </certified_reference_material>
+          <reported_values_adjusted_to_crm>0</reported_values_adjusted_to_crm>
+
+        </calibration>
+
+      </analyzing_instrument>
+
+      <method>
+        <description/>
+        <reference/>
+      </method>
+
+      <deviations_from_method>j3S_HA6oC</deviations_from_method>
+
+      <sensor_data_conversion>    <!-- this is optional, only for sensor data -->
+        <conversion_calculation_method>J</conversion_calculation_method>
+        <conversion_software>
+          <package_name>onyPNL</package_name>
+          <version>FLGYV</version>
+          <description>wA</description>
+        </conversion_software>
+      </sensor_data_conversion>
+
+    </analysis>
+
+    <blank_correction>Pa</blank_correction>
+    <!-- <titration_type>K</titration_type> removed -->
+    <cell_type>c7</cell_type>
+    <curve_fitting>egXk_</curve_fitting>
+
+    <calculated>
+      <sampling type="continuous"/>
+      <calculation>
+        <calculation_method>
+          <reference>
+            <description>EA07WpZGT-</description>
+          </reference>
+        </calculation_method>
+      </calculation>
+    </calculated>
+
+  </variable>
+
+
+
+
+
+  <variable xsi:type="pH_measured" object_class="Variable" object_id="ID017">
+    <standard_name>
+      <uri>http://xYoOFZhU/</uri>
+      <term>k3A3</term>
+      <description>BgPO</description>
+    </standard_name>
+    <dataset_variable_name>OtjbagI</dataset_variable_name>
+    <ph_scale>seawater</ph_scale>
+    <observation_type>h</observation_type>
+
+    <qc_steps_taken>Cp</qc_steps_taken>
+    <appropriate_use_quality>climate</appropriate_use_quality>
+    <overall_uncertainty>
+      <value units="Wa4S2MuZ">-1589957917.492</value>
+      <uncertainty_description>d43v_BG</uncertainty_description>
+    </overall_uncertainty>
+    <additional_information>LIA6</additional_information>
+    <measurement_researcher object_class="Person" object_id="ID002">
+      <role>Dkgyfq</role>
+      <comment>K</comment>
+    </measurement_researcher>
+    <qc_researcher object_class="Person" object_id="ID003">
+      <role>jjzN</role>
+      <comment>EIl</comment>
+    </qc_researcher>
+
+    <measured>
+      <collection_method>tTn6rFy4</collection_method>
+      <collection_instrument_type>mx3bX</collection_instrument_type>
+
+      <sampling type="discrete">
+
+          <sample_preservation>
+           <preservative>AI6_Q</preservative>
+           <volume>EJz_quNOAc</volume>
+           <correction_description>JVc</correction_description>
+          </sample_preservation>
+
+          <sample_storage>
+            <method_description>qycDRg</method_description>
+            <container_volume>pFFqaM</container_volume>
+            <headspace_volume>MijmdF4m</headspace_volume>
+          </sample_storage>
+
+          <field_replicate_info>Gl4-WAuu</field_replicate_info>
+
+      </sampling>
+    </measured>
+    <analysis>
+      <analyzing_instrument object_class="Instrument" object_id="ID008">
+        <type>urneaM6Di</type>
+        <manufacturer>uqz5R7mqnb</manufacturer>
+        <model>KnQz</model>
+        <serial>b</serial>
+        <description>KCPqbeDmyq</description>
+        <reference>
+          <uri>http://vzPBwfZs/</uri>
+          <name>AJ7</name>
+          <description>livs.fP</description>
+        </reference>
+        <reference>
+          <uri>http://foo.bar</uri>
+          <name>M0fiIwt</name>
+          <description>K.s</description>
+        </reference>
+        <accuracy units="w2">-1452282680.197</accuracy>
+        <precision units="VZhC">203603991.761</precision>
+
+        <calibration>
+          <description>KOE5Sij</description>
+          <method_reference>
+             <description>bhuy</description>
+          </method_reference>
+          <frequency>IuUT</frequency>
+          <calibration_history>
+            <calibration>
+              <date>2026-07-02T14:33:30Z</date>
+              <location>FIELD</location>
+              <description>YZ</description>
+            </calibration>
+            <calibration>
+              <date>2028-02-10T14:33:30</date>
+              <location>FACTORY</location>
+              <description>kFxCB.k</description>
+            </calibration>
+          </calibration_history>
+          <calibration_certificate_info>nPn-B5</calibration_certificate_info>
+        </calibration>
+      </analyzing_instrument>
+
+      <method>
+        <description/>
+        <reference/>
+      </method>
+
+      <deviations_from_method>j3S_HA6oC</deviations_from_method>
+      <sensor_data_conversion>    <!-- this is optional, only for sensor data -->
+        <conversion_calculation_method>g9efCQt3qX</conversion_calculation_method>
+        <conversion_software>
+          <package_name>NfkNbXM.L</package_name>
+          <version>PQ0amj53am</version>
+          <description>cVvSYWVc</description>
+        </conversion_software>
+      </sensor_data_conversion>
+    </analysis>
+
+    <measurement_temperature>__KTaTs</measurement_temperature>
+    <temperature_correction_method>_jCeb</temperature_correction_method>
+    <ph_report_temperature>_yc</ph_report_temperature>
+
+
+
+   <calculated>
+     <sampling type="continuous"/>
+     <calculation>
+       <calculation_method>
+         <reference></reference>
+         <description>ViM6c77</description> # It was a comment previously. 
+       </calculation_method>
+      </calculation>
+    </calculated>
+
+
+  </variable>
+
+
+
+
+
+  <variable xsi:type="co2_discrete_variable" object_class="Variable" object_id="ID021">
+    <standard_name>
+      <uri>http://ukolHVxk/</uri>
+      <term>s7fdHHiiqd</term>
+      <description>HYyj9vwx</description>
+    </standard_name>
+    <dataset_variable_name>nmCqbr3</dataset_variable_name>
+    <units>sjLuah0S7</units>
+    <observation_type>aMiHLpT</observation_type>
+
+    <qc_steps_taken>ZgS49</qc_steps_taken>
+    <appropriate_use_quality>weather</appropriate_use_quality>
+    <overall_uncertainty>
+      <value units="XRT.O_hEyY">-740123801.729</value>
+      <uncertainty_description>T63lXaTj</uncertainty_description>
+    </overall_uncertainty>
+    <additional_information>wH</additional_information>
+    <measurement_researcher object_class="Person" object_id="ID019">
+      <role>Rex</role>
+      <comment>LtKJtN</comment>
+    </measurement_researcher>
+    <qc_researcher object_class="Person" object_id="ID009">
+      <role>sUmn</role>
+      <comment>woX-zXvBWP</comment>
+    </qc_researcher>
+
+    <measured>
+
+      <collection_method>tkgFxV7xz</collection_method>
+      <collection_instrument_type>AsAxF</collection_instrument_type>
+
+      <sampling type="discrete">
+
+          <sample_preservation>
+            <preservative>AI6_Q</preservative>
+            <volume>EJz_quNOAc</volume>
+            <correction_description>JVc</correction_description>
+          </sample_preservation>
+
+          <sample_storage>
+            <method_description>qycDRg</method_description>
+            <container_volume>pFFqaM</container_volume>
+            <headspace_volume>MijmdF4m</headspace_volume>
+          </sample_storage>
+
+          <field_replicate_info>jIP</field_replicate_info>
+
+      </sampling>
+    </measured>
+
+    <water_vapor_correction_method>GfI0LYT</water_vapor_correction_method>
+    <temperature_correction_method>MJCIdTs3</temperature_correction_method>
+    <co2_report_temperature>KCS2zI</co2_report_temperature>
+
+    <analysis>
+
+     <gas_detector object_class="Instrument" object_id="ID023">
+       <type>no</type>
+       <manufacturer>vAv</manufacturer>
+       <model>j</model>
+       <serial>QKF2</serial>
+       <accuracy units="f">-1726144588.743</accuracy>
+       <precision units="Oqd">1506560987.476</precision>
+
+       <calibration>
+
+         <type>Factory calibration, lab calibration, or field calibration</type>
+         <description>L1</description>
+
+         <method_reference>
+           <description>Hl5n</description>
+         </method_reference>
+         
+         <frequency>n5t-1G0ek</frequency>
+
+         <calibration_history>
+           <calibration>
+             <date>2027-01-27T14:33:30</date>
+             <location>FIELD</location>
+             <description>Fnw1_</description>
+           </calibration>
+           <calibration>
+             <date>2026-10-28T14:33:30</date>
+             <location>LAB</location>
+             <description>sh39J</description>
+           </calibration>
+         </calibration_history>
+
+         <calibration_certificate_info>Ox</calibration_certificate_info>
+         <calibration_temperature units="AW6r1C">1796952253.646</calibration_temperature>
+         
+         <standard_gases>
+           <gas>
+             <manufacturer>KsNyyM8CZ</manufacturer>
+             <concentration units="MbL9lz">-1355614690.244</concentration>
+             <uncertainty units="IYp4YRopro">-122052177.411</uncertainty>
+           </gas>
+           <gas>
+             <manufacturer>Fa3QwPo</manufacturer>
+             <concentration units="W9oEw_eA">-1573860376.157</concentration>
+             <uncertainty units="dTWTESfS">-264428184.366</uncertainty>
+           </gas>
+           <wmo_traceable>0</wmo_traceable>
+         </standard_gases>
+
+       </calibration>
+
+     </gas_detector>
+
+      <method>
+        <description></description>
+        <reference></reference>
+      </method>
+
+      <deviations_from_method></deviations_from_method>
+
+    </analysis>
+
+    <measurement_temperature units="degrees C">42.0</measurement_temperature>
+
+  </variable>
+
+
+
+
+
+
+
+
+
+  <variable xsi:type="co2_continuous_variable" object_class="Variable" object_id="ID025">
+    <standard_name>
+      <uri>http://rXCGNmSI/</uri>
+      <term>o7wUw</term>
+      <description>iq</description>
+    </standard_name>
+    <dataset_variable_name>Y</dataset_variable_name>
+    <units>WGfa</units>
+    <observation_type>_18OGR7</observation_type>
+
+    <qc_steps_taken>U2kJPh</qc_steps_taken>
+    <appropriate_use_quality>weather</appropriate_use_quality>
+    <overall_uncertainty>
+      <value units="nNyOQid5Vn">2051825903.457</value>
+      <uncertainty_description>x8ww2X0z</uncertainty_description>
+    </overall_uncertainty>
+    <additional_information>or</additional_information>
+    <measurement_researcher object_class="Person" object_id="ID017">
+      <role>D4</role>
+      <comment>c</comment>
+    </measurement_researcher>
+    <qc_researcher object_class="Person" object_id="ID014">
+      <role>x</role>
+      <comment>t</comment>
+    </qc_researcher>
+
+    <measured>
+      <collection_method>Dbcxod</collection_method>
+      <collection_instrument_type>oeuf.cvg</collection_instrument_type>
+      <sampling type="continuous">
+        <intake>
+          <location>vzWN6NQkE</location>
+          <depth units="meters">729626859.95</depth>
+        </intake>
+      </sampling>
+    </measured>
+
+    <water_vapor_correction_method>eyqw</water_vapor_correction_method>
+    <temperature_correction_method>hUjU</temperature_correction_method>
+    <co2_report_temperature>nRYh</co2_report_temperature>
+
+    <analysis>
+
+      <gas_detector object_class="Instrument" object_id="ID027">
+        <type>no</type>
+        <manufacturer>vAv</manufacturer>
+        <model>j</model>
+        <serial>QKF2</serial>
+        <accuracy units="f">-1726144588.743</accuracy>
+        <precision units="Oqd">1506560987.476</precision>
+
+        <calibration>
+          <type>Factory calibration, lab calibration, or field calibration</type>
+          <description>L1</description>
+          <method_reference>
+            <description>Hl5n</description>
+          </method_reference>
+          <frequency>n5t-1G0ek</frequency>
+          <calibration_history>
+            <calibration>
+              <date>2027-01-27T14:33:30</date>
+              <location>FIELD</location>
+              <description>Fnw1_</description>
+            </calibration>
+            <calibration>
+              <date>2026-10-28T14:33:30</date>
+              <location>LAB</location>
+              <description>sh39J</description>
+            </calibration>
+          </calibration_history>
+          <calibration_certificate_info>Ox</calibration_certificate_info>
+          <calibration_temperature units="AW6r1C">1796952253.646</calibration_temperature>
+          <standard_gases>
+            <gas>
+              <manufacturer>KsNyyM8CZ</manufacturer>
+              <concentration units="MbL9lz">-1355614690.244</concentration>
+              <uncertainty units="IYp4YRopro">-122052177.411</uncertainty>
+            </gas>
+            <gas>
+              <manufacturer>Fa3QwPo</manufacturer>
+              <concentration units="W9oEw_eA">-1573860376.157</concentration>
+              <uncertainty units="dTWTESfS">-264428184.366</uncertainty>
+            </gas>
+            <wmo_traceable>0</wmo_traceable>
+          </standard_gases>
+        </calibration>
+        <measurement_frequency units="hH6y">17754939.332</measurement_frequency>
+      </gas_detector>
+
+      <method>
+        <description></description>
+        <reference></reference>
+      </method>
+
+      <deviations_from_method></deviations_from_method>
+
+      <sensor_data_conversion>  
+        <conversion_calculation_method>mfw</conversion_calculation_method>
+        <conversion_software>
+          <package_name>S__J0Cjd</package_name>
+          <version>XlYlNn</version>
+          <description>hlB8</description>
+        </conversion_software>
+      </sensor_data_conversion>
+
+    </analysis>
+
+    <equilibrator>
+      <type>tbwgku-R.</type>
+      <volume units="liters">42</volume>
+      <vented>false</vented>
+      <gas_flow_rate units="liters/minute"/>
+      <water_flow_rate units="liters/minute"/>
+    </equilibrator>
+
+    <co2_drying_method>pYjIC</co2_drying_method>
+
+    <eq_pressure_measurement>
+      <sensor object_class="Instrument" object_id="ID039">
+        <manufacturer>paue9rj2JZ</manufacturer>
+        <model>IQ</model>
+        <serial>ynFMXUv_XV</serial>
+        <accuracy units="VBcCbBAF8">277069086.301</accuracy>
+        <precision units="V">-1730172932.085</precision>
+        <calibration>
+          <description>qdc27BNY9x</description>
+        </calibration>
+      </sensor>
+      <sensor_location>zfJ</sensor_location>
+      <comments>dAF</comments>
+    </eq_pressure_measurement>
+    
+    <eq_temperature_measurement>
+      <sensor object_class="Instrument" object_id="ID031">
+        <manufacturer>ZvOoi03</manufacturer>
+        <model>X</model>
+        <serial>C3K</serial>
+        <accuracy units="C6bldI4qqs">607027199.941</accuracy>
+        <precision units="R9kMJ9BSR">1857619800.164</precision>
+        <calibration>
+          <description>Eu9ehSclOJ</description>
+        </calibration>
+      </sensor>
+      <sensor_location>GDD315_</sensor_location>
+      <comments>iau53</comments>
+    </eq_temperature_measurement>
+
+    <atm_pressure_measurement>
+      <sensor object_class="Instrument" object_id="ID033">
+        <manufacturer>H1mJeW-GZv</manufacturer>
+        <model>xt7oAglKbj</model>
+        <serial>j_zPc</serial>
+        <description>lQ20x</description>
+        <accuracy units="gTXo-3">-295435481.565</accuracy>
+        <precision units="ZrP8">-1507872621.091</precision>
+        <calibration>
+          <description>wUv9k</description>
+        </calibration>
+      </sensor>
+      <sensor_location>qE1FVQ</sensor_location>
+      <comments>nX</comments>
+    </atm_pressure_measurement>
+
+    <atm_co2 measured="false">
+      <location>i569</location>
+      <height units="meters"/>
+      <drying_method/>
+      <measurement_interval>R5T</measurement_interval>
+    </atm_co2>
+
+    <xco2_pco2_calculation_method>CwoR-</xco2_pco2_calculation_method>
+    <pco2_fco2_calculation_method>pE_.s8CTb-</pco2_fco2_calculation_method>
+
+
+
+   <calculated>
+     <sampling type="continuous"/>
+     <calculation>
+       <calculation_method>
+         <reference></reference>
+         <description>ViM6c77</description> # It was a comment previously. 
+       </calculation_method>
+      </calculation>
+    </calculated>
+
+
+
+  </variable>
+  <!-- 
+       **** NOT INCLUDED: co2_reported, biological, model, physiological_response, sediment, and social variables
+       until they have more specific fields identified.
+  -->
+</variables_by_type>

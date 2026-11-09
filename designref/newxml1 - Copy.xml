@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset_metadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://ncei.noaa.gov/ocads/v4.9" xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.9 https://ncei.noaa.gov/ocads/v4.9/schema/elements.xsd" metadata_standard="Ocean Carbon Metadata" metadata_version="v4.9">
+  <document_metadata>
+    <document_date>2026-07-16</document_date>
+  </document_metadata>
+  <dataset_data_date/>
+  <dataset_metadata_date/>
+  <doi>10.25921/8bs1-0q97</doi>
+  <accn>0242068</accn>
+  <NCEI_local>
+    <dates>
+      <data_revision_date/>
+      <metadata_last_update>2025-04-04</metadata_last_update>
+    </dates>
+    <links>
+      <link_landing>https://www.ncei.noaa.gov/archive/accession/0242068</link_landing>
+      <link_download>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/0242068/</link_download>
+      <link_img>https://www.ncei.noaa.gov/access/metadata/landing-page/bin/gfx?id=gov.noaa.nodc:0242068</link_img>
+    </links>
+    <version_history/>
+  </NCEI_local>
+  <image>/Images/nceilogo-banner.png</image>
+  <expocodes>
+    <expocode>32KZ20060517</expocode>
+  </expocodes>
+  <cruise_ids>
+    <cruise_id>CapeHatteras-2006, UGA Coastal Cruise</cruise_id>
+  </cruise_ids>
+  <data_submitter object_class="Person" object_id="DS001">
+    <role>Data Submitter</role>
+  </data_submitter>
+  <cited_authors>
+    <author object_class="Person" object_id="INV 001">
+      <role>Author</role>
+    </author>
+    <author object_class="Person" object_id="INV003">
+      <role>Author</role>
+    </author>
+  </cited_authors>
+  <dataset_title>Partial pressure of carbon dioxide, water temperature, salinity and other variables collected from surface underway observations from R/V Cape Hatteras AOML_SOOP_CO2, CapeHatteras-2006, UGA Coastal Cruise (EXPOCODE 32KZ20060517) in the Atlantic Ocean from 2006-05-17 to 2006-05-27 (NCEI Accession 0242068)</dataset_title>
+  <dataset_description>This dataset includes surface underway, chemical, meteorological and physical data collected from R/V Cape Hatteras AOML_SOOP_CO2, CapeHatteras-2006, UGA Coastal Cruise (EXPOCODE 32KZ20060517) in the Atlantic Ocean from 2006-05-17 to 2006-05-27. These data include air-sea difference of partial pressure of carbon dioxide (pCO2), pCO2 in atmosphere, pCO2 in water, barometric pressure, sea surface salinity and water temperature. The instruments used to collect these data include barometric pressure sensor, Equilibrator-IR or CRDS or GC for autonomous carbon dioxide measurement and thermosalinographs. The Global Coastal Carbon Data Project data includes the bottle (discrete) and surface (underway) carbon-related measurements from coastal research cruises, the data from time series cruises and coastal moorings. The coastal regions data are very important for the understanding of carbon cycle on the continental margins.</dataset_description>
+  <data_license type=""/>
+  <dataset_type>Individual Data Collection</dataset_type>
+  <dataset_data_type>Natural</dataset_data_type>
+  <mcdr>false</mcdr>
+  <data_coverage>
+    <temporal_extents>
+      <start_date>2006-05-17</start_date>
+      <end_date>2006-05-27</end_date>
+    </temporal_extents>
+    <geospatial_extents>
+      <bounds>
+        <western_bound>-81.309</western_bound>
+        <eastern_bound>-76.682</eastern_bound>
+        <northern_bound>34.639</northern_bound>
+        <southern_bound>27.785</southern_bound>
+      </bounds>
+    </geospatial_extents>
+  </data_coverage>
+  <geographic_names>
+    <name>
+      <term>North Atlantic Ocean</term>
+    </name>
+  </geographic_names>
+  <sections>
+    <section>AOML_SOOP_CO2</section>
+  </sections>
+  <platforms>
+    <platform>
+      <type>Research Ship</type>
+      <name>R/V Cape Hatteras</name>
+      <identifier type="ICES">32KZ</identifier>
+      <owner>Duke / U. North Carolina</owner>
+      <country>
+        <term>UNITED STATES</term>
+      </country>
+    </platform>
+  </platforms>
+  <funding>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA</name>
+      </funding_agency>
+      <project_title>NOAA Climate Program Office; NOAA Ocean Acidification Program</project_title>
+    </funding_source>
+  </funding>
+  <publications>
+    <publication>
+      <description>Pierrot, Denis; Wanninkhof, Rik; Sullivan, Kevin F. (2021). Partial pressure of carbon dioxide, water temperature, salinity and other variables collected from surface underway observations from R/V Cape Hatteras AOML_SOOP_CO2, CapeHatteras-2006, UGA Coastal Cruise (EXPOCODE 32KZ20060517) in the Atlantic Ocean from 2006-05-17 to 2006-05-27 (NCEI Accession 0242068). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.25921/8bs1-0q97. Accessed [date].</description>
+    </publication>
+    <publication>
+      <description>Pierrot, D., Neill, C., Sullivan, K., Castle, R., Wanninkhof, R., Lüger, H., Johannessen, T., Olsen, A., Feely, R. A., &amp; Cosca, C. E. (2009). Recommendations for autonomous underway pCO2 measuring systems and data-reduction routines. Deep Sea Research Part II: Topical Studies in Oceanography, 56(8-10), 512-522. https://doi.org/10.1016/j.dsr2.2008.12.005</description>
+    </publication>
+  </publications>
+  <related_datasets>
+    <dataset>
+      <reference>
+        <link>https://www.ncei.noaa.gov/access/ocean-carbon-acidification-data-system/oceans/Coastal/Walton_Smith.html</link>
+        <name>R/V Walton Smith, R/V Cape Hatteras, R/V Savannah Coastal Florida Cruises</name>
+      </reference>
+    </dataset>
+  </related_datasets>
+  <supplemental_information/>
+  <keywords>
+    <keyword>Coastal Cruises</keyword>
+    <keyword>OA Cruises</keyword>
+  </keywords>
+  <variables>
+    <variable object_class="Variable" object_id="VAR001" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>xCO2_EQU_ppm</term>
+        <term>Mole fraction of CO2 in the equilibrator headspace (dry) at equilibrator temperature (ppm)</term>
+      </standard_name>
+      <dataset_variable_name>xCO2_EQU_ppm</dataset_variable_name>
+      <units>ppm</units>
+      <additional_information>Depth of Seawater Intake: 1.5 meters Location of Seawater Intake: Bow Equilibrator Type: Spray head above dynamic pool, no thermal jacket Equilibrator Volume: 0.95 L (0.4 L water, 0.55 L headspace) Water Flow Rate: 1.5 - 2.0 L/min Headspace Gas Flow Rate: 70 - 150 ml/min Vented: Yes Drying Method for CO2 in Water: Gas stream passes through a thermoelectric condenser (~5 °C) and then through a Perma Pure (Nafion) dryer before reaching the analyzer (90% dry). Additional Information: Primary equilibrator is vented through a secondary equilibrator. The system is a CCN-Gen2 system. Measurement Method: IR Manufacturer: LI-COR Model: 6262 Frequency: Every 140 seconds, except during calibration Resolution Water: ± 0.01 μatm in fCO2_SW Uncertainty Water: ± 2 μatm in fCO2_SW Resolution Air: ± 0.01 μatm in fCO2_ATM Uncertainty Air: ± 0.5 μatm in fCO2_ATM Manufacturer of Calibration Gas: Std 1: CA04563, 192.34 ppm, owned by ESRL, used every ~2.1 hours. Std 2: CA03880, 318.94 ppm, owned by AOML, used every ~2.1 hours. Std 3: CA03910, 372.81 ppm, owned by ESRL, used every ~2.1 hours. Std 4: CA03758, 514.24 ppm, owned by ESRL, used every ~2.1 hours. Number of Non Zero Gas Standards: 4 CO2 Sensor Calibration: The analyzer is calibrated every ~2.1 hours using field standards that were calibrated with primary standards at AOML that are directly traceable to the WMO scale (CO2_X2007).</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+      <analysis>
+        <method>
+          <reference>
+            <description>Pierrot, D., C. Neil, K. Sullivan, R. Castle, R. Wanninkhof, H. Lüger, T. Johannessen, A. Olsen, R. A. Feely, and C. E. Cosca (2009), Recommendations for autonomous underway pCO2 measuring systems and data reduction routines, Deep-Sea Res II, 56, 512-522</description>
+          </reference>
+        </method>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR002" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>xCO2_ATM_ppm</term>
+        <term>Mole fraction of CO2 measured in dry outside air (ppm)</term>
+      </standard_name>
+      <dataset_variable_name>xCO2_ATM_ppm</dataset_variable_name>
+      <units>ppm</units>
+      <additional_information>5 readings in a group every 2.1 hours Location and Height: On mast above the bridge at ~13 meters above the sea surface Drying Method: Gas stream passes through a thermoelectric condenser (~5 °C) and then through a Perma Pure (Nafion) dryer before reaching the analyzer (90% dry).</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR003" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Partial pressure (or fugacity) of carbon dioxide - atmosphere</term>
+        <term>Mole fraction of CO2 in outside air associated with each water analysis. These values are interpolated between the bracketing averaged good xCO2_ATM analyses (ppm)</term>
+      </standard_name>
+      <dataset_variable_name>xCO2_ATM_interpolated_ppm</dataset_variable_name>
+      <units>Mole fraction of CO2 in outside air associated with each water analysis. These values are interpolated between the bracketing averaged good xCO2_ATM analyses (ppm)</units>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR004" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>PRES_EQU_hPa</term>
+      </standard_name>
+      <dataset_variable_name>PRES_EQU_hPa</dataset_variable_name>
+      <units>Barometric pressure in the equilibrator headspace (hPa)</units>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR005" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>BAROMETRIC PRESSURE</term>
+        <term>PRES_ATM@SSP_hPa</term>
+      </standard_name>
+      <dataset_variable_name>PRES_ATM@SSP_hPa</dataset_variable_name>
+      <units>Barometric pressure measured outside, corrected to sea level (hPa)</units>
+      <additional_information>Location: In deck box above winch control shack, ~10 m above sea surface. Normalized to Sea Level: no Manufacturer: Druck Model: RPT350 Accuracy: ± 0.08 (hPa if units not given) Precision: 0.01 (hPa if units not given) Calibration: Factory calibration, hPa Comments: Manufacturer's Resolution is taken as Precision.</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR006" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>TEMP_EQU_C</term>
+      </standard_name>
+      <dataset_variable_name>TEMP_EQU_C</dataset_variable_name>
+      <units>Water temperature in equilibrator (°C)</units>
+      <additional_information>Location: Inserted into equilibrator ~5 cm below water level Manufacturer: Omega Engineering, Inc Model: RTD Probe, IEC/DIN Class A Accuracy: ± 0.15 (°C if units not given) Precision: 0.01 (°C if units not given) Calibration: Factory calibration, degree Celsius Comments: Resolution is taken as Precision.</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR007" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>SEA SURFACE TEMPERATURE</term>
+        <term>SST_C</term>
+      </standard_name>
+      <dataset_variable_name>SST_C</dataset_variable_name>
+      <units>Sea surface temperature (°C)</units>
+      <additional_information>Location: After sea water pump in the forward, port hull Manufacturer: Seabird, Inc. Model: SBE 38 Accuracy: ± 0.001 (°C if units not given) Precision: 0.0003 (°C if units not given) Calibration: Factory calibration, degree Celsius Comments: Manufacturer's Resolution is taken as Precision; Maintained by ship.</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR008" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>SALINITY</term>
+        <term>SAL_permil</term>
+      </standard_name>
+      <dataset_variable_name>SAL_permil</dataset_variable_name>
+      <units>Sea surface salinity on Practical Salinity Scale (o/oo)</units>
+      <additional_information>Location: In the dry lab along with pCO2 system Manufacturer: Seabird Model: SBE 45 Accuracy: ± 0.005 Precision: 0.0002 Calibration: Factory calibration, o/oo psu Comments: Manufacturer's Resolution is taken as Precision</additional_information>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR009" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>fCO2_SW@SST_uatm</term>
+        <term>Fugacity of CO2 in sea water at SST and 100% humidity (μatm)</term>
+      </standard_name>
+      <dataset_variable_name>fCO2_SW@SST_uatm</dataset_variable_name>
+      <units>μatm</units>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR010" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>fCO2_ATM_interpolated_uatm</term>
+        <term>Fugacity of CO2 in air corresponding to the interpolated xCO2 at SST and 100% humidity (μatm)</term>
+      </standard_name>
+      <dataset_variable_name>fCO2_ATM_interpolated_uatm</dataset_variable_name>
+      <units>μatm</units>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR011" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>dfCO2_uatm</term>
+        <term>Sea water fCO2 minus interpolated air fCO2 (μatm)</term>
+      </standard_name>
+      <dataset_variable_name>dfCO2_uatm</dataset_variable_name>
+      <units>μatm</units>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR012" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>WOCE_QC_FLAG</term>
+      </standard_name>
+      <dataset_variable_name>WOCE_QC_FLAG</dataset_variable_name>
+      <units>Quality control flag for fCO2 values (2=good, 3=questionable)</units>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR013" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>QC_SUBFLAG</term>
+      </standard_name>
+      <dataset_variable_name>QC_SUBFLAG</dataset_variable_name>
+      <units>Quality control subflag for fCO2 values, provides explanation when QC flag=3</units>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="discrete"/>
+      </measured>
+    </variable>
+  </variables>
+  <instruments/>
+  <people>
+    <person object_class="Person" object_id="DS001">
+      <name>Kevin F. Sullivan</name>
+      <organization>Rosenstiel School of Marine, Atmospheric, and Earth Science Cooperative Institute for Marine and Atmospheric Studies (CIMAS)</organization>
+      <address>
+        <delivery_point>4301 Rickenbacker Causeway</delivery_point>
+        <city>Miami</city>
+        <administrative_area>FL</administrative_area>
+        <postal_code>33149</postal_code>
+        <country>UNITED STATES</country>
+      </address>
+      <phone>1-305-361-4382</phone>
+      <email>Kevin.Sullivan@noaa.gov</email>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4918</url>
+    </person>
+    <person object_class="Person" object_id="INV 001">
+      <name>Denis Pierrot</name>
+      <organization>NOAA Atlantic Oceanographic and Meteorological Laboratory (AOML)</organization>
+      <address>
+        <delivery_point>4301 Rickenbacker Causeway</delivery_point>
+        <city>Miami</city>
+        <administrative_area>Florida</administrative_area>
+        <postal_code>33149</postal_code>
+        <country>UNITED STATES</country>
+      </address>
+      <phone>1-305-361-4441</phone>
+      <email>denis.pierrot@noaa.gov</email>
+      <identifier type="ORCID">0000-0002-0374-3825</identifier>
+      <role>Investigator</role>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5036</url>
+    </person>
+    <person object_class="Person" >
+      <name>Rik Wanninkhof</name>
+      <organization>NOAA Atlantic Oceanographic and Meteorological Laboratory (AOML)</organization>
+      <address>
+        <delivery_point>4301 Rickenbacker Causeway</delivery_point>
+        <city>Miami</city>
+        <administrative_area>FL</administrative_area>
+        <postal_code>33149-1026</postal_code>
+        <country>UNITED STATES</country>
+      </address>
+      <phone>(305) 361-4379</phone>
+      <email>Rik.Wanninkhof@noaa.gov</email>
+      <identifier type="ORCID">0000-0003-1973-3514</identifier>
+      <role>Investigator</role>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2530</url>
+    </person>
+    <person object_class="Person" object_id="INV003">
+      <name>Kevin F. Sullivan</name>
+      <organization>University of Miami Cooperative Institute for Marine and Atmospheric Studies</organization>
+      <address>
+        <delivery_point>4301 Rickenbacker Causeway</delivery_point>
+        <city>Miami</city>
+        <administrative_area>FL</administrative_area>
+        <postal_code>33149</postal_code>
+        <country>UNITED STATES</country>
+      </address>
+      <phone>1-305-361-4382</phone>
+      <email>Kevin.Sullivan@noaa.gov</email>
+      <role>Investigator</role>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4918</url>
+    </person>
+  </people>
+  <organizations/>
+</dataset_metadata>

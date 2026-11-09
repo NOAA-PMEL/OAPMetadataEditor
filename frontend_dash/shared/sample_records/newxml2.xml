@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset_metadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://ncei.noaa.gov/ocads/v4.9" xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.9 https://ncei.noaa.gov/ocads/v4.9/schema/elements.xsd" metadata_standard="Ocean Carbon Metadata" metadata_version="v4.9">
+  <document_metadata>
+    <document_date>2026-07-16</document_date>
+  </document_metadata>
+  <dataset_data_date/>
+  <dataset_metadata_date/>
+  <doi>10.25921/tggy-x849</doi>
+  <accn>0300467</accn>
+  <NCEI_local>
+    <dates>
+      <data_revision_date/>
+      <metadata_last_update>2025-04-04</metadata_last_update>
+    </dates>
+    <links>
+      <link_landing>https://www.ncei.noaa.gov/archive/accession/0300467</link_landing>
+      <link_download>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/0300467/</link_download>
+      <link_img>https://www.ncei.noaa.gov/access/metadata/landing-page/bin/gfx?id=gov.noaa.nodc:0300467</link_img>
+    </links>
+    <version_history/>
+  </NCEI_local>
+  <image>/Images/nceilogo-banner.png</image>
+  <data_submitter object_class="Person" object_id="DS001">
+    <role>Data Submitter</role>
+  </data_submitter>
+  <cited_authors>
+    <author object_class="Person" object_id="INV001">
+      <role>Author</role>
+    </author>
+  </cited_authors>
+  <dataset_title>Water temperature, salinity, total alkalinity, pH, partial pressure of CO2 (pCO2), and calcite saturation measured using water samples collected at the Mukilteo Research Station located in the Puget Sound, WA from 2018-08-26 to 2019-07-11 (NCEI Accession 0300467)</dataset_title>
+  <dataset_description>This dataset contains the seawater chemistry monthly means with standard deviations measured using water samples collected at the Mukilteo Research Station located in the Puget Sound, WA from 2018-08-26 to 2019-07-11. Water temperature (°C) is from the average of all 4 Durafet pH sensors deployed in the experimental tanks. Salinity data are from periodic measurements taken of all 6 experimental tanks use a hand-held Orion salinity sensor. The ambient and high-CO2 pH values are spectrophotometric pH averages from all treatment tanks. Alkalinity was calculated from the salinity values using the functional relationship in (Trigg et al., 2019). The pCO2 and calcite saturation state values were calculated using the SeaCarb R package (Gattuso et al., 2021) with the spectrophotometric pH and calculated alkalinity values as carbonate system parameter inputs. No spectrophotometric pH or Orion salinity data were recorded for January because a U.S. Government shutdown prevented collection of these data. However, automated pH and salinity sensors operating in the experimental tanks during January indicate that interpolation by averaged data from December and February, is a reasonable approximation.</dataset_description>
+  <data_license type="This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) License." url="https://creativecommons.org/licenses/by/4.0/"/>
+  <dataset_type>Individual Data Collection</dataset_type>
+  <dataset_data_type>Manipulated</dataset_data_type>
+  <mcdr>false</mcdr>
+  <data_coverage>
+    <temporal_extents>
+      <start_date>2018-08-26</start_date>
+      <end_date>2019-07-11</end_date>
+    </temporal_extents>
+    <geospatial_extents>
+      <bounds>
+        <western_bound>-122.296</western_bound>
+        <eastern_bound>-122.296</eastern_bound>
+        <northern_bound>47.95033</northern_bound>
+        <southern_bound>47.95033</southern_bound>
+      </bounds>
+    </geospatial_extents>
+  </data_coverage>
+  <geographic_names>
+    <name>
+      <term>Puget Sound</term>
+    </name>
+  </geographic_names>
+  <platforms>
+    <platform>
+      <name>The Mukilteo Research Station Pier</name>
+    </platform>
+  </platforms>
+  <funding>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA</name>
+      </funding_agency>
+      <project_title>OAP</project_title>
+    </funding_source>
+  </funding>
+  <publications>
+    <publication>
+      <description>McElhany, Paul (2025). Water temperature, salinity, total alkalinity, pH, partial pressure of CO2 (pCO2), and calcite saturation measured using water samples collected at the Mukilteo Research Station located in the Puget Sound, WA from 2018-08-26 to 2019-07-11 (NCEI Accession 0300467). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.25921/tggy-x849. Accessed [date].</description>
+    </publication>
+  </publications>
+  <related_datasets>
+    <dataset>
+      <reference>
+        <link>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/metadata/0300469.html</link>
+        <name>McElhany, Paul (2025). Crab sizes and life stages collected from laboratory experiment using an Nikon SMZ 745 T microscope and Infinity Analyze software from 2018-08-26 to 2019-07-11 (NCEI Accession 0300469). NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.25921/wzxd-re23.</name>
+      </reference>
+    </dataset>
+  </related_datasets>
+  <supplemental_information/>
+  <variables>
+    <variable object_class="Variable" object_id="VAR001" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Partial pressure of carbon dioxide</term>
+      </standard_name>
+      <dataset_variable_name>pCO2</dataset_variable_name>
+      <units>μatm</units>
+      <observation_type>Calculated</observation_type>
+      <additional_information>[Duration/Method] The pCO2 and calcite saturation state values were calculated using the SeaCarb R package (Gattuso et al., 2021) with the spectrophotometric pH and calculated alkalinity values as carbonate system parameter inputs.</additional_information>
+      <measurement_researcher object_class="Person" object_id="INV001">
+        <role>Measurement Researcher</role>
+      </measurement_researcher>
+      <measured>
+        <sampling type="continuous"/>
+      </measured>
+      <analysis>
+        <method>
+          <reference>
+            <description>Gattuso et al., 2021</description>
+          </reference>
+        </method>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR002" xsi:type="pH_measured">
+      <standard_name>
+        <term>pH (total scale)</term>
+      </standard_name>
+      <dataset_variable_name>pH</dataset_variable_name>
+      <units>N/A</units>
+      <observation_type>Measurements</observation_type>
+      <additional_information>The ambient and high-CO2 pH values are spectrophotometric pH averages from all treatment tanks.</additional_information>
+      <additional_information>[Measured field] Measured</additional_information>
+      <measurement_researcher object_class="Person" object_id="INV001">
+        <role>Measurement Researcher</role>
+      </measurement_researcher>
+    </variable>
+    <variable object_class="Variable" object_id="VAR003" xsi:type="TA_measured">
+      <standard_name>
+        <term>Total alkalinity</term>
+      </standard_name>
+      <dataset_variable_name>TA</dataset_variable_name>
+      <units>μmol/kg</units>
+      <observation_type>Calculated</observation_type>
+      <additional_information>Alkalinity was calculated from the salinity values using the functional relationship in (Trigg et al., 2019).</additional_information>
+      <measurement_researcher object_class="Person" object_id="INV001">
+        <role>Measurement Researcher</role>
+      </measurement_researcher>
+      <analysis>
+        <method>
+          <reference>
+            <description>Trigg et al., 2019</description>
+          </reference>
+        </method>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR004" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Water temperature</term>
+      </standard_name>
+      <dataset_variable_name>temperature</dataset_variable_name>
+      <units>nmol/kg</units>
+      <observation_type>Measurements</observation_type>
+      <additional_information>Water temperature (°C) is from the average of all 4 Durafet pH sensors deployed in the experimental tanks. Salinity data are from periodic measurements taken of all 6 experimental tanks use a hand-held Orion salinity sensor.</additional_information>
+      <additional_information>[Measured field] measured</additional_information>
+      <measurement_researcher object_class="Person" object_id="INV001">
+        <role>Measurement Researcher</role>
+      </measurement_researcher>
+    </variable>
+  </variables>
+  <instruments/>
+  <people>
+    <person object_class="Person" object_id="DS001">
+      <name>Danielle Perez</name>
+      <organization>NOAA Northwest Fisheries Science Center (NMFS/NWFSC)</organization>
+      <address>
+        <delivery_point>2725 Montlake Boulevard East</delivery_point>
+        <city>Seattle</city>
+        <administrative_area>WA</administrative_area>
+        <postal_code>98112</postal_code>
+        <country>UNITED STATES</country>
+      </address>
+      <phone>206-860-3200</phone>
+      <email>danielle.perez@noaa.gov</email>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5662</url>
+    </person>
+    <person object_class="Person" object_id="INV001">
+      <name>Paul McElhany</name>
+      <organization>NOAA Fisheries, Northwest Fisheries Science Center</organization>
+      <email>paul.mcelhany@noaa.gov</email>
+      <role>Investigator</role>
+    </person>
+  </people>
+  <organizations/>
+</dataset_metadata>

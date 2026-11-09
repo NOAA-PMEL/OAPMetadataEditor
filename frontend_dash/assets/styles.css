@@ -1,0 +1,1547 @@
+:root {
+  --navy-900: #06162b;   /* app header */
+  --navy-800: #0d2440;   /* section tab bar */
+  --navy-700: #1c4274;
+  --blue-600: #1a64b3;
+  --blue-500: #2491ff;
+  --blue-100: #e8f0fb;
+  --amber-600: #c05600;
+  --ink: #1b1b1b;
+  --ink-soft: #4b5563;
+  --surface: #e9edf3;
+  --card: #fbfcfd;        /* matte white */
+  --border: #dfe1e2;
+  --border-soft: #e9ecf1;
+
+  --header-h: 3.4rem;
+  --shell-tabs-h: 3.25rem;
+  --footer-h: 4.25rem;
+
+  /* Shared page container width. One value for the three top-level shells that
+     centre their content (header inner, tab-bar inner, main inner) so the nav
+     bar, the "Save" button and the page content keep sharing one
+     left and right edge. ~32px gutters until the 1800px cap is reached. */
+  --page-width: min(100% - 4rem, 1800px);
+}
+
+html, body, #react-entry-point, ._dash-app-content, .app-shell {
+  margin: 0;
+  background: var(--surface);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+/* Lock the viewport: the page itself never scrolls. The navy header + section
+   tabs stay fixed; only .shell-main (the form shell) scrolls. */
+html, body { height: 100%; overflow: hidden; }
+#react-entry-point, ._dash-app-content { height: 100%; }
+.app-shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+* { box-sizing: border-box; }
+
+pre { white-space: pre-wrap; word-break: break-word; }
+
+/* ============================ App header ================================= */
+.app-header {
+  background: var(--navy-900);
+  color: #fff;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 120;
+}
+/* Three columns (logo | centered title | dataset+avatar), the outer two equal
+   (1fr) so the middle, content-sized column always sits at the true visual
+   center of the header regardless of how wide the left/right content is. */
+.app-header__inner {
+  width: var(--page-width);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.55rem 1.25rem;
+}
+.app-header__brand { display: flex; align-items: center; gap: 0.7rem; }
+.app-header__logo {
+  display: block;
+  height: 2.4rem;
+  width: auto;
+  object-fit: contain;
+}
+.app-header__title-wrap { min-width: 0; text-align: center; }
+.app-header__title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-header__right { display: flex; align-items: center; gap: 1rem; justify-self: end; }
+.app-header__dataset { display: flex; flex-direction: row; align-items: center; gap: 0.5rem; }
+.app-header__dataset-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #9fb6d4;
+}
+.app-header__dataset-select {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.35rem;
+  padding: 0.3rem 1.8rem 0.3rem 0.6rem;
+  font-size: 0.82rem;
+  max-width: 14rem;
+  /* A long dataset title/filename stays on one line and ellipsises at whatever
+     width is available; the control's own size never changes. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, #cfe0f5 50%),
+    linear-gradient(135deg, #cfe0f5 50%, transparent 50%);
+  background-position: right 0.85rem center, right 0.6rem center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.app-header__dataset-select option { color: #1b1b1b; }
+/* The selector is a dmc.Select (an html.Select cannot report its value to a
+   callback, and that value is what requests a dataset switch). The rule above is
+   applied to the DMC input through `classNames`, so the header keeps the exact
+   appearance the native control had; these few overrides cover what DMC draws
+   differently. */
+.app-header__dataset-select-root { width: 14rem; }
+.app-header__dataset-select-root .app-header__dataset-select {
+  /* DMC renders its own chevron, so the painted native-select arrow goes. */
+  background-image: none;
+  min-height: 1.85rem;
+  height: 1.85rem;
+  line-height: 1.85rem;
+  padding: 0 1.9rem 0 0.6rem;
+}
+/* Disabled only for the moment a switch is in flight: keep the normal header
+   appearance so the bar does not flicker grey, and let the cursor say it. */
+.app-header__dataset-select-root .app-header__dataset-select:disabled,
+.app-header__dataset-select-root .app-header__dataset-select[data-disabled] {
+  opacity: 1;
+  color: #fff;
+  cursor: default;
+}
+.app-header__dataset-select-root .mantine-Select-section { color: #cfe0f5; }
+/* Dropdown options stay on ONE line. The label string is already shortened in
+   Python (dataset_state.truncate_label), because option styling cannot be relied
+   on across renderers; this only keeps a near-limit label from wrapping. */
+.app-header__dataset-option {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The dataset-switch progress dialog: a compact ring loader plus a label, with
+   no title row and no close button (layout._switch_modal). */
+.dataset-switch-modal .mantine-Modal-body { padding: 1.4rem 1.5rem; }
+
+/* Modal titles use the heading font (Mantine's Modal title is not a themed
+   heading, so theme.headings does not reach it). */
+.mantine-Modal-title { font-family: var(--font-heading); font-weight: 400; }
+.app-header__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--blue-600);
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-left: 0.25rem;
+}
+
+/* Generic app buttons (header + footer) */
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  border-radius: 0.35rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.app-btn__icon { display: inline-flex; }
+.app-btn--primary { background: var(--blue-600); color: #fff; }
+.app-btn--primary:hover { background: #14538f; }
+/* The tab bar's one "Save": green, and ONLY this button (the primary blue is
+   unchanged everywhere else). */
+.app-btn--save { background: #15803d; color: #fff; }
+.app-btn--save:hover:not(:disabled) { background: #166534; }
+.app-btn--save:focus-visible {
+  outline: 3px solid #86efac;
+  outline-offset: 2px;
+}
+/* Secondary/outlined variant used in the navy header (the Import button): it sits
+   on the dark bar, so it borrows the dataset select's translucent-white
+   treatment rather than a light-surface outline. */
+.app-btn--header-outline {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.34);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+}
+.app-btn--header-outline:hover { background: rgba(255, 255, 255, 0.18); }
+.app-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.app-btn:focus-visible,
+.app-header__dataset-select:focus-visible {
+  outline: 0.2rem solid #f9c642;
+  outline-offset: 1px;
+}
+
+/* ============================ Section tabs =============================== */
+.shell-tabs {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 110;
+  background: var(--navy-800);
+  border-bottom: 1px solid #07182f;
+  overflow-x: auto;
+}
+/* Tab bar row: the tabs on the left, "Save" pinned right (directly
+   under the header's Preview XML button). Padding matches the header so the
+   right edges line up. */
+.shell-tabs__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 1.25rem;   /* keeps the tab row aligned with .shell-main__inner */
+}
+.shell-tabs__list {
+  display: flex;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell-tab-save {
+  flex: 0 0 auto;
+  margin: 0.35rem 0;
+  align-self: center;
+}
+.shell-tab {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: #c7d6ea;
+  padding: 0.8rem 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shell-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.shell-tab__icon { display: inline-flex; font-size: 1.1rem; line-height: 1; }
+.shell-tab.is-active { color: #fff; border-bottom-color: var(--blue-500); }
+.shell-tab:focus-visible { outline: 0.2rem solid #f9c642; outline-offset: -0.2rem; }
+
+/* ============================ Main + workspace ========================== */
+.shell-main {
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;   /* the page never scrolls; only the editor column does */
+}
+/* The dynamic content wrappers (section router + variables/citation containers)
+   must pass the fixed height straight through to .shell-main__inner. */
+#section-content, #variables-content, #citation-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* Fixed-height frame: the section header + the left rail stay put; only the
+   right editor column (.editor-scroll) scrolls. */
+.shell-main__inner {
+  width: var(--page-width);
+  margin: 0 auto;
+  /* Top 1.5rem: the heading already begins ~24px below the tab bar. Horizontal
+     1.25rem so the content shares an edge with .shell-tabs__inner. Bottom 1rem
+     to recover outer space. */
+  padding: 1.5rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 15/85 workspace split (Investigators, Dataset Information, Variables, Special
+   Sections and Overview: every tab built on .workspace-split): a left rail (item
+   list card + persistent Sections nav) and a wide, dominant editor shell. The
+   rail is sticky so the list + section nav stay in view while the editor
+   scrolls. */
+.workspace-split {
+  display: grid;
+  /* 15/85 of the width left after the gap. No rail floor: both tracks may
+     shrink, and narrow screens stack (see the 62rem media query below). */
+  grid-template-columns: minmax(0, 15fr) minmax(0, 85fr);
+  grid-template-rows: minmax(0, 1fr);   /* the single row fills the frame */
+  gap: 1.25rem;
+  flex: 1 1 auto;                        /* take the height under the header */
+  min-height: 0;
+}
+
+/* Left rail: People list card pinned at the top, Sections nav frozen at the
+   BOTTOM of the shell frame. The rail itself never scrolls; the people-pane caps
+   its own height via an internal scroll (~3 people) so the list and the nav never
+   merge into one rail-level scroll. */
+.left-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;       /* no floor: the 15fr track decides the width */
+  min-height: 0;
+  overflow: hidden;
+}
+/* Sits directly below the People card (its original place) and stays frozen
+   there; the people-pane caps its own height (internal scroll ~3 people) so it
+   never pushes the nav down. */
+.left-rail__nav { display: block; flex: 0 0 auto; }
+
+/* The right editor column: a fixed-height flex column whose inner .editor-scroll
+   is the ONLY thing that scrolls. (.editor-pane stays non-scrolling so the
+   floating "Editing: <name>" bar isn't clipped by the scroll box.) */
+.editor-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.editor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 0.35rem;   /* keep card shadows / focus rings off the scrollbar */
+}
+
+/* Narrow screens: drop the two-pane fixed frame and fall back to normal page
+   scroll (columns stack). */
+@media (max-width: 62rem) {
+  .shell-main { display: block; overflow-y: auto; }
+  #section-content, #variables-content, #citation-content { display: block; }
+  /* Small screens keep edge-to-edge shells: the wide-screen
+     gutters in --page-width are not forced down here. */
+  .app-header__inner, .shell-tabs__inner, .shell-main__inner { width: 100%; }
+  .shell-main__inner { display: block; overflow: visible; }
+  .workspace-split { display: grid; grid-template-columns: 1fr; grid-template-rows: none; }
+  .left-rail { overflow: visible; min-width: 0; max-width: none; }
+  .editor-pane { display: block; }
+  .editor-scroll { overflow: visible; padding-right: 0; }
+  .editor-pane__head { position: static; }
+  /* Citation: drop the 80%/20% row split + nav height cap so it stacks + grows. */
+  .citation-workspace { grid-template-rows: none; }
+  .citation-workspace .section-nav-card { height: auto; }
+}
+
+/* ============================ Step-card nav ============================= */
+.stepnav__head { margin-bottom: 1rem; }
+.stepnav__title { margin: 0; font-family: var(--font-heading); font-size: 1.2rem; font-weight: 400; color: var(--ink); }
+.stepnav__sub { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--ink-soft); }
+.stepnav__list { list-style: none; margin: 0.85rem 0 0; padding: 0; }
+.stepcard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.45rem;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.stepcard:hover { background: #f2f5fa; }
+.stepcard__body { display: flex; flex-direction: column; gap: 0.05rem; }
+.stepcard__label { font-size: 0.9rem; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.stepcard__num { color: var(--ink-soft); font-weight: 700; }
+.stepcard.is-active { border-left-color: var(--blue-600); background: var(--blue-100); }
+.stepcard:focus-visible { outline: 0.2rem solid #f9c642; outline-offset: 1px; }
+
+/* Sections nav as a white card in the left rail (populated + disabled states). */
+.section-nav-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  box-shadow: 0 1px 2px rgba(16, 42, 76, 0.05);
+  padding: 0.95rem 1rem 1rem;
+}
+.section-nav-card .stepnav__head { margin-bottom: 0.6rem; }
+.section-nav-card .stepnav__title { font-size: 1rem; }
+.section-nav-card .stepnav__list { margin-top: 0.7rem; }
+.section-nav-card__helper { margin: 0.7rem 0 0; color: var(--ink-soft); font-size: 0.8rem; }
+
+/* ============================ Content cards ============================= */
+.workspace__content { min-width: 0; }
+
+/* ===== Dataset Information: nav extended to match =======
+   The same dynamic-scroll shell as Investigators, except the right editor column
+   ("shell") stops 10% short of the frame bottom and the left "Sections" card
+   stretches down so BOTH columns end on the same line. Both columns are capped
+   at 90% of the workspace height and top-aligned; the nav card fills its rail so
+   its bottom meets the shell's.
+   Scoped to `.citation-workspace`; the narrow-screen media query resets these.
+
+   Implementation: give the grid an extra empty bottom row (9fr : 1fr = 90% : 10%).
+   Both columns auto-place into the top row and STRETCH to fill it (default
+   align-items), so they end at the same 90% line; the 1fr row is a dead 10%
+   spacer. fr tracks resolve against the grid's definite height, so this is more
+   robust than a percentage height on the items. */
+.citation-workspace { grid-template-rows: minmax(0, 9.5fr) minmax(0, 0.5fr); }
+.citation-workspace .section-nav-card { height: 100%; }   /* fill the rail → nav bottom meets the shell's */
+
+/* Dataset Information keeps its slightly taller nav card padding; the compact
+   horizontal padding and nav typography are shared (see "Compact rail" below). */
+.citation-workspace .section-nav-card { padding-top: 1rem; padding-bottom: 1.05rem; }
+
+/* The nav card leaves empty space below its short section list, so
+   the cards read as top-half only. Nudge ONLY the section list down 5% of the
+   nav height so it sits nearer the middle, while the "Sections" heading + subhead
+   stay pinned at the top. A percentage flex-basis in a column flex resolves
+   against the container's height (definite here, since the card is height:100% of
+   the 9fr grid row), so the spacer is a true 5%-of-height shift. The ::before
+   spacer is generated as the first flex child; pulling the head to order:-1 puts
+   it above the spacer, leaving the spacer between the head and the list. */
+.citation-workspace .section-nav-card { display: flex; flex-direction: column; }
+.citation-workspace .section-nav-card::before { content: ""; flex: 0 0 5%; }
+.citation-workspace .section-nav-card .stepnav__head { order: -1; }
+
+/* ===== Compact rail (every .workspace-split tab) =========================
+   The narrow 15% rail's nav: the approved Dataset Information sizes, shared.
+   Less horizontal padding so labels get the width; labels wrap, nothing is
+   truncated or hidden. Tab blocks further down still refine their own lists
+   (Variables keeps its denser, internally scrolling step list). */
+.workspace-split .people-pane { padding-inline: 0.6rem; }
+.workspace-split .section-nav-card { padding-inline: 0.6rem; }
+.workspace-split .section-nav-card .stepnav__title { font-size: 1.05rem; }
+.workspace-split .section-nav-card .stepnav__sub { font-size: 0.86rem; }
+.workspace-split .section-nav-card__helper { font-size: calc(0.84rem - 1px); }
+.workspace-split .stepcard { padding: 0.63rem 0.45rem; gap: 0.63rem; }
+.workspace-split .stepcard__body { min-width: 0; }
+.workspace-split .stepcard__label { font-size: calc(0.945rem - 1px); overflow-wrap: break-word; }
+
+/* ===== Main-column typography (every .workspace-split tab) ===============
+   The right-hand editing/review column's text, exactly 2px larger than its
+   baseline. Applied once at each element that OWNS a font size (no blanket
+   descendant rule, so nothing compounds). Mantine components read their size
+   from CSS variables they set inline per component, so these add the increment
+   to that same variable rather than guessing a new baseline. Portalled
+   dropdowns, modals and help tooltips render outside .editor-pane and are
+   unaffected; so are the left rail, the page header and its subtitle. */
+.workspace-split { --editor-form-font-increment: 2px; }
+.workspace-split .editor-pane .editor-card__crumb {
+  font-size: calc(0.72rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .editor-card__title {
+  font-size: calc(1.12rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .editor-card__required {
+  font-size: calc(0.64rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .editor-card__intro {
+  font-size: calc(0.82rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .card-sub__title {
+  font-size: calc(0.95rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .card-sub__help {
+  font-size: calc(0.8rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .nested-group__title {
+  font-size: calc(0.86rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .nested-group__help {
+  font-size: calc(0.78rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .value-unit__fixed {
+  font-size: calc(0.8125rem + var(--editor-form-font-increment));
+}
+/* Empty states ("No person selected" and the like). */
+.workspace-split .editor-pane .empty-editor__title {
+  font-size: calc(1.35rem + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .empty-editor__help {
+  font-size: calc(0.9rem + var(--editor-form-font-increment));
+}
+/* Field labels (the required asterisk inherits from the label). */
+.workspace-split .editor-pane .mantine-InputWrapper-label {
+  font-size: calc(var(--input-label-size, var(--mantine-font-size-sm)) + var(--editor-form-font-increment));
+}
+/* Validation messages. */
+.workspace-split .editor-pane .mantine-InputWrapper-error {
+  font-size: calc(
+    var(--input-error-size, calc(var(--mantine-font-size-sm) - calc(0.125rem * var(--mantine-scale))))
+    + var(--editor-form-font-increment)
+  );
+}
+/* Any description line still rendered inline. */
+.workspace-split .editor-pane .mantine-InputWrapper-description {
+  font-size: calc(
+    var(--input-description-size, calc(var(--mantine-font-size-sm) - calc(0.125rem * var(--mantine-scale))))
+    + var(--editor-form-font-increment)
+  );
+}
+/* Input, textarea and select value text (and their placeholders). */
+.workspace-split .editor-pane .mantine-Input-input {
+  font-size: calc(var(--input-fz, var(--mantine-font-size-sm)) + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .mantine-Checkbox-label {
+  font-size: calc(var(--mantine-font-size-sm) + var(--editor-form-font-increment));
+}
+/* Investigators' role chips. */
+.workspace-split .editor-pane .mantine-Chip-label {
+  font-size: calc(var(--chip-fz, var(--mantine-font-size-sm)) + var(--editor-form-font-increment));
+}
+/* The row of role chips, spaced clear of the "Roles" heading above and the
+   first dataset-contact field below. Scoped to the editor so it wins over any
+   Mantine Group spacing. */
+.investigators-workspace .editor-pane .roles-chips {
+  margin-top: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+/* Row "Add" buttons, form footers, "Edit section" and other actions. */
+.workspace-split .editor-pane .mantine-Button-root {
+  font-size: calc(var(--button-fz, var(--mantine-font-size-sm)) + var(--editor-form-font-increment));
+}
+/* Mantine Text (card headers, Overview review rows, notes) and badges. Each
+   Text sets its own size, so a Text inside another element never compounds. */
+.workspace-split .editor-pane .mantine-Text-root {
+  font-size: calc(var(--text-fz, var(--mantine-font-size-md)) + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .mantine-Badge-root {
+  font-size: calc(var(--badge-fz, var(--mantine-font-size-xs)) + var(--editor-form-font-increment));
+}
+.workspace-split .editor-pane .mantine-Alert-title,
+.workspace-split .editor-pane .mantine-Alert-message {
+  font-size: calc(var(--mantine-font-size-sm) + var(--editor-form-font-increment));
+}
+
+.editor-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  box-shadow: 0 1px 2px rgba(16, 42, 76, 0.05);
+  padding: 0.95rem 1.1rem 1.05rem;
+  margin-bottom: 0.85rem;
+  scroll-margin-top: 1rem;
+}
+.editor-card__head {
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.editor-card.is-collapsed { padding-bottom: 0.85rem; }
+.editor-card.is-collapsed .editor-card__head { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+.editor-card.is-collapsed .editor-card__body { display: none; }
+.editor-card__crumb { margin: 0 0 0.15rem; font-size: 0.72rem; color: #8a93a1; }
+.editor-card__title { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--ink); }
+.editor-card__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.editor-card__title-text { flex: 0 1 auto; font-family: var(--font-heading); font-weight: 400; }
+.editor-card__required {
+  flex: 0 0 auto;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--amber-600);
+  background: #fff4e6;
+  border: 1px solid #f0c79a;
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+}
+.editor-card__chevron {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--ink-soft);
+  transition: transform 0.2s ease;
+}
+.editor-card.is-collapsed .editor-card__chevron { transform: rotate(-90deg); }
+.editor-card__intro { margin: 0 0 0.85rem; color: var(--ink-soft); font-size: 0.82rem; }
+
+/* Numbered sub-sections within a card */
+.card-sub { margin-bottom: 1rem; }
+.card-sub:last-child { margin-bottom: 0; }
+.card-sub__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.card-sub__help { margin: -0.25rem 0 0.6rem; color: var(--ink-soft); font-size: 0.8rem; }
+
+/* Responsive multi-column field layout. */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.5rem 1.25rem;
+  align-items: start;
+}
+.field { min-width: 0; }
+.field--full { grid-column: 1 / -1; }
+
+/* A value + unit pair (e.g. <accuracy units="uatm">2</accuracy>) inside ONE
+   ordinary field cell, so the grid column count, gutters and baseline alignment
+   are unchanged. The unit column is narrow and the pair bottom-aligns, which
+   keeps both inputs on the same line as every neighbouring field. */
+.value-unit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 0.45fr);
+  gap: 0.5rem;
+  align-items: end;
+  min-width: 0;
+}
+.value-unit__fixed {
+  padding-bottom: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Nested groups (deeper than a sub-section) get a light inset rule. */
+.nested-group {
+  grid-column: 1 / -1;
+  margin: 0.15rem 0 0;
+  padding: 0.45rem 0 0.15rem 0.85rem;
+  border-left: 3px solid var(--border);
+}
+.nested-group__title { font-weight: 700; font-size: 0.86rem; margin: 0 0 0.5rem; color: var(--ink); }
+.nested-group__help { margin: -0.3rem 0 0.5rem; color: var(--ink-soft); font-size: 0.78rem; }
+
+/* Tooltip-mode help (opt-in per tab; Investigators, Dataset Information,
+   Variables and Special Sections): a "?" trigger
+   beside a label or title instead of help text beneath it. The text lives in a
+   portalled Mantine Tooltip, so it never takes part in layout and is not clipped
+   by cards or scroll boxes. Every rule below is scoped to these classes. */
+.help-tip { display: inline-flex; align-items: center; flex: 0 0 auto; position: relative; top: 2px; }
+.help-tip__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  line-height: 1;
+  cursor: pointer;
+}
+.help-tip__trigger:hover { color: var(--blue-600); }
+.help-tip__trigger:focus-visible { outline: 2px solid var(--blue-500); outline-offset: 1px; }
+/* A field label: text, then the required asterisk, then the trigger. */
+.field-label--help { display: inline-flex; align-items: center; flex-wrap: wrap; }
+.field-label--help .field-label__content { display: contents; }
+.field-label--help .help-tip { order: 1; margin-left: 0.3rem; }
+.field-label--help .mantine-InputWrapper-required { margin-left: 0.25em; }
+/* A group or array title (sub-section titles are already a flex row). Its
+   larger bold text needs the icon 1px lower than beside a field label. */
+.nested-group__title.has-help-tip { display: flex; align-items: center; gap: 0.3rem; }
+.nested-group__title.has-help-tip .help-tip { top: 3px; }
+/* A card title (Investigators' Roles) or a rail card head (Special Sections'
+   selector): same small body-size title as a field label, so the default
+   offset applies. */
+.card-header__left.has-help-tip,
+.people-pane__head.has-help-tip { display: flex; align-items: center; gap: 0.3rem; }
+/* Body type (the app's body font and ink colour), at each help text's own size. */
+.help-tip__tooltip {
+  --tooltip-bg: #fff;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  box-shadow: var(--mantine-shadow-sm);
+  padding: 0.5rem 0.65rem;
+  font-family: var(--font-body);
+  line-height: var(--mantine-line-height);
+  max-width: calc(100vw - 2rem);
+}
+/* The help keeps the typography of the place it used to be shown. Section help
+   reuses its own class; only its in-flow margins are dropped. */
+.help-tip__tooltip .nested-group__help,
+.help-tip__tooltip .card-sub__help { display: block; margin: 0; color: var(--ink); }
+/* Card-level help was a Mantine xs Text line; same size, in body ink. */
+.card-help__text {
+  display: block;
+  color: var(--ink);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
+}
+/* Field help mirrors Mantine's input description size (sm), in body ink. */
+.field-help__text {
+  display: block;
+  color: var(--ink);
+  font-size: calc(var(--mantine-font-size-sm) - calc(0.125rem * var(--mantine-scale)));
+  line-height: 1.2;
+}
+
+/* Repeatable array rows */
+.array { grid-column: 1 / -1; margin: 0.1rem 0; }
+.array__rows { display: flex; flex-direction: column; gap: 0.5rem; }
+.array__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: #fbfcfe;
+}
+.array__row .field-grid { flex: 1; }
+.array__remove { margin-top: 1.4rem; }
+.array__add { margin-top: 0.5rem; }
+
+/* =============== List cards (Investigators + Variables) ===============
+   The People list's .person-card and the Variables list's .variable-card are the
+   same component under two names: a flex row (drag handle + open button + trash
+   column). Their base rules were written out twice with identical declarations,
+   so they are GROUPED here, once, ahead of both tabs' own sections. Nothing
+   between here and either tab targets these classes, and every later override
+   (.investigators-workspace ... / .variables-workspace ...) carries higher
+   specificity, so the cascade is unchanged.
+
+   Section-specific rules deliberately stay with their own tab: the variable
+   card's body/title ellipsis just below, and the frozen-rail card sizing in the
+   two workspace blocks further down. */
+.person-card,
+.variable-card {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  transition: border-color .12s, box-shadow .12s, background .12s;
+}
+.person-card:hover,
+.variable-card:hover { border-color: #b9c6d8; }
+.person-card--active,
+.variable-card--active { border-color: var(--blue-600); background: var(--blue-100); box-shadow: 0 0 0 1px var(--blue-600) inset; }
+/* The clickable body: selects/opens the person or variable. A button so a trash
+   click beside it never also selects the card. */
+.person-card__open,
+.variable-card__open {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.75rem;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.person-card__open:hover,
+.variable-card__open:hover { background-color: var(--blue-100); }
+/* After the :hover rule and at the same specificity, so the active card keeps
+   its selected background instead of picking up the hover tint. */
+.person-card--active .person-card__open,
+.variable-card--active .variable-card__open { background-color: transparent; }
+/* Trash icon column on the right of the card. */
+.person-card__remove,
+.variable-card__remove {
+  display: flex;
+  align-items: center;
+  padding: 0 0.4rem;
+  border-left: 1px solid var(--border);
+}
+/* Drag handle: the only draggable element in the card (assets/reorder.js), so a
+   fixed-width column like the trash column beside it, so it doesn't compete with
+   the open button for space. */
+.person-card__handle,
+.variable-card__handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 1.35rem;   /* the 16px grip plus a small margin; still the whole card height */
+  color: var(--ink-soft);
+  cursor: grab;
+  touch-action: none;
+}
+.person-card__handle:active,
+.variable-card__handle:active { cursor: grabbing; }
+.person-card--dragging,
+.variable-card--dragging { opacity: 0.5; }
+
+/* ===================== Variables tab ==================== */
+.variables-list__empty { color: var(--ink-soft); font-size: 0.9rem; }
+/* The variable card's shared rules are grouped above; only its own body and
+   title rules live here. See the .variables-workspace block further down for the
+   frozen-rail sizing. */
+.variable-card__body { display: flex; flex-direction: column; min-width: 0; }
+.variable-card__title { font-weight: 600; color: var(--ink); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===================== Investigators tab ==================== */
+.section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.section-header__title { margin: 0; font-family: var(--font-heading); font-size: 1.5rem; font-weight: 400; color: var(--ink); }
+.section-header__sub { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+
+/* col2 list pane, shared by Investigators (people) and Variables. Normal flow
+   (not sticky) so the list grows downward as items are added. */
+.people-pane {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  padding: 0.9rem;
+  /* Stretch to the full left-rail width so it lines up (left AND right edges)
+     with the "Sections" nav card below it. (align-self:start would collapse it
+     to content width in this flex column, making it narrower than the nav.) */
+  align-self: stretch;
+  /* Sit at the top and grow downward; may shrink (its inner list scrolls) so the
+     frozen Sections nav below is never pushed off-frame. */
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.people-pane__head { margin-bottom: 0.75rem; }
+/* Scroll region: grows with the list up to ~3 people, then scrolls internally so
+   the pane never takes over the rail or collides with the frozen nav below. */
+.people-pane__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  max-height: 13rem;
+  overflow-y: auto;
+}
+/* The person card's rules are grouped with the variable card's in the "List
+   cards" block above; the .investigators-workspace block further down holds this
+   tab's own card sizing and the roles line-clamp. */
+
+/* Cited Authors modal: a compact ordered list of REFERENCES to people (rank,
+   drag handle, effective name, first affiliation). Deliberately narrow in scope,
+   it only styles rows inside the modal and changes nothing about the People
+   cards, the heading row's existing flex layout, or any shared spacing. */
+.cited-authors-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.cited-author-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+.cited-author-row__rank {
+  flex: 0 0 1.4rem;
+  text-align: right;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.cited-author-row__handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 1.2rem;
+  color: var(--ink-soft);
+  cursor: grab;
+  touch-action: none;
+}
+.cited-author-row__handle:active { cursor: grabbing; }
+.cited-author-row--dragging { opacity: 0.5; }
+/* min-width:0 so the affiliation can actually ellipsize inside the flex row. */
+.cited-author-row__body { min-width: 0; }
+.cited-author-row__affiliation {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The "Editing: <name>" bar is lifted OUT of the flow (absolute) so it floats
+   just above the first card instead of pushing the card down, keeping the
+   first card's top edge aligned with the People list card on the left, exactly
+   like the empty state before a person is added. (.editor-pane's flex-column +
+   position:relative live in the workspace rules above.) */
+.editor-pane__head {
+  position: absolute;
+  top: -1.7rem;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+.editor-pane__footer { padding-top: 0.5rem; border-top: 1px solid var(--border); margin-top: 0.25rem; }
+
+/* Per-row "Import from ORCID" button (Researcher IDs card): it has no field label
+   above it, so nudge it down to line up with the ID type / value inputs. */
+.rid-import-btn { margin-top: 1.4rem; align-self: start; }
+
+.aff-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  margin-bottom: 0.6rem;
+  background: #fbfcfe;
+}
+.aff-row .field-grid { flex: 1; }
+.aff-remove { margin-top: 1.5rem; }
+
+/* ===================== Empty editor state (wide right shell) ============ */
+.editor-card--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30rem;
+  padding: 2.5rem 1.5rem;
+}
+.empty-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 30rem;
+}
+.empty-editor__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, var(--blue-100), #eef3fa);
+  border: 1px dashed #c3d3e8;
+  margin-bottom: 1.1rem;
+}
+.empty-editor__title { margin: 0 0 0.4rem; font-family: var(--font-heading); font-size: 1.35rem; font-weight: 400; color: var(--ink); }
+.empty-editor__help { margin: 0; color: var(--ink-soft); font-size: 0.9rem; line-height: 1.55; }
+.empty-editor__action { margin-top: 1.25rem; }
+
+/* ===================== Import surfaces ==================== */
+/* The dropzone, "Choose files" button and picked-file panel the header's Import
+   modal is built from. The modal's own layout lives in the "Import dataset
+   modal" block further down; these are the shared surfaces it reuses.
+   The class name below is historical (importing used to be a tab of its own),
+   like the AUTOFILL_* ids in shared/ids.py, and is deliberately unchanged. */
+
+/* DOI / NCEI-accession lookup row: the input and its "Look up" button, one row
+   per source panel in the modal. */
+.autofill-lookup__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.autofill-lookup__row .mantine-TextInput-root { flex: 1 1 auto; min-width: 0; }
+
+/* Drag-and-drop zone (a card-like surface with a dashed edge to signal "drop
+   here"). The <input type=file> is created on demand by assets/upload.js, which
+   reads file metadata and, for this zone, small .xml files' text (see
+   assets/upload.js), never arbitrary bytes. */
+.upload-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  background: var(--card);
+  border: 1.5px dashed #c3d3e8;
+  border-radius: 0.6rem;
+  padding: 2.4rem 1.5rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+/* The import surface's own sizing: the zone grows to fill the space it is given
+   so the drag-and-drop area stays dominant, with the picked-file panel below it
+   naturally sized. `.import-dropzone--modal` (see the Import dataset modal block
+   below) overrides both for the modal, which is the only place it is used
+   today. */
+.import-dropzone { flex: 1 1 auto; min-height: 15rem; }
+.upload-dropzone--drag { border-color: var(--blue-500); background: var(--blue-100); }
+.upload-choose {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.3rem 0 0.2rem;
+  padding: 0.5rem 1.15rem;
+  background: var(--blue-600);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 0;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.upload-choose:hover { background: var(--blue-500); }
+.upload-formats { margin-top: 0.4rem; }
+
+/* Lower-half panel: the picked file + its parse/handoff status. Sits directly
+   below the dropzone (full width, so its edges line up with the zone) and is kept
+   compact so it doesn't dominate. */
+.import-selected:empty { display: none; }
+.import-file {
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: #fbfcfe;
+  padding: 0.6rem 0.85rem;
+}
+.import-file__main { display: flex; align-items: center; gap: 0.65rem; }
+.import-file__info { flex: 1 1 auto; min-width: 0; }
+.import-file__info .mantine-Text-root {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.import-file__status {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* ---- Import dataset modal ------------------------------------------------
+   The header's Import button opens this; it reuses the shared .upload-dropzone,
+   .upload-choose and .import-file surfaces above and only overrides what has to
+   be tighter inside a modal. */
+.import-modal__subtitle { margin-bottom: 0.9rem; }
+.import-modal__source { margin-bottom: 1rem; }
+/* All three source panels stay mounted; only the active one is displayed. */
+.import-panel { display: flex; flex-direction: column; gap: 0.75rem; }
+/* Smaller than the standalone import surface: no flex growth and a much lower
+   floor, so the modal stays a comfortable height. */
+.import-dropzone--modal {
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: 1.5rem 1.25rem;
+}
+.import-modal__status:empty { display: none; }
+.import-modal__status { margin-top: 0.75rem; }
+.import-modal__footer { border-top: 1px solid var(--border-soft); padding-top: 0.85rem; }
+
+/* The persistent list of XML datasets imported this session, below the
+   transient picked-file card. Reuses the .import-file surface; only the
+   list-level spacing, the scroll cap and the active/disabled states are new. */
+.import-datasets:empty { display: none; }
+.import-datasets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 11rem;
+  overflow-y: auto;
+}
+.import-dataset { padding: 0.45rem 0.7rem; }
+.import-dataset.is-active { border-color: var(--blue-500); background: #f4f8fd; }
+/* A disabled trash stays VISIBLE (its tooltip says why); the wrapper span is
+   what keeps the tooltip working over a non-interactive control. */
+.import-dataset__delete { display: inline-flex; }
+.import-dataset.is-active .import-dataset__delete { cursor: not-allowed; }
+
+/* ==========================================================================
+   Investigators layout: state-dependent rail alignment, compact people list
+   ========================================================================== */
+
+/* Empty state: let the empty editor card determine the workspace row height.
+   The left rail stretches to the same row, so the Sections card can end on the
+   same horizontal line as the "No person selected" card. */
+.investigators-workspace:not(.has-person) {
+  grid-template-rows: auto;
+  align-content: start;
+  align-items: stretch;
+}
+
+/* The shared editor shell normally keeps this region at a fixed height and
+   scrolls it. In the empty Investigators state, allow its content to size the
+   grid row instead. */
+.investigators-workspace:not(.has-person) .editor-pane {
+  min-height: auto;
+}
+
+.investigators-workspace:not(.has-person) .editor-scroll {
+  flex: 0 0 auto;
+  min-height: auto;
+  overflow-y: visible;
+}
+
+.investigators-workspace:not(.has-person) .editor-card--empty {
+  min-height: 31.5rem;
+  margin-bottom: 0;
+}
+
+/* Populated state: use 95% of the available frame for both columns. The empty
+   5% row preserves the requested populated-state shell height. */
+.investigators-workspace.has-person {
+  grid-template-rows: minmax(0, 9.5fr) minmax(0, 0.5fr);
+  align-content: normal;
+  align-items: stretch;
+}
+
+/* Reuse the existing flex rail. People remains at the top; Sections consumes
+   the remaining space and stays aligned with the bottom of the active shell. */
+.investigators-workspace .left-rail {
+  align-self: stretch;
+}
+
+.investigators-workspace .left-rail__nav {
+  margin-top: auto;
+}
+
+/* Keep the People card contained when its internal list starts scrolling. */
+.investigators-workspace .people-pane {
+  overflow: hidden;
+}
+
+.investigators-workspace .people-pane__head {
+  flex: 0 0 auto;
+  margin-bottom: 0.6rem;
+}
+
+/* Three 3.6rem cards plus two 0.4rem gaps = 11.6rem, so the People region takes
+   only the height available above the frozen Sections nav and scrolls its own
+   list beyond that, so taller cards can never push, cover or overlap
+   "Jump to a section" (whose bottom stays pinned to the shell bottom). */
+.investigators-workspace .people-pane__scroll {
+  flex: 1 1 auto;
+  gap: 0.4rem;
+  min-height: 0;
+  max-height: 11.6rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* 3.6rem is the card's normal height, now a FLOOR rather than a lock: a person
+   with several roles grows the card by the one extra role line it needs (the
+   role text is clamped to two complete lines below), instead of half-clipping
+   the last line. The handle and trash column stay vertically centred against
+   whatever height results; both are `align-items: center` flex columns. */
+.investigators-workspace .person-card {
+  flex: 0 0 auto;
+  min-height: 3.6rem;
+}
+
+/* Roles: at most two COMPLETE lines, then an ellipsis. The full comma-separated
+   list is in the element's native hover title (see investigators/view.py).
+   Typography is the Mantine xs/dimmed text this replaced, 1px smaller for the
+   narrow 15% rail. */
+.investigators-workspace .person-card__roles {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font-size: calc(var(--mantine-font-size-xs) - 1px);
+  line-height: var(--mantine-line-height-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* Horizontal padding trimmed for the narrow rail, so the name/roles column gets
+   every pixel left after the avatar and the trash column. */
+.investigators-workspace .person-card__open {
+  padding: 0.45rem 0.35rem;
+  line-height: 1.15;
+  overflow: hidden;
+}
+
+.investigators-workspace .person-card__open > * {
+  min-width: 0;
+}
+
+/* Avatar + text row: a tighter gap than Mantine's `sm`, and the text column
+   takes all remaining width (long names wrap rather than overflow). */
+.investigators-workspace .person-card__open .mantine-Group-root { gap: 0.45rem; }
+.investigators-workspace .person-card__open .mantine-Group-root > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* The person's name: the Mantine sm Text, 1px smaller for the narrow rail. */
+.investigators-workspace .person-card__open .mantine-Text-root {
+  font-size: calc(var(--mantine-font-size-sm) - 1px);
+}
+
+.investigators-workspace .person-card__remove {
+  flex: 0 0 2rem;
+  justify-content: center;
+  padding: 0;
+}
+
+/* The shared narrow-screen layout stacks both columns and restores normal page
+   scrolling, so remove the desktop-only state-dependent grid sizing there. */
+@media (max-width: 62rem) {
+  .investigators-workspace:not(.has-person),
+  .investigators-workspace.has-person {
+    grid-template-rows: none;
+    align-content: normal;
+    align-items: stretch;
+  }
+
+  .investigators-workspace .left-rail {
+    align-self: auto;
+  }
+
+  .investigators-workspace .left-rail__nav {
+    margin-top: 0;
+  }
+
+  .investigators-workspace:not(.has-person) .editor-card--empty {
+    min-height: 30rem;
+  }
+}
+
+/* ==========================================================================
+   Variables layout: state-dependent rail alignment and frozen list/nav, mirroring
+   .investigators-workspace above. The Variables Sections nav ranges from ~6 to
+   ~10 subsections depending on the variable type (pH vs. the simpler types), so
+   the nav below is built to survive that range via flex + its OWN internal
+   scroll, rather than a fixed height, so it never pushes the Variables list card
+   off the top, and it never gets pushed off the bottom of the shell either.
+   ========================================================================== */
+
+/* Empty state: let the empty editor card determine the workspace row height,
+   same as Investigators; the left rail stretches to match. */
+.variables-workspace:not(.has-variable) {
+  grid-template-rows: auto;
+  align-content: start;
+  align-items: stretch;
+}
+
+.variables-workspace:not(.has-variable) .editor-pane {
+  min-height: auto;
+}
+
+.variables-workspace:not(.has-variable) .editor-scroll {
+  flex: 0 0 auto;
+  min-height: auto;
+  overflow-y: visible;
+}
+
+.variables-workspace:not(.has-variable) .editor-card--empty {
+  min-height: 31.5rem;
+  margin-bottom: 0;
+}
+
+/* Populated state: use 95% of the available frame for both columns, same 9.5fr
+   / 0.5fr split as Investigators, so the list card top and nav bottom line up
+   with the editor shell's top/bottom regardless of variable type. */
+.variables-workspace.has-variable {
+  grid-template-rows: minmax(0, 9.5fr) minmax(0, 0.5fr);
+  align-content: normal;
+  align-items: stretch;
+}
+
+/* The Variables list card and the Sections nav are independent components, not
+   a single flex-sharing pair (unlike a naive port of the Investigators rail):
+   the Sections nav's subsection count varies 6-10 by variable type, and if the
+   two shared a flex column, the nav's available (and so visible/scrolled)
+   height would depend on the list card's CURRENT size, meaning it would visibly
+   resize every time a variable is added or removed. A CSS Grid with an explicit
+   RESERVED row1 track fixes this: row1 is a fixed length (the list card's own
+   max size: 2 cards before its internal scroll caps it, see .people-pane__scroll
+   below), so row2 (the nav) always gets the same leftover height regardless of
+   how many variables exist or how tall the list card's actual content is. The
+   list card itself uses `align-self: start` so its OWN box still shrink-wraps to
+   content (1 variable renders a short card, not a stretched one) inside that
+   reserved track, leaving any unused row1 space as a plain gap above the nav,
+   never inside the list card's border.
+   Two reserved sizes: 16.5rem before any variable exists/is selected (default,
+   unchanged so that empty state keeps its current height), and a tighter 12rem
+   once `.has-variable` (sized for the 2-card cap below), reclaiming that
+   ~4.5rem reserve for the Sections nav is what makes it grow taller once a
+   variable is added, extending upward from its top edge while its bottom stays
+   pinned to the shell bottom (row2 is always "whatever's left of row1"). */
+.variables-workspace .left-rail {
+  display: grid;
+  grid-template-rows: 16.5rem minmax(0, 1fr);
+  align-self: stretch;
+}
+
+.variables-workspace.has-variable .left-rail {
+  grid-template-rows: 12rem minmax(0, 1fr);
+}
+
+.variables-workspace .people-pane {
+  align-self: start;
+  overflow: hidden;
+}
+
+.variables-workspace .people-pane__head {
+  flex: 0 0 auto;
+  margin-bottom: 0.6rem;
+}
+
+.variables-workspace .people-pane__scroll {
+  flex: 0 1 auto;
+  gap: 0.4rem;
+  max-height: 7.24rem;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* Two 3.42rem cards (3.6rem, 5% smaller) plus one 0.4rem gap = 7.24rem, matching
+   the scroll cap above (and the reserved has-variable row1 track, which sizes
+   the same worst case plus the card's head/padding/border), so a 3rd variable
+   starts the internal scroll instead of growing the card. Same card-height lock
+   + compact open-button padding as the People list. */
+.variables-workspace .variable-card {
+  flex: 0 0 3.42rem;
+  min-height: 3.42rem;
+  max-height: 3.42rem;
+}
+
+/* Horizontal padding trimmed for the narrow rail (font sizes unchanged). */
+.variables-workspace .variable-card__open {
+  padding: 0.45rem 0.35rem;
+  line-height: 1.15;
+  overflow: hidden;
+}
+
+.variables-workspace .variable-card__open > * {
+  min-width: 0;
+}
+
+.variables-workspace .variable-card__body {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.variables-workspace .variable-card__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variables-workspace .variable-card__remove {
+  flex: 0 0 2rem;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Nav frozen at the BOTTOM of the shell frame: row2 of the grid above IS the
+   remaining space (left-rail height minus the reserved row1 list-card track),
+   a fixed length independent of the list card's actual size, so the default
+   grid `stretch` fills this item to exactly that height every time, with no
+   margin-push trick needed (unlike Investigators, which shares one flex column
+   with its list pane). The nav card itself becomes a flex column with its OWN
+   internal scroll on the step list, the part Investigators doesn't need
+   (its section list is a fixed 5 items) but Variables does, since a
+   10-subsection type (pH) must not grow the card past the frame and push the
+   list card up, nor get clipped. */
+.variables-workspace .left-rail__nav {
+  min-height: 0;
+}
+
+.variables-workspace .section-nav-card {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.variables-workspace .stepnav__head { flex: 0 0 auto; }
+
+.variables-workspace .stepnav__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+}
+
+/* Compact step-cards so more of a long (up to ~10-item) subsection list fits
+   before the internal scroll kicks in. */
+.variables-workspace .stepcard {
+  padding: 0.4rem 0.45rem;
+  margin-bottom: 0.28rem;
+}
+
+.variables-workspace .stepcard__label {
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+/* Narrow screens: same reset as Investigators, dropping the state-dependent grid
+   sizing and let both columns stack + scroll normally. */
+@media (max-width: 62rem) {
+  .variables-workspace:not(.has-variable),
+  .variables-workspace.has-variable {
+    grid-template-rows: none;
+    align-content: normal;
+    align-items: stretch;
+  }
+
+  .variables-workspace .left-rail {
+    display: block;
+    align-self: auto;
+  }
+
+  .variables-workspace .people-pane {
+    align-self: auto;
+  }
+
+  .variables-workspace:not(.has-variable) .editor-card--empty {
+    min-height: 30rem;
+  }
+}
+
+/* ============================== Overview tab ==============================
+   The review column reuses the shared editor shell (.editor-pane ->
+   .editor-scroll) and the shared .editor-card chrome, the left rail reuses the
+   Investigators rail rules, and the actions ride in the shared section header's
+   right slot. So the 15/85 split, the gap, the card borders, padding, radii,
+   card-stack gaps and the bounded internal scroll all come from what is already
+   there, and only one thing is left to say. */
+
+/* The review card's head is one row: the collapsible title on the left, the
+   status badge and "Edit section" on the right. */
+.overview-card .editor-card__title { flex: 1 1 auto; min-width: 0; }
+
+/* ===================== Soft slate left rail (every tab) =====================
+   The rail's cards (People / Variables / specialized-product selector or
+   Overview's attention card, plus the Sections / Review-by-section nav) share
+   one light slate palette. Scoped to `.workspace-split .left-rail`, the rail
+   every editor tab uses, so the navy header and tab bar, the editor column,
+   modals and portalled dropdowns/tooltips are untouched. Colour only: no
+   size, spacing or layout here. Placed last so it wins ties with the per-tab
+   rail rules above. */
+.workspace-split .left-rail {
+  --rail-surface: #eef2f6;
+  --rail-item: #f8fafc;
+  --rail-hover: #e5ecf3;
+  --rail-selected: #dde7f0;
+  --rail-accent: #52718b;
+  --rail-accent-hover: #435e75;
+  /* Black text in the rail (the slate text tones read too faint). */
+  --rail-text: #000;
+  --rail-text-muted: #000;
+  --rail-border: #cbd5df;
+}
+
+/* Panels. Mantine's default and dimmed text resolve through these variables,
+   so ordinary and dimmed Text (and the rail's own select input) follow the
+   palette, while an explicit colour (Overview's green/orange statuses, the
+   attention card's warning icon) keeps its own. */
+.workspace-split .left-rail .people-pane,
+.workspace-split .left-rail .section-nav-card {
+  background: var(--rail-surface);
+  border-color: var(--rail-border);
+  color: var(--rail-text);
+  --mantine-color-text: var(--rail-text);
+  --mantine-color-dimmed: var(--rail-text-muted);
+}
+.workspace-split .left-rail .stepnav__title,
+.workspace-split .left-rail .stepcard__label,
+.workspace-split .left-rail .variable-card__title,
+.workspace-split .left-rail .mantine-InputWrapper-label,
+.workspace-split .left-rail .mantine-Checkbox-label { color: var(--rail-text); }
+.workspace-split .left-rail .stepnav__sub,
+.workspace-split .left-rail .section-nav-card__helper,
+.workspace-split .left-rail .stepcard__num,
+.workspace-split .left-rail .variables-list__empty,
+.workspace-split .left-rail .person-card__roles { color: var(--rail-text-muted); }
+
+/* Step cards and list cards: normal / hover / selected. The selected state keeps
+   its existing geometry (step cards' left bar, list cards' 1px inset ring), in
+   the slate accent instead of blue. */
+.workspace-split .left-rail .stepcard,
+.workspace-split .left-rail .person-card,
+.workspace-split .left-rail .variable-card {
+  background: var(--rail-item);
+  border-color: var(--rail-border);
+  color: var(--rail-text);
+}
+.workspace-split .left-rail .stepcard:hover,
+.workspace-split .left-rail .person-card__open:hover,
+.workspace-split .left-rail .variable-card__open:hover { background: var(--rail-hover); }
+.workspace-split .left-rail .person-card:hover,
+.workspace-split .left-rail .variable-card:hover { border-color: var(--rail-text-muted); }
+.workspace-split .left-rail .stepcard.is-active {
+  background: var(--rail-selected);
+  border-color: var(--rail-border);
+  border-left-color: var(--rail-accent);
+}
+.workspace-split .left-rail .person-card--active,
+.workspace-split .left-rail .variable-card--active {
+  background: var(--rail-selected);
+  border-color: var(--rail-accent);
+  box-shadow: 0 0 0 1px var(--rail-accent) inset;
+}
+/* The open button never paints over the selected card's background. */
+.workspace-split .left-rail .person-card--active .person-card__open,
+.workspace-split .left-rail .variable-card--active .variable-card__open { background-color: transparent; }
+.workspace-split .left-rail .person-card__open,
+.workspace-split .left-rail .variable-card__open { color: var(--rail-text); }
+.workspace-split .left-rail .person-card__handle,
+.workspace-split .left-rail .variable-card__handle { color: var(--rail-text-muted); }
+.workspace-split .left-rail .person-card__remove,
+.workspace-split .left-rail .variable-card__remove { border-left-color: var(--rail-border); }
+
+/* Avatar: the selected slate tint with dark slate initials, replacing Mantine's
+   blue fill (its colours are variables Mantine sets per component, so the
+   painted properties are set here instead). */
+.workspace-split .left-rail .mantine-Avatar-placeholder {
+  background: var(--rail-selected);
+  color: var(--rail-text);
+}
+
+/* Actions. Filled Add buttons take the slate accent; text-style buttons (e.g.
+   Overview's "View validation details") the accent as text. Trash controls are
+   ActionIcons (red), not Buttons, so they stay recognisably destructive. */
+.workspace-split .left-rail .mantine-Button-root[data-variant="filled"] {
+  background: var(--rail-accent);
+  color: #fff;
+}
+.workspace-split .left-rail .mantine-Button-root[data-variant="filled"]:hover {
+  background: var(--rail-accent-hover);
+}
+.workspace-split .left-rail .mantine-Button-root[data-variant="subtle"] { color: var(--rail-accent); }
+.workspace-split .left-rail .mantine-Button-root[data-variant="subtle"]:hover { background: var(--rail-hover); }
+.workspace-split .left-rail .help-tip__trigger { color: var(--rail-text-muted); }
+.workspace-split .left-rail .help-tip__trigger:hover { color: var(--rail-accent); }
+
+/* The rail's own scroll areas (People/Variables lists, Variables' step list). */
+.workspace-split .left-rail .people-pane__scroll,
+.workspace-split .left-rail .stepnav__list { scrollbar-color: var(--rail-border) transparent; }

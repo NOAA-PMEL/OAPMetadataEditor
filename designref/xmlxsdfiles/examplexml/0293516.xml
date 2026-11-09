@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset_metadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://ncei.noaa.gov/ocads/v4.9" xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.9 https://ncei.noaa.gov/ocads/v4.9/schema/elements.xsd" metadata_standard="Ocean Carbon Metadata" metadata_version="v4.9">
+  <document_metadata>
+    <document_date>2026-08-17</document_date>
+    <document_source object_class="Organization" object_id="org_ncei"/>
+  </document_metadata>
+  <doi>10.25921/794k-tn86</doi>
+  <archival_info>
+    <archival_id>0293516</archival_id>
+    <data_url>
+      <uri>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/0293516/</uri>
+      <description>download link</description>
+    </data_url>
+    <landing_page_url>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0293516</uri>
+    </landing_page_url>
+    <dataset_graphic_url>
+      <uri>https://www.ncei.noaa.gov/access/metadata/landing-page/bin/gfx?id=gov.noaa.nodc:0293516</uri>
+    </dataset_graphic_url>
+    <version_history>
+      <revision version="1.1"/>
+      <submission>
+        <submitted_by object_class="Person" object_id="DS001"/>
+        <submission_date>2024-06-04</submission_date>
+      </submission>
+    </version_history>
+  </archival_info>
+  <archive_specific_content>
+    <image>/Images/nceilogo-banner.png</image>
+  </archive_specific_content>
+  <expocodes>
+    <expocode>33Q220210720</expocode>
+  </expocodes>
+  <cruise_ids>
+    <cruise_id>glider SBU01 deployment 05</cruise_id>
+  </cruise_ids>
+  <cited_authors>
+    <author index="1" object_class="Person" object_id="INV001">
+      <role>Author</role>
+    </author>
+  </cited_authors>
+  <dataset_title>Trajectory profile data from glider SBU01-05, including pH deployed by Stony Brook University in the Mid-Atlantic Bight, North Atlantic Ocean from 2021-07-20 to 2021-08-20 (NCEI Accession 0293516)</dataset_title>
+  <dataset_description>This dataset contains the trajectory profile data from glider SBU01-05 from one seasonal deployment to investigate conditions in the Midd Atlantic Bight including the monitoring of ocean acidification. The glider used for the automated observation includes an integrated deeprated version of the Ion Sensitive Field Effect Transistor (ISFET)-based pH sensor. The pH sensor unit is complemented with existing glider sensors including a CTD, a WETLabs FLBBCD ECO puck configured for simultaneous chlorophyll fluorescence and optical backscatter measurements, and an Aanderaa Optode for measuring dissolved oxygen. This deployment was launched south of Shinnecock Bay, NY and thence ran across the shelf, then SW to a NW section up toward NY City and was recovered off Point Pleasant, NJ. This delayed mode, high-resolution post-processed dataset contains CTD, chlorophyll a, dissolved oxygen and pH data.</dataset_description>
+  <data_license>This dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) License. (https://creativecommons.org/licenses/by/4.0/)</data_license>
+  <fair_use_request>This data may be redistributed and used without restriction.  Data provided as is with no expressed or implied assurance of quality assurance or quality control.</fair_use_request>
+  <dataset_type>Individual data collection</dataset_type>
+  <dataset_data_type>Natural</dataset_data_type>
+  <dataset_observation_types>
+    <observation_type>Trajectory profile</observation_type>
+  </dataset_observation_types>
+  <mcdr>false</mcdr>
+  <data_coverage>
+    <temporal_extents>
+      <start_date>2021-07-20</start_date>
+      <end_date>2021-08-20</end_date>
+    </temporal_extents>
+    <geospatial_extents>
+      <bounds>
+        <western_bound>-73.7566</western_bound>
+        <eastern_bound>-71.8041</eastern_bound>
+        <northern_bound>40.5774</northern_bound>
+        <southern_bound>39.2801</southern_bound>
+      </bounds>
+    </geospatial_extents>
+  </data_coverage>
+  <geographic_names>
+    <name>
+      <term>Mid-Atlantic Bight</term>
+    </name>
+    <name>
+      <term>North Atlantic Ocean</term>
+    </name>
+  </geographic_names>
+  <sections>
+    <section>Gliders</section>
+  </sections>
+  <platforms>
+    <platform_type>Underwater Glider</platform_type>
+    <platform>
+      <name>Teledyne Webb Research Slocum glider SBU01</name>
+      <identifier type="">33Q2</identifier>
+      <type>glider</type>
+      <owner>Stony Brook University</owner>
+      <country>
+        <term>UNITED STATES</term>
+      </country>
+    </platform>
+  </platforms>
+  <funding>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>Optimizing Ocean Acidification Observations for Model Parameterization in the Coupled Slope Water System of the U.S. Northeast Large Marine Ecosystem</project_title>
+      <project_identifier>NA19OAR0170349</project_identifier>
+      <project_duration>
+        <start_date>2019-09-01</start_date>
+        <end_date>2024-02-29</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>U.S. National Oceanic and Atmospheric Administration Ocean Acidification Program (NOAA OAP) and the New York Department of Environmental Conservation.</name>
+      </funding_agency>
+      <project_title>NOAA Funding: Optimizing Ocean Acidification Observations for Model Parameterization in the Coupled Slope Water System of the U.S. Northeast Large Marine Ecosystem</project_title>
+      <project_identifier>NA19OAR0170349</project_identifier>
+    </funding_source>
+  </funding>
+  <research_projects>
+    <project>
+      <title>U.S National Oceanic and Atmospheric Administration Ocean Acidification Program (NOAA OAP)</title>
+    </project>
+    <project>
+      <title>U.S. Integrated Ocean Observing System (IOOS)</title>
+    </project>
+    <project>
+      <title>and Sustained Underwater Glider Observations for Improving Atlantic Tropical Cyclone Intensity Forecast</title>
+    </project>
+  </research_projects>
+  <publications>
+    <publication>
+      <reference>
+        <citation>Flagg, Charles N. (2024). Trajectory profile data from glider SBU01-05, including pH deployed by Stony Brook University in the Mid-Atlantic Bight, North Atlantic Ocean from 2021-07-20 to 2021-08-20 (NCEI Accession 0293516). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.25921/794k-tn86. Accessed [date].</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Saba, G. K., Wright-Fairbanks, E., Chen, B., Cai, W.-J., Barnard, A. H., Jones, C. P., Branham, C. W., Wang, K., &amp; Miles, T. (2019). The Development and Validation of a Profiling Glider Deep ISFET-Based pH Sensor for High Resolution Observations of Coastal and Ocean Acidification. Frontiers in Marine Science, 6. https://doi.org/10.3389/fmars.2019.00664</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Wright-Fairbanks, E. K., Miles, T. N., Cai, W., Chen, B., &amp; Saba, G. K. (2020). Autonomous Observation of Seasonal Carbonate Chemistry Dynamics in the Mid‐Atlantic Bight. Journal of Geophysical Research: Oceans, 125(11). Portico. https://doi.org/10.1029/2020jc016505</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Humphreys, M. P., Schiller, A. J., Sandborn, D., Gregor, L., Pierrot, D., van Heuven, S. M. A. C., Lewis, E. R., &amp; Wallace, D. W. R. (2023). (Version v1.8.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.3744275</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Lewis, E. and Wallace, D. W. R. (1998). Program Developed for CO2 System Calculations. ORNL/CDIAC-105, Carbon Dioxide Information Analysis Center, Oak Ridge National Laboratory, U.S. Department of Energy, Oak Ridge, TN, USA, https://doi.org/10.15485/1464255</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>IOOS QC Manual for Real-Time Quality Control of pH Data Observations https://cdn.ioos.noaa.gov/media/2019/08/pHfinal_8_15_19b.pdf</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>IOOS QC Manual of Glider Data https://cdn.ioos.noaa.gov/media/2017/12/Manual-for-QC-of-Glider-Data_05_09_16.pdf</citation>
+      </reference>
+    </publication>
+  </publications>
+  <related_datasets>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/access/ocean-carbon-acidification-data-system/oceans/ASV/gliders.html</uri>
+      <description>Autonomous Surface Vehicle (ASV) Gliders Data</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0293516/1.1/data/0-data/</uri>
+      <description>Version 1.1</description>
+    </dataset>
+  </related_datasets>
+  <variables>
+    <variable object_class="Variable" object_id="VAR004" xsi:type="basic_calculated_variable">
+      <standard_name>
+        <term>Profile ID</term>
+      </standard_name>
+      <dataset_variable_name>profile_id</dataset_variable_name>
+      <observation_type>Glider profile trajectory</observation_type>
+      <calculated>
+        <sampling type="continuous"/>
+        <calculation>
+          <calculation_method>
+            <description>Unique identifier of the profile. The profile ID is the mean profile timestamp</description>
+          </calculation_method>
+        </calculation>
+      </calculated>
+    </variable>
+    <variable object_class="Variable" object_id="VAR008" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Sea water pressure</term>
+      </standard_name>
+      <dataset_variable_name>pressure</dataset_variable_name>
+      <units>dbar</units>
+      <observation_type>Glider profile trajectory</observation_type>
+      <measured>
+        <collection_method/>
+        <collection_instrument_type>Teledyne Webb Research Slocum G3 glider SBU01</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <analysis>
+        <analyzing_instrument object_class="Instrument" object_id="INST008">
+          <type>Sea-Bird GPCTD Pumped Conductivity, Temperature, Depth (CTD) Sensor. Serial Number 9651. Factory calibrated 2020-02-17</type>
+          <calibration/>
+        </analyzing_instrument>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR009" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Sea water temperature</term>
+      </standard_name>
+      <dataset_variable_name>temperature</dataset_variable_name>
+      <units>degrees Celsius</units>
+      <observation_type>Glider profile trajectory</observation_type>
+      <measured>
+        <collection_method/>
+        <collection_instrument_type>Teledyne Webb Research Slocum G3 glider SBU01</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <analysis>
+        <analyzing_instrument object_class="Instrument" object_id="INST009">
+          <type>Sea-Bird GPCTD Pumped Conductivity, Temperature, Depth (CTD) Sensor. Serial Number 9651. Factory calibrated 2020-02-17</type>
+          <calibration/>
+        </analyzing_instrument>
+        <analysis_method>
+          <description>Pumped CTD corrected for thermal lag.</description>
+        </analysis_method>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR010" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Sea water conductivity</term>
+      </standard_name>
+      <dataset_variable_name>conductivity</dataset_variable_name>
+      <units>S m-1</units>
+      <observation_type>Glider profile trajectory</observation_type>
+      <measured>
+        <collection_method/>
+        <collection_instrument_type>Teledyne Webb Research Slocum G3 glider SBU01</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <analysis>
+        <analyzing_instrument object_class="Instrument" object_id="INST010">
+          <type>Sea-Bird GPCTD Pumped Conductivity, Temperature, Depth (CTD) Sensor. Serial Number 9651. Factory calibrated 2020-02-17</type>
+          <calibration/>
+        </analyzing_instrument>
+        <analysis_method>
+          <description>Pump CTD corrected for thermal lag.</description>
+        </analysis_method>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR011" xsi:type="basic_calculated_variable">
+      <standard_name>
+        <term>Sea water density</term>
+      </standard_name>
+      <dataset_variable_name>density</dataset_variable_name>
+      <units>kg m-3</units>
+      <observation_type>Glider profile trajectory</observation_type>
+      <calculated>
+        <sampling type="continuous"/>
+        <calculation>
+          <calculation_method>
+            <description>Density calculated from temperature, practical salinity, pressure, latitude, and longitude using sw_dens.m.</description>
+          </calculation_method>
+        </calculation>
+      </calculated>
+    </variable>
+    <variable object_class="Variable" object_id="VAR012" xsi:type="basic_calculated_variable">
+      <standard_name>
+        <term>salinity</term>
+      </standard_name>
+      <dataset_variable_name>salinity</dataset_variable_name>
+      <observation_type>Glider profile trajectory</observation_type>
+      <calculated>
+        <sampling type="continuous"/>
+        <calculation>
+          <calculation_method>
+            <description>Practical salinity calculated from thermal-lag corrected conductivity, temperature, and pressure using sw_salt.m.</description>
+          </calculation_method>
+        </calculation>
+      </calculated>
+    </variable>
+    <variable object_class="Variable" object_id="VAR013" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Chlorophyll a</term>
+      </standard_name>
+      <dataset_variable_name>chlorophyll_a</dataset_variable_name>
+      <units>ug/l</units>
+      <observation_type>Glider profile trajectory</observation_type>
+      <measured>
+        <collection_method/>
+        <collection_instrument_type>Teledyne Webb Research Slocum G3 glider SBU01</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <analysis>
+        <analyzing_instrument object_class="Instrument" object_id="INST013">
+          <type>Sea-Bird ECO Triplet Puck FLBBCDSLC. Measures Chlorophyll a, beta700nm, CDOM. Serial number 5091. Factory calibrated 2020-02-28.</type>
+          <calibration/>
+        </analyzing_instrument>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR014" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Optical backscatter (wavelength 700 nm) measured at 117 degrees</term>
+      </standard_name>
+      <dataset_variable_name>backscatter</dataset_variable_name>
+      <units>m-1 sr-1</units>
+      <observation_type>Glider profile trajectory</observation_type>
+      <measured>
+        <collection_method/>
+        <collection_instrument_type>Teledyne Webb Research Slocum G3 glider SBU01</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <analysis>
+        <analyzing_instrument object_class="Instrument" object_id="INST014">
+          <type>Sea-Bird ECO Triplet Puck FLBBCDSLC. Measures Chlorophyll a, beta700nm, CDOM. Serial number 5091. Factory calibrated 2020-02-28.</type>
+          <calibration/>
+        </analyzing_instrument>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR015" xsi:type="basic_calculated_variable">
+      <standard_name>
+        <term>pH total</term>
+      </standard_name>
+      <dataset_variable_name>pHtot</dataset_variable_name>
+      <observation_type>Glider profile trajectory</observation_type>
+      <additional_information>Once the glider is deployed it completes vertical profiles to collect data throughout the water column. The pH sensor (sampling rate 1 Hz) is coupled to a CTD unit (sampling rate 0.5 Hz) on the glider to provide simultaneous measurements of measured reference voltage, salinity, pressure, and temperature. Standardization Technique Description: For the initial calibration, the pressure response function f(P), temperature response constants k2, and conditioning offset k0 are derived in a controlled laboratory. Calibrations for f(P) and k2 are performed in a pressure vessel with a working fluid of 0.01N Hydrochloric acid (HCl). pH sensors undergo oceanographic temperature ranges (5-35°C) and pressure ranges (0-3000 psi) for 1 week. For the k0 calibration, the sensor is conditioned to natural seawater for 4-5 days before k0 is calculated. For each deployment the sensor is cleaned and the sensor is re-conditioned to natural seawater.</additional_information>
+      <calculated>
+        <sampling type="continuous"/>
+        <calculation>
+          <calculation_method>
+            <description>Calculated from sensor calibration coefficents, interpolated pressure, interpolated salinity, interpolated temperature, and measured reference voltage. CTD variables are adjusted for thermal lag. No correction applied to calculated pH. [Reference: Calculations were performed in Matlab using phcalc.m as described in Saba et al 2019 https://doi.org/10.3389/fmars.2019.00664. And then phase lag corrected using the method described in Bittig, et al. 2014 (DOI 10.4319/lom.2014.12.617)]</description>
+          </calculation_method>
+        </calculation>
+      </calculated>
+    </variable>
+    <variable object_class="Variable" object_id="VAR016" xsi:type="basic_calculated_variable">
+      <standard_name>
+        <term>Dissolved oxygen concentration in sea water</term>
+      </standard_name>
+      <dataset_variable_name>oxygen_concentration_corrected</dataset_variable_name>
+      <units>micromoles</units>
+      <observation_type>Glider profile trajectory</observation_type>
+      <calculated>
+        <sampling type="continuous"/>
+        <calculation>
+          <calculation_method>
+            <description>Optimal lag correction applied in order to minimize separation between glider down and upcasts as described in Bittig, et al. 2014, DOI 10.4319/lom.2014.12.617 [Reference: Bittig, et al. 2014, DOI 10.4319/lom.2014.12.617]</description>
+          </calculation_method>
+        </calculation>
+      </calculated>
+    </variable>
+    <variable object_class="Variable" object_id="VAR017" xsi:type="basic_calculated_variable">
+      <standard_name>
+        <term>Trajectory/Deployment Name</term>
+      </standard_name>
+      <dataset_variable_name>trajectory</dataset_variable_name>
+      <observation_type>Glider profile trajectory</observation_type>
+      <calculated>
+        <sampling type="continuous"/>
+        <calculation>
+          <calculation_method>
+            <description>A trajectory is a single deployment of a glider and may span multiple data files.</description>
+          </calculation_method>
+        </calculation>
+      </calculated>
+    </variable>
+  </variables>
+  <instruments/>
+  <people>
+    <person object_class="Person" object_id="DS001">
+      <identifier pid_type="ORCID">0000-0003-3209-6636</identifier>
+      <name>
+        <first>Charles</first>
+        <middle>N.</middle>
+        <last>Flagg</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG109"/>
+      <contact_info>
+        <address>
+          <delivery_address>RR 2 BOX 1066</delivery_address>
+          <city>COOPERSTOWN</city>
+          <administrative_area>NY</administrative_area>
+          <postal_code>13326</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>631 632-3184</phone>
+        <email>charles.flagg@stonybrook.edu</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/1420</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/1420</url>
+    </person>
+    <person object_class="Person" object_id="INV001">
+      <identifier pid_type="ORCID">0000-0003-3209-6636</identifier>
+      <name>
+        <first>Charles</first>
+        <middle>N.</middle>
+        <last>Flagg</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG121"/>
+      <contact_info>
+        <address>
+          <delivery_address>RR 2 BOX 1066</delivery_address>
+          <city>COOPERSTOWN</city>
+          <administrative_area>NY</administrative_area>
+          <postal_code>13326</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>631 632-3184</phone>
+        <email>charles.flagg@stonybrook.edu</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/1420</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/1420</url>
+    </person>
+  </people>
+  <organizations>
+    <organization object_id="org_ncei">
+      <name>NOAA National Centers for Environmental Information</name>
+    </organization>
+    <organization object_id="ORG121">
+      <identifier pid_type="ROR">https://ror.org/05qghxh33</identifier>
+      <name>School of Marine and Atmospheric Sciences, Stony Brook University</name>
+    </organization>
+    <organization object_id="ORG109">
+      <identifier pid_type="ROR">https://ror.org/01q1z8k08</identifier>
+      <name>State University of New York at Stony Brook (SBU)</name>
+    </organization>
+  </organizations>
+</dataset_metadata>

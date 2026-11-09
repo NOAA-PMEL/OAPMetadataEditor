@@ -22,3 +22,11 @@ OM_master.iml
 /extras/oapmetadataeditor/
 /content/MetadataEditor/stash
 /logs/production/
+
+# Python caches (frontend_dash Dash app)
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Local regression-capture scratch output, not a permanent fixture
+/frontend_dash/.baseline/

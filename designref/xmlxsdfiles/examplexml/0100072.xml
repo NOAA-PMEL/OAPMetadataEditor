@@ -1,0 +1,1020 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset_metadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://ncei.noaa.gov/ocads/v4.9" xsi:schemaLocation="https://ncei.noaa.gov/ocads/v4.9 https://ncei.noaa.gov/ocads/v4.9/schema/elements.xsd" metadata_standard="Ocean Carbon Metadata" metadata_version="v4.9">
+  <document_metadata>
+    <document_date>2026-08-17</document_date>
+    <document_source object_class="Organization" object_id="org_ncei"/>
+  </document_metadata>
+  <doi>10.3334/cdiac/otg.tsm_lapush_125w_48n</doi>
+  <archival_info>
+    <archival_id>0100072</archival_id>
+    <data_url>
+      <uri>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/data/0100072/</uri>
+      <description>download link</description>
+    </data_url>
+    <landing_page_url>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072</uri>
+    </landing_page_url>
+    <dataset_graphic_url>
+      <uri>https://www.ncei.noaa.gov/access/metadata/landing-page/bin/gfx?id=gov.noaa.nodc:0100072</uri>
+    </dataset_graphic_url>
+    <version_history>
+      <revision version="1.1"/>
+      <revision version="2.2"/>
+      <revision version="3.3"/>
+      <revision version="4.4"/>
+      <revision version="5.5"/>
+      <revision version="6.6"/>
+      <revision version="7.7"/>
+      <revision version="8.8"/>
+      <revision version="9.9"/>
+      <revision version="10.10"/>
+      <revision version="11.11"/>
+      <revision version="12.12"/>
+      <revision version="13.13"/>
+      <revision version="14.14"/>
+      <revision version="15.15"/>
+      <revision version="16.16"/>
+      <revision version="17.17"/>
+      <submission>
+        <submitted_by object_class="Person" object_id="DS001"/>
+        <submission_date>2012-12-07</submission_date>
+      </submission>
+    </version_history>
+  </archival_info>
+  <archive_specific_content>
+    <image>/Images/nceilogo-banner.png</image>
+  </archive_specific_content>
+  <expocodes>
+    <expocode>316420100716</expocode>
+  </expocodes>
+  <cruise_ids>
+    <cruise_id>Mooring_LaPush_125W_48N_Apr2013_Sep2013</cruise_id>
+  </cruise_ids>
+  <cited_authors>
+    <author index="1" object_class="Person" object_id="INV001">
+      <role>Author</role>
+    </author>
+    <author index="2" object_class="Person" object_id="INV006">
+      <role>Author</role>
+    </author>
+    <author index="3" object_class="Person" object_id="INV005">
+      <role>Author</role>
+    </author>
+    <author index="4" object_class="Person" object_id="INV003">
+      <role>Author</role>
+    </author>
+    <author index="5" object_class="Person" object_id="INV004">
+      <role>Author</role>
+    </author>
+    <author index="6" object_class="Person" object_id="INV002">
+      <role>Author</role>
+    </author>
+    <author index="7" object_class="Person" object_id="INV009">
+      <role>Author</role>
+    </author>
+    <author index="8" object_class="Person" object_id="INV007">
+      <role>Author</role>
+    </author>
+    <author index="9" object_class="Person" object_id="INV008">
+      <role>Author</role>
+    </author>
+  </cited_authors>
+  <dataset_title>High-resolution ocean and atmosphere pCO2 time-series measurements from mooring Chá Bă (LaPush_125W_48N) in the Pacific Ocean (NCEI Accession 0100072)</dataset_title>
+  <dataset_description>This dataset includes chemical, physical and time series data collected from Mooring Chá Bă (LaPush_125W_48N) in the North Pacific Ocean from 2010-07-16 to 2025-11-11. These data include air-sea difference of partial pressure carbon dioxide, oxygen, partial pressure of carbon dioxide - atmosphere, partial pressure of carbon dioxide - water, salinity, sea surface temperature, pH on total scale, total chlorophyll, nephelometric turbidity and salinity-compensated dissolved oxygen. The Moored Autonomous pCO2 (MAPCO2®) instruments used to collect these data include Bubble type equilibrator for autonomous carbon dioxide (CO2) measurement, Carbon dioxide (CO2) gas analyzer, Humidity Sensor, and oxygen meter. The Global CO2 Time-series and Moorings Project involves international groups from 18 countries who have mounted sensors on moored buoys to provide high resolution time-series measurements of atmospheric boundary layer and surface ocean CO2 partial pressure (pCO2). The CO2 Time-series and Moorings Project is coordinated by UNESCO International Ocean Carbon Coordination Project (IOCCP).</dataset_description>
+  <dataset_type>Individual data collection</dataset_type>
+  <dataset_data_type>Natural</dataset_data_type>
+  <dataset_observation_types>
+    <observation_type>Time-series</observation_type>
+  </dataset_observation_types>
+  <mcdr>false</mcdr>
+  <data_coverage>
+    <temporal_extents>
+      <start_date>2010-07-16</start_date>
+      <end_date>2025-11-11</end_date>
+    </temporal_extents>
+    <geospatial_extents>
+      <bounds>
+        <western_bound>-124.961</western_bound>
+        <eastern_bound>-124.961</eastern_bound>
+        <northern_bound>47.962</northern_bound>
+        <southern_bound>47.962</southern_bound>
+      </bounds>
+    </geospatial_extents>
+  </data_coverage>
+  <geographic_names>
+    <name>
+      <term>Pacific Ocean</term>
+    </name>
+  </geographic_names>
+  <sections>
+    <section>Moorings and Time Series</section>
+  </sections>
+  <platforms>
+    <platform_type>Mooring</platform_type>
+    <platform>
+      <name>Mooring_LaPush_125W_48N</name>
+      <identifier type="">LaPush_125W_48N</identifier>
+      <type>Mooring</type>
+      <owner>NOAA</owner>
+      <country>
+        <term>UNITED STATES</term>
+      </country>
+    </platform>
+  </platforms>
+  <funding>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>NOA-ON Cha'ba (Newton, NANOOS)</project_title>
+      <project_identifier>OAP1821-1031</project_identifier>
+      <project_duration>
+        <start_date>2017-10-01</start_date>
+        <end_date>2020-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>PMEL FY2015–FY2017 NOAA Ocean Acidification Observing Network (NOA-ON) Sustained Investment Workplan: NANOOS UW OA observatories (Newton): Closing the data Gap Enhancing the Cha'ba Mooring Program to Allow Year-Round Deployments Total</project_title>
+      <project_identifier>OAPFY15.PMEL.CHABA</project_identifier>
+      <project_duration>
+        <start_date>2014-10-01</start_date>
+        <end_date>2017-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>PMEL Sustained Ocean Acidification Mooring Observations (PMO)</project_title>
+      <project_identifier>20895</project_identifier>
+      <project_duration>
+        <start_date>2020-10-01</start_date>
+        <end_date>2023-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>PMEL Sustained OA Data Management (PDM)</project_title>
+      <project_identifier>20845</project_identifier>
+      <project_duration>
+        <start_date>2020-10-01</start_date>
+        <end_date>2023-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>Sustained Ocean Acidification Data Management Quality Control Access and Products (Sutton PMEL)</project_title>
+      <project_identifier>17907</project_identifier>
+      <project_duration>
+        <start_date>2017-10-01</start_date>
+        <end_date>2020-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>Sustained Ocean Acidification Mooring Observations (Sutton PMEL)</project_title>
+      <project_identifier>17906</project_identifier>
+      <project_duration>
+        <start_date>2017-10-01</start_date>
+        <end_date>2020-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>PMEL FY2015–FY2017 NOAA Ocean Acidification Observing Network (NOA-ON) Sustained Investment Workplan: PMEL Sustained Ocean Acidification Mooring Observations (Sutton)</project_title>
+      <project_identifier>OAP1506-1001</project_identifier>
+      <project_duration>
+        <start_date>2014-10-01</start_date>
+        <end_date>2017-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>PMEL Data Management Quality Control Access and Products</project_title>
+      <project_identifier>13432</project_identifier>
+      <project_duration>
+        <start_date>2014-10-01</start_date>
+        <end_date>2017-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Ocean Acidification Program</name>
+      </funding_agency>
+      <project_title>West Coast Ocean Acidification Monitoring Network: Moorings Operations</project_title>
+      <project_identifier>OAPFY13.03.PMEL.001</project_identifier>
+      <project_duration>
+        <start_date>2011-10-01</start_date>
+        <end_date>2014-09-30</end_date>
+      </project_duration>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA</name>
+      </funding_agency>
+    </funding_source>
+    <funding_source>
+      <funding_agency>
+        <name>NOAA Climate Program</name>
+      </funding_agency>
+    </funding_source>
+  </funding>
+  <publications>
+    <publication>
+      <reference>
+        <citation>Sutton, Adrienne J.; Sabine, Christopher L.; Newton, Jan; Mickett, John; Musielewicz, Sylvia; Maenner Jones, Stacy; Dietrich, Colin; Bott, Randy; Osborne, John (2012). High-resolution ocean and atmosphere pCO2 time-series measurements from mooring Chá Bă (LaPush_125W_48N) in the Pacific Ocean (NCEI Accession 0100072). [indicate subset used]. NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.3334/cdiac/otg.tsm_lapush_125w_48n. Accessed [date].</citation>
+      </reference>
+    </publication>
+    <publication>
+      <reference>
+        <citation>Sabine, C. 2005. High-resolution ocean and atmosphere pCO2 time-series measurements. The State of the Ocean and the Ocean Observing System for Climate, Annual Report, Fiscal Year 2004, NOAA/OGP/Office of Climate Observation, Section 3.32a:246-253. https://repository.library.noaa.gov/view/noaa/52143</citation>
+      </reference>
+    </publication>
+  </publications>
+  <related_datasets>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/access/ocean-carbon-acidification-data-system/oceans/Moorings/LaPush.html</uri>
+      <description>Mooring LaPush_125W_48N</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/data/oceans/ncei/ocads/metadata/0145160.html</uri>
+      <description>Alin, Simone R.; Newton, Jan; Sutton, Adrienne J.; Mickett, John (2016). Dissolved inorganic carbon, total alkalinity, phosphate, silicate, and other variables collected from profile and discrete sample observations using CTD, Niskin bottle and other instruments in the northwest coast of the United States near the Chá Bă mooring off La Push, Washington from 2011-05-22 to 2014-10-24 (NCEI Accession 0145160). NOAA National Centers for Environmental Information. Dataset. https://doi.org/10.7289/v5b27sbj.</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/1.1/data/0-data/</uri>
+      <description>Version 1.1</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/2.2/data/0-data/</uri>
+      <description>Version 2.2</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/3.3/data/0-data/</uri>
+      <description>Version 3.3</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/4.4/data/0-data/</uri>
+      <description>Version 4.4</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/5.5/data/0-data/</uri>
+      <description>Version 5.5</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/6.6/data/0-data/</uri>
+      <description>Version 6.6</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/7.7/data/0-data/</uri>
+      <description>Version 7.7</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/8.8/data/0-data/</uri>
+      <description>Version 8.8</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/9.9/data/0-data/</uri>
+      <description>Version 9.9</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/10.10/data/0-data/</uri>
+      <description>Version 10.10</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/11.11/data/0-data/</uri>
+      <description>Version 11.11</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/12.12/data/0-data/</uri>
+      <description>Version 12.12</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/13.13/data/0-data/</uri>
+      <description>Version 13.13</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/14.14/data/0-data/</uri>
+      <description>Version 14.14</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/15.15/data/0-data/</uri>
+      <description>Version 15.15</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/16.16/data/0-data/</uri>
+      <description>Version 16.16</description>
+    </dataset>
+    <dataset>
+      <uri>https://www.ncei.noaa.gov/archive/accession/0100072/17.17/data/0-data/</uri>
+      <description>Version 17.17</description>
+    </dataset>
+  </related_datasets>
+  <keywords>
+    <keyword>Chá Bă (LaPush_125W_48N)</keyword>
+    <keyword>LaPush_125W_48N</keyword>
+  </keywords>
+  <variables>
+    <variable object_class="Variable" object_id="VAR002" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>partial pressure of carbon dioxide - water</term>
+      </standard_name>
+      <dataset_variable_name>xCO2 SW (wet)</dataset_variable_name>
+      <units>(μmol/mol) Mole fraction of CO2 in air in equilibrium with the seawater at sea surface temperature and measured humidity.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>MAPCO2 (trademark of NOAA)</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST002">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR003" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>CO2 SW QF</term>
+      </standard_name>
+      <dataset_variable_name>CO2 SW QF</dataset_variable_name>
+      <units>Flag for xCO2 sw (wet)</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST003">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR004" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>H2O SW</term>
+      </standard_name>
+      <dataset_variable_name>H2O SW</dataset_variable_name>
+      <units>(mmol/mol) Mole fraction of H2O in air from equilibrator.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>MAPCO2 (trademark of NOAA)</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR005" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Partial pressure (or fugacity) of carbon dioxide - atmosphere</term>
+      </standard_name>
+      <dataset_variable_name>xCO2 Air (wet)</dataset_variable_name>
+      <units>μmol/mol) Mole fraction of CO2 in air from airblock, 4 feet above the sea surface at measured humidity.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>MAPCO2 (trademark of NOAA)</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST005">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR006" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>CO2 Air QF</term>
+      </standard_name>
+      <dataset_variable_name>CO2 Air QF</dataset_variable_name>
+      <units>Quality Flag for xCO2 Air (wet)</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST006">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR007" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>H2O Air</term>
+      </standard_name>
+      <dataset_variable_name>H2O Air</dataset_variable_name>
+      <units>(mmol/mol) Mole fraction of H2O in air from airblock, 4 feet above the sea surface.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>MAPCO2 (trademark of NOAA)</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR008" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>BAROMETRIC PRESSURE</term>
+      </standard_name>
+      <dataset_variable_name>Licor Atm Pressure</dataset_variable_name>
+      <units>(hPa) Atmospheric pressure at the airblock, 4 feet above the sea surface.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>MAPCO2 (trademark of NOAA)</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR009" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Licor Temp</term>
+      </standard_name>
+      <dataset_variable_name>Licor Temp</dataset_variable_name>
+      <units>(C) Temperature of the Infrared Licor 820 in degrees Celsius.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type>MAPCO2 (trademark of NOAA)</collection_instrument_type>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR010" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>MAPCO2 %O2</term>
+      </standard_name>
+      <dataset_variable_name>MAPCO2 %O2</dataset_variable_name>
+      <units>The percent oxygen of the surface seawater divided by the percent oxygen of the atmosphere at 4 feet above the sea surface. Disclaimer: The oxygen measurement is made in the equilibrated air. We have found that the oxygen does not come to complete equilibrium so any rapid changes in oxygen do not get properly captured using this system. Therefore, we tend to use the oxygen data only as a qualitative sense of the biology. It is not a quantitative measure.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST010">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR011" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>SEA SURFACE TEMPERATURE</term>
+      </standard_name>
+      <dataset_variable_name>SST</dataset_variable_name>
+      <units>(C) Sea Surface Temperature.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR012" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>SALINITY</term>
+      </standard_name>
+      <dataset_variable_name>Salinity</dataset_variable_name>
+      <units>(PSU) Sea Surface Salinity.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR013" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>partial pressure of carbon dioxide - water</term>
+      </standard_name>
+      <dataset_variable_name>xCO2 SW (dry)</dataset_variable_name>
+      <units>(μmol/mol) Mole fraction of CO2 in air in equilibrium with the seawater at sea surface temperature (dry air).</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST013">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR014" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Partial pressure (or fugacity) of carbon dioxide - atmosphere</term>
+      </standard_name>
+      <dataset_variable_name>xCO2 Air (dry)</dataset_variable_name>
+      <units>(μmol/mol) Mole fraction of CO2 in air at the airblock, 4 feet above the sea surface (dry air).</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST014">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR015" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>partial pressure of carbon dioxide - water</term>
+      </standard_name>
+      <dataset_variable_name>fCO2 SW (sat)</dataset_variable_name>
+      <units>(uatm) Fugacity of CO2 in air in equilibrium with the seawater at sea surface temperature (100% humidity). Since the measurements are taken at the sea surface, warming calculations are not necessary.</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST015">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR016" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Partial pressure (or fugacity) of carbon dioxide - atmosphere</term>
+      </standard_name>
+      <dataset_variable_name>fCO2 Air (sat)</dataset_variable_name>
+      <units>(uatm) Fugacity of CO2 in air at the airblock, 4 feet above the sea surface (100% humidity).</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST016">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR017" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>AIR-SEA DIFFERENCE - PARTIAL PRESSURE (OR FUGACITY) OF CARBON DIOXIDE</term>
+      </standard_name>
+      <dataset_variable_name>dfCO2</dataset_variable_name>
+      <units>Difference of the fugacity of the CO2 in seawater and the fugacity of the CO2 in air (fCO2 SW - fCO2 Air).</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST017">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR018" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>partial pressure of carbon dioxide - water</term>
+      </standard_name>
+      <dataset_variable_name>pCO2 SW (wet)</dataset_variable_name>
+      <units>(uatm) Partial Pressure of CO2 in air in equilibrium with the seawater at sea surface temperature (100% humidity)</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST018">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR019" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>Partial pressure (or fugacity) of carbon dioxide - atmosphere</term>
+      </standard_name>
+      <dataset_variable_name>pCO2 Air (wet)</dataset_variable_name>
+      <units>(uatm) Partial Pressure of CO2 in air at the airblock, 4 feet above the sea surface (100% humidity).</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST019">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR020" xsi:type="co2_continuous_variable">
+      <standard_name>
+        <term>AIR-SEA DIFFERENCE - PARTIAL PRESSURE (OR FUGACITY) OF CARBON DIOXIDE</term>
+      </standard_name>
+      <dataset_variable_name>dpCO2</dataset_variable_name>
+      <units>Difference of the partial pressure of CO2 in seawater and air (pCO2 SW - pCO2 Air</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <collection_instrument_type/>
+        <sampling type="continuous"/>
+      </measured>
+      <water_vapor_correction_method/>
+      <temperature_correction_method/>
+      <co2_report_temperature/>
+      <analysis>
+        <gas_detector object_class="Instrument" object_id="INST020">
+          <calibration>
+            <description/>
+            <standard_gases>
+              <wmo_traceable>false</wmo_traceable>
+            </standard_gases>
+          </calibration>
+        </gas_detector>
+        <analysis_method/>
+      </analysis>
+    </variable>
+    <variable object_class="Variable" object_id="VAR021" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Sea water pH on total scale</term>
+      </standard_name>
+      <dataset_variable_name>pH SW</dataset_variable_name>
+      <units>pH of Seawater (total scale)</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR022" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>pH QF</term>
+      </standard_name>
+      <dataset_variable_name>pH QF</dataset_variable_name>
+      <units>Quality Flag for pH</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR023" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Total Chlorophyll</term>
+      </standard_name>
+      <dataset_variable_name>CHL</dataset_variable_name>
+      <units>ug/l</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR024" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Nephelometric Turbidity Unit (NTU Units)</term>
+      </standard_name>
+      <dataset_variable_name>NTU</dataset_variable_name>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+    <variable object_class="Variable" object_id="VAR025" xsi:type="std_observed_variable">
+      <standard_name>
+        <term>Salinity-Compensated dissolved oxygen</term>
+      </standard_name>
+      <dataset_variable_name>DOXY</dataset_variable_name>
+      <units>umol/kg</units>
+      <observation_type/>
+      <measured>
+        <collection_method>in-situ observation</collection_method>
+        <sampling type="continuous"/>
+      </measured>
+    </variable>
+  </variables>
+  <instruments/>
+  <people>
+    <person object_class="Person" object_id="DS001">
+      <identifier pid_type="ORCID">0000-0002-7414-7035</identifier>
+      <name>
+        <first>Adrienne</first>
+        <middle>J.</middle>
+        <last>Sutton</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>7600 Sand Point Way NE</delivery_address>
+          <city>Seattle</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115-6349</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>206-526-6879</phone>
+        <email>Adrienne.Sutton@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4939</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4939</url>
+    </person>
+    <person object_class="Person" object_id="INV001">
+      <identifier pid_type="ORCID">0000-0002-7414-7035</identifier>
+      <name>
+        <first>Adrienne</first>
+        <middle>J.</middle>
+        <last>Sutton</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>7600 Sand Point Way NE</delivery_address>
+          <city>Seattle</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115-6349</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>206-526-6879</phone>
+        <email>Adrienne.Sutton@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4939</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/4939</url>
+    </person>
+    <person object_class="Person" object_id="INV002">
+      <name>
+        <first>Stacy</first>
+        <middle>Maenner</middle>
+        <last>Jones</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>ERL MRRD 7600 SAND POINT WAY NE, BLDG 32</delivery_address>
+          <city>SEATTLE</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115-0070</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>(206) 526-6247</phone>
+        <email>stacy.maenner@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5067</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5067</url>
+    </person>
+    <person object_class="Person" object_id="INV003">
+      <name>
+        <first>John</first>
+        <last>Mickett</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG025"/>
+      <contact_info>
+        <address>
+          <delivery_address>Applied Physics Laboratory and School of Oceanography</delivery_address>
+          <city/>
+          <country/>
+        </address>
+        <phone>(206) 897-1795</phone>
+        <email>jmickett@apl.washington.edu</email>
+      </contact_info>
+    </person>
+    <person object_class="Person" object_id="INV004">
+      <name>
+        <first>Sylvia</first>
+        <last>Musielewicz</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG010"/>
+      <contact_info>
+        <address>
+          <delivery_address>ERL MRRD 7600 SAND POINT WAY NE, BLDG 32</delivery_address>
+          <city>SEATTLE</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115-0070</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>(206) 526-6252</phone>
+        <email>sylvia.musielewicz@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5063</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/5063</url>
+    </person>
+    <person object_class="Person" object_id="INV005">
+      <identifier pid_type="ORCID">0000-0002-2551-1830</identifier>
+      <name>
+        <first>Jan</first>
+        <last>Newton</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG025"/>
+      <contact_info>
+        <address>
+          <delivery_address>MARINE SCIENCES BUILDING</delivery_address>
+          <city>SEATTLE</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98195</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>+1-206 543-9152</phone>
+        <email>newton@apl.washington.edu</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/837</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/837</url>
+    </person>
+    <person object_class="Person" object_id="INV006">
+      <identifier pid_type="ORCID">0000-0001-6945-8552</identifier>
+      <name>
+        <first>Christopher</first>
+        <middle>L.</middle>
+        <last>Sabine</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+      <contact_info>
+        <address>
+          <delivery_address>7600 Sandpoint Way NE</delivery_address>
+          <city>Seattle</city>
+          <administrative_area>WA</administrative_area>
+          <postal_code>98115</postal_code>
+          <country>UNITED STATES</country>
+        </address>
+        <phone>206-526-4809</phone>
+        <email>chris.sabine@noaa.gov</email>
+      </contact_info>
+      <link>
+        <uri>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2213</uri>
+        <description>NCEI persons database</description>
+      </link>
+      <url>https://www.ncei.noaa.gov/archive/archive-management-system/OAS/bin/prd/jquery/person/details/2213</url>
+    </person>
+    <person object_class="Person" object_id="INV007">
+      <name>
+        <first>Randy</first>
+        <last>Bott</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+    </person>
+    <person object_class="Person" object_id="INV008">
+      <name>
+        <first>John</first>
+        <last>Osborne</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG010"/>
+    </person>
+    <person object_class="Person" object_id="INV009">
+      <name>
+        <first>Colin</first>
+        <last>Dietrich</last>
+      </name>
+      <organization object_class="Organization" object_id="ORG002"/>
+    </person>
+  </people>
+  <organizations>
+    <organization object_id="org_ncei">
+      <name>NOAA National Centers for Environmental Information</name>
+    </organization>
+    <organization object_id="ORG002">
+      <identifier pid_type="ROR">https://ror.org/03crn0n59</identifier>
+      <name>NOAA Pacific Marine Environmental Laboratory (PMEL)</name>
+    </organization>
+    <organization object_id="ORG025">
+      <identifier pid_type="ROR">https://ror.org/03d17d270</identifier>
+      <name>University of Washington, Applied Physics Laboratory (APL)</name>
+    </organization>
+    <organization object_id="ORG010">
+      <identifier pid_type="ROR">https://ror.org/054bfvp24</identifier>
+      <name>Cooperative Institute for Climate, Ocean, and Ecosystem Studies, University of Washington</name>
+    </organization>
+  </organizations>
+</dataset_metadata>

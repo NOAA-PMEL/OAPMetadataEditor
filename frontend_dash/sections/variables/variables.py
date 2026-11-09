@@ -1,0 +1,906 @@
+"""Variables tab: the single tab for every polymorphic v4.9 variable.
+
+2-column workspace. The left rail holds the variables list card (drag to
+reorder, trash to remove) above the in-form Sections nav; the right pane holds
+the descriptor-driven editor for the selected variable's type, as collapsible
+content cards. Every registered type in `descriptors/variable_types.py` has a
+built descriptor; `view.not_built_panel` is the fallback for a type that arrives
+without one.
+
+"Add variable" opens a modal where the user checks one or more types and adds
+them all at once. Conditional fields are toggled by the branch selects through
+the form engine's visibility callback. There is no completion tracking.
+
+Variables are identified by a stable `instance_id`, never by list position, so
+reordering or removing one never moves another's values.
+
+Store ownership (which callback writes and reads each store) is documented once,
+authoritatively, next to each store's declaration in `state.py`.
+"""
+
+import sys
+import time
+
+from dash import ALL, MATCH, Input, Output, State, ctx, html, no_update
+
+from backend_dash.models import variables
+from backend_dash.descriptors.variable_types import variable_type
+from frontend_dash.sections.variables import descriptor_index, view
+from frontend_dash.sections.variables.view import INTRO
+from frontend_dash.shared import ids
+from frontend_dash.shared.capture_boundary import acknowledgement, capture_boundary_decision
+from frontend_dash.shared.components import section_header
+from frontend_dash.shared.form_engine import HELP_TOOLTIP, build_array_row, evaluate_condition
+
+# ---------------------------------------------------------------------------
+# The live variable editor, as pattern-matching State. The leaf inputs are not
+# callbacks of their own (typing triggers nothing), so every callback that
+# re-renders or unmounts the editor captures what's on screen into the ACTIVE
+# variable's draft first.
+#
+# Three id types, three props: ordinary leaves carry `value`, checkboxes carry
+# `checked` (hence their own `var-check` id type; see ids.check_id), and branch
+# selects carry `value` under `var-branch`. Every one of them is scoped by
+# instance_id, so a snapshot can only ever describe one variable. When the tab
+# isn't mounted every pattern resolves to an empty list, which
+# `model.values_from_snapshot` reports as None: nothing to capture.
+# ---------------------------------------------------------------------------
+EDITOR_STATES = [
+    State(ids.field_id("var", ALL, instance_id=ALL), "value"),
+    State(ids.field_id("var", ALL, instance_id=ALL), "id"),
+    State(ids.check_id("var", ALL, instance_id=ALL), "checked"),
+    State(ids.check_id("var", ALL, instance_id=ALL), "id"),
+    State(ids.branch_id("var", ALL, instance_id=ALL), "value"),
+    State(ids.branch_id("var", ALL, instance_id=ALL), "id"),
+    # Every mounted repeatable row's remove-button id: {"path", "row",
+    # "instance_id"}, in DOM order. This is the row STRUCTURE half of the
+    # snapshot, read back by model.rows_from_snapshot. `array_edit` deliberately
+    # does NOT take this one: it already has the MATCH-scoped remove ids for the
+    # single array it is patching.
+    State(ids.array_remove_id("var", ALL, ALL, instance_id=ALL), "id"),
+]
+
+EMPTY = {"variables": [], "next_seq": 1}
+
+
+def editor_expected(data, active_id) -> bool:
+    """Whether an editor is mounted for `active_id`.
+
+    One is only for a selected variable whose type has a descriptor (otherwise the
+    pane shows an empty or \"not built\" state), so only then does a missing
+    read-back at a capture boundary mean the form was NOT captured.
+    """
+    record = variables.find((data or EMPTY).get("variables", []), active_id)
+    vtype = variable_type(record["xsi_type"]) if record else None
+    return bool(vtype and vtype.get("descriptor"))
+
+
+def _unchanged(new, old) -> bool:
+    """True when a computed store value is structurally identical to the current
+    one (None/{}/[] count as the same emptiness), so the callback can `no_update`
+    instead of triggering a pointless re-render."""
+    return new == old or (not new and not old)
+
+
+def _write(new, old):
+    """`no_update` when nothing actually changed, else the new value."""
+    return no_update if _unchanged(new, old) else new
+
+
+# ---------------------------------------------------------------------------
+# Static layout: the whole workspace skeleton, built ONCE per navigation, plus a
+# persistent "Add variable(s)" modal that must live outside #variables-content so
+# it survives that container's children being replaced.
+#
+# `display: contents` on the outer wrapper is load-bearing. styles.css targets
+# `#variables-content` by id to pass the shell's fixed height through to
+# `.editor-scroll`, which only works while #variables-content is a flex ITEM of
+# #section-content. A plain wrapper div would break that chain, so the form stops
+# scrolling and the left nav's scroll-to-section clicks stop working, both of
+# which rely on `.editor-scroll` being the scrollable ancestor. `display:
+# contents` removes the wrapper from the box model, leaving #variables-content
+# and the modal (which Mantine portals out anyway) as effective direct children
+# of #section-content.
+#
+# Three elements carry ids so two callbacks can target them independently rather
+# than one callback rebuilding the whole subtree, which would also re-render the
+# open editor whenever a *different* variable is reordered or deleted:
+#   - VARIABLES_WORKSPACE on the `.workspace-split.variables-workspace` grid;
+#     `render_editor` writes its `className` to add or drop `has-variable`.
+#   - VARIABLES_RAIL on the `.left-rail` div; `render_rail` writes its
+#     `children` (the list pane and Sections nav).
+#   - VARIABLES_EDITOR on the `.editor-scroll` div; `render_editor` writes its
+#     `children` (the empty state, not-built panel, or descriptor cards).
+# These three ids MUST stay on exactly these elements, with NO extra wrapper
+# inserted anywhere in this tree: assets/styles.css makes `.variables-workspace`
+# a CSS Grid whose direct children are `.left-rail` and `.editor-pane`, and
+# `.left-rail` ITSELF a CSS Grid whose direct children are the list-pane card and
+# the Sections-nav card. A grid lays out only its own direct children, so a
+# wrapper around either pair would make the grid see one item instead of two and
+# collapse the two-column/two-row layout.
+# ---------------------------------------------------------------------------
+def layout():
+    return html.Div(
+        [
+            html.Div(
+                id=ids.VARIABLES_CONTENT,
+                children=html.Div(
+                    className="shell-main__inner",
+                    children=[
+                        section_header("Variables", INTRO),
+                        html.Div(
+                            id=ids.VARIABLES_WORKSPACE,
+                            className="workspace-split variables-workspace",
+                            children=[
+                                html.Div(id=ids.VARIABLES_RAIL, className="left-rail"),
+                                html.Div(
+                                    html.Div(id=ids.VARIABLES_EDITOR, className="editor-scroll"),
+                                    className="editor-pane",
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+            ),
+            view.type_modal(),
+        ],
+        style={"display": "contents"},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Callbacks
+# ---------------------------------------------------------------------------
+def register_callbacks(app):
+    def _snapshot(states, active_id):
+        """The on-screen editor as `{dotted_path: value}` for the ACTIVE variable,
+        or None when nothing is mounted (see model.values_from_snapshot). Every
+        capture boundary (tab click, variable switch, header Save, dataset
+        switch) goes through here, so three-state boolean selects are
+        normalized in exactly one place."""
+        return variables.values_from_snapshot(*states, active_id, descriptor_index.BOOLEAN_PATHS)
+
+    def _capture(drafts, active_id, states):
+        """`drafts` with the on-screen editor folded into the ACTIVE variable's
+        draft. Returns `drafts` untouched when there is no selection or nothing
+        on screen: an empty capture must never blank an existing draft.
+
+        Folded OVER the existing draft entry, not in place of it: a draft can
+        hold keys no control is mounted for (Clear's explicit blank of a
+        retained imported instrument id), and a snapshot of what is on screen
+        must not drop them, or the committed value would show back through."""
+        snapshot = _snapshot(states, active_id)
+        if snapshot is None:
+            return drafts or {}
+        existing = (drafts or {}).get(active_id) or {}
+        return variables.set_entry(drafts, active_id, {**existing, **snapshot})
+
+    def _capture_arrays(array_drafts, arrays, active_id, rm_ids):
+        """`array_drafts` with the ACTIVE variable's on-screen row structure
+        folded into its draft entry, laid over whatever structure was already in
+        force. Paths that aren't mounted keep their recorded entry; nothing is
+        written when no rows are on screen at all."""
+        captured = variables.rows_from_snapshot(rm_ids, active_id)
+        if active_id is None or not captured:
+            return array_drafts or {}
+        base = variables.resolve_arrays(array_drafts, arrays, active_id)
+        return variables.set_entry(array_drafts, active_id, variables.merge_rows(base, captured))
+
+    def _logical_values(values, drafts, active_id):
+        """The values in force for the ACTIVE variable: its committed values with
+        its draft laid over them (descriptor defaults are the renderer's job).
+        Used as the base a capture merges the mounted fields onto, so a field the
+        renderer isn't currently building keeps its stored value."""
+        return variables.resolve_values(
+            {}, (values or {}).get(active_id), (drafts or {}).get(active_id)
+        )
+
+    # Left rail: the Variables list card plus the persistent Sections nav. Fires
+    # when the variables list changes or the active selection changes (the nav
+    # swaps to the newly-active variable's type), but has no `people` dependency
+    # at all, so a people-store write never repaints the rail.
+    #
+    # `sections_nav` is called with `people=[]` rather than threading the real
+    # `people-store` through as a State: it returns only the step-card nav, and
+    # `people` only ever affects leaf `personSelect` option lists, which the nav
+    # does not contain. It builds those steps with `form_engine.build_steps`, so
+    # no full descriptor form is constructed just to be discarded.
+    @app.callback(
+        Output(ids.VARIABLES_RAIL, "children"),
+        Input(ids.STORE_VARIABLES, "data"),
+        Input(ids.STORE_ACTIVE_VARIABLE, "data"),
+        # Committed leaf values: an Input, because a Save is what makes a
+        # variable's own name appear on its list card (an import writes this too).
+        # It repaints ONLY the rail; the editor is a separate callback keyed on
+        # the selection, so nothing rebuilds the open form.
+        Input(ids.STORE_VARIABLE_VALUES, "data"),
+        # Unsaved drafts are ALSO an Input: Clear and Discard write ONLY this
+        # store (an explicit blank draft, or dropping one) without touching
+        # STORE_VARIABLES/STORE_ACTIVE_VARIABLE/STORE_VARIABLE_VALUES, so the
+        # card's draft-over-committed "Full variable name" (view.list_pane ->
+        # model.display_name) would otherwise not repaint until some unrelated
+        # boundary happened to fire this callback. Typing still writes nothing,
+        # so this adds no per-keystroke repaint.
+        Input(ids.STORE_VARIABLE_DRAFTS, "data"),
+    )
+    def render_rail(data, active_id, values_by_id, drafts):
+        data = data or EMPTY
+        return [
+            view.list_pane(data, active_id, values_by_id, drafts),
+            view.sections_nav(data, active_id, [], values_by_id, drafts),
+        ]
+
+    # Right column: the descriptor editor for the active variable, plus the
+    # workspace grid's `has-variable` class, which retunes the left-rail row split
+    # (see the `.variables-workspace` rules in assets/styles.css). Fires only on
+    # active-selection changes, so reordering the list or deleting a *non-active*
+    # variable leaves the open editor form alone. `people-store` is a State here,
+    # unlike in render_rail, because `editor_body`'s cards DO need real people for
+    # personSelect options.
+    @app.callback(
+        Output(ids.VARIABLES_EDITOR, "children"),
+        Output(ids.VARIABLES_WORKSPACE, "className"),
+        Input(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLES, "data"),
+        State(ids.STORE_PEOPLE, "data"),
+        State(ids.STORE_VARIABLE_VALUES, "data"),
+        # Drafts are State, never Input: capturing what was typed must not itself
+        # rebuild the open form. The capture always happens in the SAME callback
+        # that changes the selection, so by the time this one runs the incoming
+        # variable's draft (if any) is already in the store and wins over its
+        # committed values (see view._values / model.resolve_values).
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        # The row STRUCTURE stores, State for exactly the same reason: recording
+        # an added or removed row must not rebuild the open form, since the
+        # add/remove callback patches only that array's children. Resolved
+        # draft-over-committed for the incoming variable alone.
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+    )
+    def render_editor(active_id, data, people_data, values_by_id, drafts, arrays, array_drafts):
+        data = data or EMPTY
+        people = (people_data or {}).get("people", [])
+        editor = view.editor_body(
+            data,
+            active_id,
+            people,
+            values_by_id,
+            drafts,
+            arrays=variables.resolve_arrays(array_drafts, arrays, active_id),
+        )
+        v = variables.find(data.get("variables", []), active_id) if active_id else None
+        # `variables-workspace` mirrors `investigators-workspace`'s state-dependent
+        # rail alignment (list frozen at top, nav frozen at bottom); see the CSS
+        # block of the same name in assets/styles.css.
+        workspace_class = "workspace-split variables-workspace" + (
+            " has-variable" if v is not None else ""
+        )
+        return editor, workspace_class
+
+    # Open the "Add variable(s)" modal with no types checked. ADD_VARIABLE_BTN
+    # lives inside render_rail's output (view.list_pane), so it is recreated
+    # (n_clicks reset to 0) whenever STORE_VARIABLES or STORE_ACTIVE_VARIABLE
+    # change: selecting a card, removing one, reordering. Dash fires this Input on
+    # that reset too, hence the truthy click-count guard.
+    @app.callback(
+        Output(ids.VARIABLE_TYPE_MODAL, "opened"),
+        Output(ids.VARIABLE_TYPE_CHECKS, "value"),
+        Input(ids.ADD_VARIABLE_BTN, "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def open_type_modal(n):
+        if not n:
+            return no_update, no_update
+        return True, []
+
+    # Confirm: append one new variable per checked type (in the order checked),
+    # select the first newly-added one, and close the modal. A no-op (modal just
+    # closes) if nothing was checked.
+    # Selecting a new variable replaces the open editor, so the outgoing one is
+    # captured into its draft first; each newly added variable gets its own empty
+    # draft, which leaves every existing variable's state untouched.
+    @app.callback(
+        Output(ids.STORE_VARIABLES, "data", allow_duplicate=True),
+        Output(ids.STORE_ACTIVE_VARIABLE, "data", allow_duplicate=True),
+        Output(ids.VARIABLE_TYPE_MODAL, "opened", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
+        Input(ids.VARIABLE_TYPE_CONFIRM_BTN, "n_clicks"),
+        State(ids.VARIABLE_TYPE_CHECKS, "value"),
+        State(ids.STORE_VARIABLES, "data"),
+        *EDITOR_STATES,
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        prevent_initial_call=True,
+    )
+    def confirm_add(
+        _n,
+        checked,
+        data,
+        f_vals,
+        f_ids,
+        c_vals,
+        c_ids,
+        b_vals,
+        b_ids,
+        rm_ids,
+        active,
+        drafts,
+        arrays,
+        array_drafts,
+    ):
+        if not checked:
+            return no_update, no_update, False, no_update, no_update
+        states = (f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
+        captured = _capture(drafts, active, states)
+        # The outgoing variable's row structure goes with its values; the newly
+        # added variables get NO structure entry, so they render through the
+        # descriptor's existing initial-row behaviour rather than inheriting any.
+        captured_arrays = _capture_arrays(array_drafts, arrays, active, rm_ids)
+        before = {v["instance_id"] for v in (data or EMPTY).get("variables", [])}
+        new_data, first_new = variables.add_types(data or EMPTY, checked)
+        added = [v["instance_id"] for v in new_data["variables"] if v["instance_id"] not in before]
+        return (
+            new_data,
+            first_new,
+            False,
+            _write(variables.seed_entries(captured, added), drafts),
+            _write(captured_arrays, array_drafts),
+        )
+
+    @app.callback(
+        Output(ids.VARIABLE_TYPE_MODAL, "opened", allow_duplicate=True),
+        Input(ids.VARIABLE_TYPE_CANCEL_BTN, "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def close_type_modal(_n):
+        return False
+
+    # Select a variable from the list, or remove one via its card's trash icon.
+    # Adding is handled entirely by the type-modal callbacks above.
+    #
+    # Both branches replace or re-render the open editor, so both capture the
+    # outgoing variable into ITS draft first, never committing it, which is what
+    # makes an unsaved edit survive switching variables and coming back. Removal
+    # additionally drops every trace of the deleted instance_id, committed values
+    # and draft alike, so a value can never resurface on another variable.
+    # ONE callback owns this capture so nothing races it for the drafts store.
+    @app.callback(
+        Output(ids.STORE_VARIABLES, "data"),
+        Output(ids.STORE_ACTIVE_VARIABLE, "data"),
+        Output(ids.STORE_VARIABLE_DRAFTS, "data"),
+        Output(ids.STORE_VARIABLE_VALUES, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        Output(ids.STORE_VARIABLE_ARRAYS, "data", allow_duplicate=True),
+        Input({"type": "variable-card", "id": ALL}, "n_clicks"),
+        Input({"type": "variable-remove", "id": ALL}, "n_clicks"),
+        *EDITOR_STATES,
+        State(ids.STORE_VARIABLES, "data"),
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        State(ids.STORE_VARIABLE_VALUES, "data"),
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        prevent_initial_call=True,
+    )
+    def mutate(
+        _open,
+        _remove,
+        f_vals,
+        f_ids,
+        c_vals,
+        c_ids,
+        b_vals,
+        b_ids,
+        rm_ids,
+        data,
+        active,
+        drafts,
+        values,
+        arrays,
+        array_drafts,
+    ):
+        trig = ctx.triggered_id
+        if not trig or not ctx.triggered[0].get("value"):
+            return (no_update,) * 6
+        data = data or EMPTY
+        states = (f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
+        captured = _capture(drafts, active, states)
+        # The outgoing variable's row structure is captured alongside its values,
+        # so an unsaved add/remove survives switching variables exactly as a typed
+        # value does.
+        captured_arrays = _capture_arrays(array_drafts, arrays, active, rm_ids)
+
+        if isinstance(trig, dict) and trig.get("type") == "variable-card":
+            clicked = trig["id"]
+            new_active = no_update if clicked == active else clicked
+            return (
+                no_update,
+                new_active,
+                _write(captured, drafts),
+                no_update,
+                _write(captured_arrays, array_drafts),
+                no_update,
+            )
+
+        if isinstance(trig, dict) and trig.get("type") == "variable-remove":
+            iid = trig["id"]
+            new_data, new_active = variables.remove(data, iid, active)
+            # Every trace of the deleted instance_id goes: its committed values and
+            # draft, and its committed and draft row structure.
+            return (
+                new_data,
+                no_update if new_active == active else new_active,
+                _write(variables.drop_entry(captured, iid), drafts),
+                _write(variables.drop_entry(values, iid), values),
+                _write(variables.drop_entry(captured_arrays, iid), array_drafts),
+                _write(variables.drop_entry(arrays, iid), arrays),
+            )
+
+        return (no_update,) * 6
+
+    # Drag-and-drop reorder, same mechanism as the People list's reorder_people:
+    # the browser (assets/reorder.js) reports the new instance_id order into
+    # STORE_VARIABLES_REORDER via set_props on drop, and this callback applies it.
+    # Committed values and drafts are keyed by instance_id, never by list
+    # position, so reordering carries both along untouched. This callback
+    # deliberately writes neither store and captures nothing: reordering changes
+    # list order only and does not re-render the open editor.
+    @app.callback(
+        Output(ids.STORE_VARIABLES, "data", allow_duplicate=True),
+        Input(ids.STORE_VARIABLES_REORDER, "data"),
+        State(ids.STORE_VARIABLES, "data"),
+        prevent_initial_call=True,
+    )
+    def reorder_variables(reorder, data):
+        order = (reorder or {}).get("order") or []
+        if not order:
+            return no_update
+        return variables.apply_order(data or EMPTY, order)
+
+    # ---- Discard changes: REVERT the open variable to its last committed state.
+    # Its unsaved draft is dropped and the editor re-renders ONCE from that
+    # variable's committed values, falling back to the descriptor defaults when it
+    # has never been saved. The variable is not deleted, variable-values-store is
+    # not written, and no other variable's values or drafts, and no other tab, are
+    # touched.
+    #
+    # THE CANONICAL `revision` RATIONALE (Clear below refers back to this):
+    # dropping the draft entry alone changes nothing on screen. The editor's leaf
+    # values live in mounted DMC components, and a structurally identical tree
+    # lets React reconcile them in place, so every control keeps the internal
+    # state the user typed and the re-render is invisible. `revision` changes the
+    # content wrapper's React key (see view.editor_body), unmounting those
+    # controls and mounting fresh ones built from the committed values. It is
+    # wall-clock-based precisely so it can never collide with the key currently
+    # mounted; the button's own n_clicks cannot serve, since every editor render
+    # resets it to 0.
+    #
+    # Deliberately NO editor State here: snapshotting the mounted fields would
+    # capture the very edits being discarded and write them straight back into the
+    # draft. That is also why the capture-on-select and capture-on-leave callbacks
+    # cannot do the revert: they exist to preserve typed values, this exists to
+    # drop them.
+    #
+    # This is the second writer of the editor's children, the selection renderer
+    # above being the first: a revert has to repaint the same active variable,
+    # which a selection-driven callback cannot do without a fake selection change.
+    # The two cannot collide, being driven by different triggers and each
+    # rendering the same `view.editor_body`.
+    @app.callback(
+        Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.VARIABLES_EDITOR, "children", allow_duplicate=True),
+        Input(ids.DISCARD_VARIABLE_BTN, "n_clicks"),
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLES, "data"),
+        State(ids.STORE_PEOPLE, "data"),
+        State(ids.STORE_VARIABLE_VALUES, "data"),
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        prevent_initial_call=True,
+    )
+    def discard_variable(n_clicks, active, data, people_data, values, drafts, arrays, array_drafts):
+        if not n_clicks or active is None:
+            return no_update, no_update, no_update
+        # Only THIS instance_id's draft goes. Every other variable's draft, and
+        # every committed value including this variable's, is left alone.
+        reverted = variables.drop_entry(drafts, active)
+        # Its working ROW STRUCTURE goes with it, so rows added since the last
+        # Save disappear and rows removed since then come back: the committed
+        # structure, or with none the value-derived fallback, takes over again.
+        reverted_arrays = variables.drop_entry(array_drafts, active)
+        people = (people_data or {}).get("people", [])
+        # Always re-render, even when this variable had no draft yet: typing
+        # doesn't write the draft store, so the discarded edits may exist only in
+        # the mounted controls. `revision` forces those controls to be replaced.
+        editor = view.editor_body(
+            data or EMPTY,
+            active,
+            people,
+            values,
+            reverted,
+            arrays=variables.resolve_arrays(reverted_arrays, arrays, active),
+            revision=time.monotonic_ns(),
+        )
+        return _write(reverted, drafts), _write(reverted_arrays, array_drafts), editor
+
+    # ---- Clear: reset the open variable's WORKING form to the pristine state of
+    # a newly added variable of its type. An uncommitted editing operation, never
+    # a revert-to-committed (that is Discard's job) and never a delete. The
+    # variable stays selected, variable-values-store is not written, and no other
+    # variable is touched.
+    #
+    # `descriptor_index.pristine_state` walks the type's descriptor to build an
+    # EXPLICIT blank value for every leaf it defines, including row 0 of every
+    # repeatable array's item template. A plain `{}` draft is not enough: the
+    # draft is a sparse overlay, so any already-committed value would show
+    # through, and every leaf the type could carry has to be named. Intentional
+    # new-variable defaults such as `reporting_method` are layered back on from
+    # the type's own `defaults`, matching what "Add variable" seeds. Each array
+    # path is pinned to a single blank starter row in the array draft, so an
+    # already-committed variable's extra rows cannot reappear; a bare `{}` array
+    # entry would still let the form engine infer extra rows from leftover
+    # higher-index keys in the committed values.
+    #
+    # Forced remount for the same reason as Discard above: replacing the draft
+    # alone does not change what a mounted DMC control is showing, so this writes
+    # VARIABLES_EDITOR.children directly with a fresh `revision`.
+    @app.callback(
+        Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.VARIABLES_EDITOR, "children", allow_duplicate=True),
+        Input(ids.CLEAR_VARIABLE_BTN, "n_clicks"),
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLES, "data"),
+        State(ids.STORE_PEOPLE, "data"),
+        State(ids.STORE_VARIABLE_VALUES, "data"),
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        prevent_initial_call=True,
+    )
+    def clear_variable(n_clicks, active, data, people_data, values, drafts, arrays, array_drafts):
+        if not n_clicks or active is None:
+            return no_update, no_update, no_update
+        v = variables.find((data or EMPTY).get("variables", []), active)
+        if v is None:
+            return no_update, no_update, no_update
+        vtype = variable_type(v["xsi_type"])
+        blank, array_paths = descriptor_index.pristine_state(v["xsi_type"])
+        # Keys the record holds beyond the descriptor's leaves (a retained
+        # imported instrument id) are blanked too; see model.cleared_values.
+        blank_values = variables.cleared_values(
+            blank,
+            (vtype or {}).get("defaults"),
+            (values or {}).get(active),
+            (drafts or {}).get(active),
+        )
+        blank_arrays = {path: {"row_ids": [0], "next_seq": 1} for path in array_paths}
+        new_drafts = variables.set_entry(drafts, active, blank_values)
+        new_array_drafts = variables.set_entry(array_drafts, active, blank_arrays)
+        people = (people_data or {}).get("people", [])
+        editor = view.editor_body(
+            data or EMPTY,
+            active,
+            people,
+            values,
+            new_drafts,
+            arrays=variables.resolve_arrays(new_array_drafts, arrays, active),
+            revision=time.monotonic_ns(),
+        )
+        return _write(new_drafts, drafts), _write(new_array_drafts, array_drafts), editor
+
+    # ---- Leaving the tab via an ORDINARY top tab click unmounts the whole
+    # editor, so capture on the way out, into the ACTIVE variable's draft only and
+    # never the committed stores. Returning to Variables re-renders from that
+    # draft. The header Save never navigates: it captures through
+    # `capture_for_dataset_boundary` below and app.py's coordinated transition
+    # commits. This is the app shell's own tab-click Input, and the click that
+    # switches sections still sees the editor's live values here. When the tab
+    # isn't mounted every editor State is empty and this no-ops.
+    @app.callback(
+        Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
+        Input(ids.section_tab(ALL), "n_clicks"),
+        *EDITOR_STATES,
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        prevent_initial_call=True,
+    )
+    def capture_on_leave(
+        _tabs,
+        f_vals,
+        f_ids,
+        c_vals,
+        c_ids,
+        b_vals,
+        b_ids,
+        rm_ids,
+        active,
+        drafts,
+        arrays,
+        array_drafts,
+    ):
+        if not ctx.triggered[0].get("value"):
+            return no_update, no_update
+        states = (f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
+        return (
+            _write(_capture(drafts, active, states), drafts),
+            _write(_capture_arrays(array_drafts, arrays, active, rm_ids), array_drafts),
+        )
+
+    # ---- An accepted DATASET transition (a header Save, a switch, opening a
+    # saved dataset, or an import whose record was already parsed and accepted)
+    # is a draft-capture boundary too: the outgoing dataset is saved or parked.
+    # Opening the Import modal no longer captures; the import captures here,
+    # through its own request, only once its record is ready. Until something
+    # snapshots them, the newest mounted values live only in the DOM. This is the
+    # same draft-only capture as `capture_on_leave` above: nothing is committed.
+    # Guarded on STORE_ACTIVE_SECTION so it acts only while this tab is on
+    # screen; when it is not mounted every editor State is empty anyway.
+    #
+    # The SWITCH trigger is the switch timer's tick, not the pending-switch store
+    # itself: the atomic switch callback in app.py clears that store, so reading
+    # it as an Input here would be a dependency cycle across callbacks, which
+    # Dash rejects. It is read as State instead, and the tick is also what gives
+    # the browser a frame to paint the switching dialog first. After capturing,
+    # this echoes the request's target and token back (plus `captured`, False when
+    # an editor that should be mounted could not be read) so app.py's coordinated
+    # transition knows this section's editor is safe to replace or to save. The
+    # same capture serves a header Save, a dataset switch and opening a saved
+    # dataset: the pending request says which.
+    # Only the ACTIVE variable's entry is rewritten (`_capture` /
+    # `_capture_arrays` patch one instance_id), so every other variable's draft
+    # is preserved exactly as it was.
+    @app.callback(
+        Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLES_SWITCH_READY, "data"),
+        Input(ids.DATASET_SWITCH_TIMER, "n_intervals"),
+        *EDITOR_STATES,
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        State(ids.STORE_ACTIVE_SECTION, "data"),
+        State(ids.STORE_PENDING_DATASET_SWITCH, "data"),
+        State(ids.STORE_VARIABLES, "data"),
+        prevent_initial_call=True,
+    )
+    def capture_for_dataset_boundary(
+        _n_intervals,
+        f_vals,
+        f_ids,
+        c_vals,
+        c_ids,
+        b_vals,
+        b_ids,
+        rm_ids,
+        active,
+        drafts,
+        arrays,
+        array_drafts,
+        active_section,
+        pending,
+        data,
+    ):
+        should_capture, ready_payload = capture_boundary_decision(
+            switching=ctx.triggered_id == ids.DATASET_SWITCH_TIMER,
+            pending=pending,
+            active_section=active_section,
+            section="variables",
+        )
+        if not should_capture:
+            return no_update, no_update, no_update
+        states = (f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
+        captured = not editor_expected(data, active) or _snapshot(states, active) is not None
+        # Every accepted transition gets an acknowledgement.
+        ready = acknowledgement(ready_payload, captured) or no_update
+        return (
+            _write(_capture(drafts, active, states), drafts),
+            _write(_capture_arrays(array_drafts, arrays, active, rm_ids), array_drafts),
+            ready,
+        )
+
+    # Conditional visibility: branch selects toggle every `when`-gated wrapper.
+    #
+    # The `when` for each `var-cond` key is resolved from the ACTIVE variable's
+    # own xsi_type via `descriptor_index.conditions` (feature-local, keyed by
+    # type), a pure walk of that type's static descriptor, never from render-time
+    # state. `descriptor_index.condition_for` also resolves a row-scoped
+    # array-item key (f"{path}.{row}.{child_path}") through the row template, so
+    # a condition inside a repeatable row works for any stable row id without
+    # depending on which rows rendered before. A key the descriptor doesn't gate
+    # (including when the active xsi_type can't be resolved) stays visible, as it
+    # always has.
+    @app.callback(
+        Output(ids.cond_id("var", ALL, instance_id=ALL), "style"),
+        Input(ids.branch_id("var", ALL, instance_id=ALL), "value"),
+        State(ids.branch_id("var", ALL, instance_id=ALL), "id"),
+        State(ids.cond_id("var", ALL, instance_id=ALL), "id"),
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLES, "data"),
+        prevent_initial_call=True,
+    )
+    def toggle_visibility(branch_values, branch_ids, cond_ids, active_id, variables_data):
+        get_map = {bid["path"]: val for bid, val in zip(branch_ids, branch_values)}
+        v = (
+            variables.find((variables_data or {}).get("variables", []), active_id)
+            if active_id
+            else None
+        )
+        by_type = descriptor_index.conditions(v["xsi_type"]) if v else {}
+        styles = []
+        for cid in cond_ids:
+            cond = descriptor_index.condition_for(by_type, cid["key"])
+            visible = evaluate_condition(cond, get_map.get) if cond else True
+            styles.append({} if visible else {"display": "none"})
+        return styles
+
+    # Repeatable arrays: add appends a row, remove drops it (existing rows kept).
+    #
+    # The array-item descriptor for `path` is resolved from the ACTIVE
+    # variable's own xsi_type via `descriptor_index` (feature-local, keyed by
+    # type), a pure walk of that type's static descriptor. If the active
+    # variable can't be resolved (removed mid-flight) or `descriptor_index` has
+    # no entry for (xsi_type, path) there is nothing to build a correct row
+    # from, so the rows are left exactly as they are.
+    @app.callback(
+        Output(ids.array_rows_id("var", MATCH, instance_id=MATCH), "children"),
+        Input(ids.array_add_id("var", MATCH, instance_id=MATCH), "n_clicks"),
+        Input(ids.array_remove_id("var", MATCH, ALL, instance_id=MATCH), "n_clicks"),
+        State(ids.array_rows_id("var", MATCH, instance_id=MATCH), "children"),
+        State(ids.array_rows_id("var", MATCH, instance_id=MATCH), "id"),
+        State(ids.array_remove_id("var", MATCH, ALL, instance_id=MATCH), "id"),
+        State(ids.STORE_PEOPLE, "data"),
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLES, "data"),
+        # The row structure in force, so the new row's id comes from the recorded
+        # `next_seq` when that is ahead of the rows on screen. `capture_array_edit`
+        # below reads the SAME pre-click state through the SAME `model.next_row_id`
+        # rule, so the two agree on the id without communicating.
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        prevent_initial_call=True,
+    )
+    def array_edit(
+        _add,
+        rm_clicks,
+        children,
+        rows_id,
+        rm_ids,
+        people_data,
+        active_id,
+        variables_data,
+        arrays,
+        array_drafts,
+    ):
+        path = rows_id["path"]
+        children = children or []
+        trig = ctx.triggered_id
+        if isinstance(trig, dict) and trig.get("type") == "var-array-add":
+            if not ctx.triggered[0].get("value"):
+                return no_update
+            entry = variables.resolve_arrays(array_drafts, arrays, active_id).get(path)
+            nxt = variables.next_row_id([rid["row"] for rid in rm_ids], entry)
+            people = (people_data or {}).get("people", [])
+
+            v = (
+                variables.find((variables_data or {}).get("variables", []), active_id)
+                if active_id
+                else None
+            )
+            resolved_item = descriptor_index.array_item(v["xsi_type"], path) if v else None
+            if resolved_item is None:
+                reason = (
+                    "no active variable resolved"
+                    if v is None
+                    else f"no array_item for xsi_type={v['xsi_type']!r}"
+                )
+                print(
+                    f"[variables.array_edit] no item descriptor for path={path!r} "
+                    f"(active_id={active_id!r}): {reason}",
+                    file=sys.stderr,
+                )
+                return no_update
+            # persist=False, like every other leaf this tab builds: the values
+            # live in variable-values-store / variable-drafts-store, not in DMC's
+            # browser-side session persistence.
+            row = build_array_row(
+                path,
+                nxt,
+                {},
+                people,
+                item=resolved_item,
+                instance_id=active_id,
+                persist=False,
+                help_display=HELP_TOOLTIP,
+            )
+            return children + [row]
+        if isinstance(trig, dict) and trig.get("type") == "var-array-remove":
+            if not any(n for n in (rm_clicks or [])):
+                return no_update
+            row = trig["row"]
+            return variables.drop_row(children, rm_ids, row)
+        return no_update
+
+    # ...and this half records the same row change as STATE, for the ACTIVE
+    # variable only. A row edit is a structural event, so it captures the form
+    # into that variable's working draft (values first, then the new structure),
+    # which is what lets an empty added row, and a removal, survive switching
+    # variables and leaving the tab. Only the DRAFT stores are written: the
+    # committed values and committed structure stay untouched until Save, so
+    # Discard can put a removed row and its values back.
+    # It fires on the same click as `array_edit` and reads the SAME pre-patch DOM,
+    # so both derive the new row's id from `model.next_row_id` on identical input.
+    @app.callback(
+        Output(ids.STORE_VARIABLE_DRAFTS, "data", allow_duplicate=True),
+        Output(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data", allow_duplicate=True),
+        Input(ids.array_add_id("var", ALL, instance_id=ALL), "n_clicks"),
+        Input(ids.array_remove_id("var", ALL, ALL, instance_id=ALL), "n_clicks"),
+        *EDITOR_STATES,
+        State(ids.STORE_ACTIVE_VARIABLE, "data"),
+        State(ids.STORE_VARIABLE_VALUES, "data"),
+        State(ids.STORE_VARIABLE_DRAFTS, "data"),
+        State(ids.STORE_VARIABLE_ARRAYS, "data"),
+        State(ids.STORE_VARIABLE_ARRAY_DRAFTS, "data"),
+        prevent_initial_call=True,
+    )
+    def capture_array_edit(
+        _adds,
+        _removes,
+        f_vals,
+        f_ids,
+        c_vals,
+        c_ids,
+        b_vals,
+        b_ids,
+        rm_ids,
+        active,
+        values,
+        drafts,
+        arrays,
+        array_drafts,
+    ):
+        trig = ctx.triggered_id
+        # Guards the synthetic n_clicks=0 firing every re-render produces, and any
+        # id that doesn't belong to the variable currently open.
+        if not isinstance(trig, dict) or not ctx.triggered[0].get("value"):
+            return no_update, no_update
+        if active is None or trig.get("instance_id") != active:
+            return no_update, no_update
+        path = trig["path"]
+        states = (f_vals, f_ids, c_vals, c_ids, b_vals, b_ids)
+        mounted = _snapshot(states, active)
+        captured = {**_logical_values(values, drafts, active), **(mounted or {})}
+        # Every array's structure as it is right now, over whatever was recorded
+        # before (paths whose rows aren't mounted keep their recorded entry).
+        structure = variables.merge_rows(
+            variables.resolve_arrays(array_drafts, arrays, active),
+            variables.rows_from_snapshot(rm_ids, active),
+        )
+        entry = structure.get(path) or {"row_ids": [], "next_seq": 0}
+        row_ids = list(entry["row_ids"])
+
+        if trig.get("type") == "var-array-add":
+            nxt = variables.next_row_id(row_ids, entry)
+            structure = variables.set_rows(structure, path, row_ids + [nxt], nxt + 1)
+        else:
+            row = trig["row"]
+            # Capture WITHOUT the row being removed, so the snapshot can't
+            # resurrect the values that are going away. `next_seq` is kept, so the
+            # removed row's id is retired rather than handed out again.
+            captured = variables.drop_row_values(captured, path, row)
+            structure = variables.set_rows(
+                structure, path, [r for r in row_ids if r != row], entry["next_seq"]
+            )
+        return (
+            _write(variables.set_entry(drafts, active, captured), drafts),
+            _write(variables.set_entry(array_drafts, active, structure), array_drafts),
+        )
