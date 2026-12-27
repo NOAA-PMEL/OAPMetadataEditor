@@ -618,7 +618,11 @@ public class OAPMetadataEditor implements EntryPoint {
 //        doc.setFunding(fundings);
         if (fundingPanel.hasContent()) {
             Funding f = fundingPanel.getFunding();
-            fundingPanel.addFunding(f);
+            if (!f.isEditing) {
+                fundingPanel.addFunding(f);
+            } else {
+                f.isEditing = false;
+            }
             fundingPanel.reset();
             fundingPanel.setEditing(false);
         }
@@ -627,7 +631,11 @@ public class OAPMetadataEditor implements EntryPoint {
 
         if (platformPanel.hasContent()) {
             Platform p = platformPanel.getPlatform();
-            platformPanel.addPlatform(p);
+            if (!p.isEditing) {
+                platformPanel.addPlatform(p);
+            } else {
+                p.isEditing = false;
+            }
             platformPanel.reset();
             platformPanel.setEditing(false);
         }
@@ -662,7 +670,11 @@ public class OAPMetadataEditor implements EntryPoint {
         // Generic Variables
         if (genericVariablePanel.hasContent()) {
             Variable v = genericVariablePanel.getGenericVariable();
-            genericVariablePanel.addVariable(v);
+            if (!v.isEditing) {
+                genericVariablePanel.addVariable(v);
+            } else {
+                v.isEditing = false;
+            }
             genericVariablePanel.reset();
             genericVariablePanel.setEditing(false);
 //            genericVariables.add(v);
